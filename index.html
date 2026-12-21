@@ -2299,6 +2299,11 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
             <button type="button" class="btn btn-secondary" id="plat-importar-copia">⬆️ Trazer minha cópia de segurança para a conta</button>
             <button type="button" class="btn btn-secondary" id="plat-exportar-tudo">⬇️ Exportar tudo</button>
           </div>
+          <details style="margin-top:.8rem;">
+            <summary style="font-weight:650;cursor:pointer;">Esta conta recebeu dados de outro paciente por engano?</summary>
+            <p class="form-hint" style="margin:.5rem 0;">Apaga <strong>somente os dados da nuvem desta conta</strong> (registros e PDFs), para ela recomeçar vazia. A conta original do outro paciente não é tocada. Primeiro o app guarda uma cópia de segurança do que está aqui; depois pede para digitar APAGAR.</p>
+            <button type="button" class="btn btn-secondary" id="plat-apagar-nuvem" style="border:2px solid #c0392b;color:#c0392b;">🗑️ Apagar os dados da nuvem desta conta</button>
+          </details>
           <div id="plat-troca" hidden style="background:#fdecec;border:2px solid #c0392b;border-radius:14px;padding:14px 16px;margin-top:.8rem;">
             <strong>⚠️ Este aparelho tem o prontuário de outra conta.</strong>
             <p id="plat-troca-texto">Os dados que estão neste aparelho não são da conta que acabou de entrar. Nada foi enviado nem baixado. Para não misturar pacientes, escolha:</p>
@@ -3420,6 +3425,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     function saveDatabase() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        try { window.dispatchEvent(new CustomEvent('mp360-db-mudou')); } catch (_) {}
         updateStorageMeter();
         scheduleAttachmentGc();
         return true;
@@ -3733,7 +3739,11 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       if (!fileRef) return;
       let blob = null;
       try { blob = await getAttachmentBlob(fileRef); } catch (e) { blob = null; }
-      if (!blob) { showToast('Arquivo indisponível neste navegador (pode ter sido removido ou restaurado sem anexo).', 'error'); return; }
+      if (!blob && fileRef.cloudPath && typeof window.__mp360ArquivoNuvem === 'function') {
+        showToast('Baixando o arquivo da nuvem...');
+        try { blob = await window.__mp360ArquivoNuvem(fileRef); } catch (e) { blob = null; }
+      }
+      if (!blob) { showToast('Arquivo indisponível neste navegador (pode ter sido removido, restaurado sem anexo ou ainda não baixado da nuvem — confira a conexão e a conta).', 'error'); return; }
 
       const modal = document.getElementById('file-modal');
       const modalBody = document.getElementById('modal-body');
@@ -10809,6 +10819,10 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         });
         if (password === null) return;
         startBackupProgress('export');
+        if (typeof window.__mp360BaixarPdfsPendentes === 'function') {
+          updateBackupProgress(1, 0, 'baixando documentos da nuvem para a cópia');
+          await window.__mp360BaixarPdfsPendentes();
+        }
         const { payload, missing } = await buildExportPayload();
         updateBackupProgress(2, 0.05, 'preparando a criptografia');
         await yieldToUI();
@@ -11891,7 +11905,8 @@ body.report-open{overflow:hidden}
 }
 </style>
 <script id="plataforma-script">
-/* v20.29 — plataforma com banco (Supabase) e tela de login como porta:
+/* v20.30 — plataforma com banco (Supabase), tela de login como porta,
+   auto-sync após editar, envio incremental e PDFs em segundo plano:
    saiu da conta = bloqueado até logar, sem dado atrás; logado = reabre
    direto. Troca de conta decide na porta, sem expor o prontuário anterior.
    Já vem ligado ao projeto oficial: URL + chave PÚBLICA (publishable),
@@ -11961,12 +11976,35 @@ body.report-open{overflow:hidden}
     return true;
   }
   function marcarDono(){sync.donoId=ses.user_id;sync.donoEmail=ses.email||'';}
-  function hashDb(){const s=JSON.stringify(payloadDb());let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return String(h)+':'+s.length;}
+  const ceder=()=>new Promise(r=>setTimeout(r,0));
+  let salvandoInterno=false;
+  function saveInterno(){salvandoInterno=true;try{saveDatabase();}finally{setTimeout(()=>{salvandoInterno=false;},0);}}
+  function hashTexto(s){let h=0;const passo=s.length>200000?Math.ceil(s.length/200000):1;
+    for(let i=0;i<s.length;i+=passo){h=(h*31+s.charCodeAt(i))|0;}return String(h)+':'+s.length;}
+  /* Hash leve: uma serialização só, sem clone profundo; foto e anexos
+     entram por tamanho+amostra (mudar a foto muda o hash sem custar MBs
+     a cada conferência — era parte do travamento no notebook). */
+  function hashDb(){
+    const s=JSON.stringify(db,(k,v)=>{
+      if(k==='aiAprendizado'||k==='ultimaImportacao'||k==='cloudPendente'||k==='fileId')return undefined;
+      if(k==='data'&&typeof v==='string'&&v.length>200)return 'data:'+v.length+':'+v.slice(0,64)+v.slice(-64);
+      if(k==='foto'&&typeof v==='string'&&v.length>200)return 'foto:'+v.length+':'+v.slice(0,64)+v.slice(-64);
+      return v;});
+    return hashTexto(s);
+  }
   function payloadDb(){
     const copia=JSON.parse(JSON.stringify(db));
     delete copia.aiAprendizado; delete copia.ultimaImportacao;
-    ATTACH_COLLECTIONS.forEach(c=>(copia[c]||[]).forEach(it=>{if(it&&it.arquivo)delete it.arquivo.data;}));
+    ATTACH_COLLECTIONS.forEach(c=>(copia[c]||[]).forEach(it=>{if(it&&it.arquivo){delete it.arquivo.data;delete it.arquivo.cloudPendente;delete it.arquivo.fileId;}}));
     return copia;
+  }
+  function hashesEnviados(dados){
+    const limpo=(k,v)=>(k==='fileId'||k==='cloudPendente'||k==='data')?undefined:v;
+    const out={perfil:hashTexto(JSON.stringify(dados.perfil||{},limpo))};
+    for(const colecao of Object.keys(TABELAS)){out[colecao]={};
+      for(const it of (dados[colecao]||[]))out[colecao][String(it.id)]=hashTexto(JSON.stringify(it,limpo));}
+    out.checkup=hashTexto(JSON.stringify(dados.checkup||{}));
+    return out;
   }
   function chaveSecreta(k){
     if(/service_role/i.test(k)||/^sb_secret_/i.test(String(k).trim()))return true;
@@ -12047,19 +12085,27 @@ body.report-open{overflow:hidden}
     return rows.length?Number(rows[0].versao):null;
   }
   async function subirPdfs(){
-    for(const c of ATTACH_COLLECTIONS){
-      for(const item of (db[c]||[])){
-        const a=item&&item.arquivo; if(!a)continue;
-        const blob=await getAttachmentBlob(a); if(!blob)continue;
-        const nome=(a.fileId||item.id||'arquivo')+'.'+(a.type==='application/pdf'?'pdf':(a.type||'bin').split('/')[1]||'bin');
-        const caminho=ses.user_id+'/'+nome;
-        const r=await api('/storage/v1/object/documentos/'+caminho,
-          {method:'POST',headers:{'Content-Type':a.type||'application/octet-stream','x-upsert':'true'},body:blob});
-        if(!r.ok)throw new Error('pdf '+r.status);
-        a.cloudPath=caminho;
-      }
+    const pendentes=[];
+    for(const c of ATTACH_COLLECTIONS)for(const item of (db[c]||[])){
+      const a=item&&item.arquivo; if(!a)continue;
+      /* Já está na nuvem desta conta e não mudou: não reenvia (reenviava
+         todos os PDFs a cada sincronização — lentidão no notebook). */
+      if(a.cloudPath&&a.cloudPath.indexOf(ses.user_id+'/')===0&&a.cloudSize!=null&&Number(a.cloudSize)===Number(a.size||0))continue;
+      pendentes.push([item,a]);
     }
-    saveDatabase();
+    let feitos=0,mudou=false;
+    for(const [item,a] of pendentes){
+      const blob=await getAttachmentBlob(a); if(!blob)continue;
+      feitos++;status('Enviando documento '+feitos+' de '+pendentes.length+' para a nuvem...');
+      const nome=(a.fileId||item.id||'arquivo')+'.'+(a.type==='application/pdf'?'pdf':(a.type||'bin').split('/')[1]||'bin');
+      const caminho=ses.user_id+'/'+nome;
+      const r=await api('/storage/v1/object/documentos/'+caminho,
+        {method:'POST',headers:{'Content-Type':a.type||'application/octet-stream','x-upsert':'true'},body:blob});
+      if(!r.ok)throw new Error('pdf '+r.status);
+      a.cloudPath=caminho;a.cloudSize=blob.size;a.size=blob.size;mudou=true;
+      await ceder();
+    }
+    if(mudou)saveInterno();
   }
   async function enviar(forcar){
     if(mostrarTroca())return false;
@@ -12071,21 +12117,44 @@ body.report-open{overflow:hidden}
     await subirPdfs();
     const dados=payloadDb(), agora=new Date().toISOString();
     const upsert=async(tabela,rows)=>{
-      if(!rows.length)return;
-      const r=await api('/rest/v1/'+tabela,{method:'POST',
-        headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
-      if(!r.ok)throw new Error(tabela+' '+r.status);
+      for(let i=0;i<rows.length;i+=100){
+        const r=await api('/rest/v1/'+tabela,{method:'POST',
+          headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,i+100))});
+        if(!r.ok)throw new Error(tabela+' '+r.status);
+        await ceder();
+      }
     };
-    await upsert('perfis',[{paciente_id:ses.user_id,dados:dados.perfil,atualizado_em:agora}]);
+    /* Incremental: só sobe o que mudou desde o último envio/baixa desta
+       conta (hash por registro). Forçar (conflito) sobe tudo e limpa o
+       que não existe mais aqui. */
+    const antes=(!forcar&&sync.enviados&&sync.donoId===ses.user_id)?sync.enviados:null;
+    const novosHashes=hashesEnviados(dados);
+    if(!antes||antes.perfil!==novosHashes.perfil)
+      await upsert('perfis',[{paciente_id:ses.user_id,dados:dados.perfil,atualizado_em:agora}]);
     for(const [colecao,tabela] of Object.entries(TABELAS)){
-      const rows=(dados[colecao]||[]).map(it=>({paciente_id:ses.user_id,id:String(it.id),dados:it,atualizado_em:agora}));
-      await upsert(tabela,rows);
-      const ids=rows.map(r=>'"'+r.id.replace(/"/g,'')+'"').join(',');
-      const del='/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+(ids?'&id=not.in.('+ids+')':'');
-      const rd=await api(del,{method:'DELETE',headers:{'Prefer':'return=minimal'}});
-      if(!rd.ok)throw new Error('limpeza '+tabela+' '+rd.status);
+      const itens=dados[colecao]||[];
+      const rows=itens.filter(it=>!antes||!antes[colecao]||antes[colecao][String(it.id)]!==novosHashes[colecao][String(it.id)])
+        .map(it=>({paciente_id:ses.user_id,id:String(it.id),dados:it,atualizado_em:agora}));
+      if(rows.length){status('Enviando '+colecao+' ('+rows.length+' registro(s))...');await upsert(tabela,rows);}
+      if(antes&&antes[colecao]){
+        const atuais=new Set(itens.map(it=>String(it.id)));
+        const removidos=Object.keys(antes[colecao]).filter(id=>!atuais.has(id));
+        for(let i=0;i<removidos.length;i+=50){
+          const ids=removidos.slice(i,i+50).map(id=>'"'+id.replace(/"/g,'')+'"').join(',');
+          const rd=await api('/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+'&id=in.('+ids+')',
+            {method:'DELETE',headers:{'Prefer':'return=minimal'}});
+          if(!rd.ok)throw new Error('limpeza '+tabela+' '+rd.status);
+        }
+      }else if(forcar||!antes){
+        const ids=itens.map(it=>'"'+String(it.id).replace(/"/g,'')+'"').join(',');
+        const del='/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+(ids?'&id=not.in.('+ids+')':'');
+        const rd=await api(del,{method:'DELETE',headers:{'Prefer':'return=minimal'}});
+        if(!rd.ok)throw new Error('limpeza '+tabela+' '+rd.status);
+      }
+      await ceder();
     }
-    await upsert('checkup_itens',[{paciente_id:ses.user_id,id:'checkup',dados:dados.checkup||{itens:{}},atualizado_em:agora}]);
+    if(!antes||antes.checkup!==novosHashes.checkup)
+      await upsert('checkup_itens',[{paciente_id:ses.user_id,id:'checkup',dados:dados.checkup||{itens:{}},atualizado_em:agora}]);
     if(!sync.consentido){
       await api('/rest/v1/consentimentos',{method:'POST',headers:{'Prefer':'return=minimal'},
         body:JSON.stringify({paciente_id:ses.user_id,versao_texto:'piloto-v1'})});
@@ -12095,7 +12164,7 @@ body.report-open{overflow:hidden}
     await upsert('prontuario_sync',[{paciente_id:ses.user_id,versao:nova,dispositivo:navigator.userAgent.slice(0,80),atualizado_em:agora}]);
     await api('/rest/v1/auditoria_acessos',{method:'POST',headers:{'Prefer':'return=minimal'},
       body:JSON.stringify({paciente_id:ses.user_id,acao:'sincronizar-enviar'})}).catch(()=>{});
-    marcarDono(); sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
+    marcarDono(); sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; sync.enviados=novosHashes; conflitoVersao=null;
     $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
     status('✅ Sincronizado com a nuvem agora ('+new Date().toLocaleTimeString('pt-BR')+').');
     return true;
@@ -12135,29 +12204,140 @@ body.report-open{overflow:hidden}
       const br=$('busca-resultados');if(br){br.innerHTML='';br.hidden=true;}
       const banner=document.getElementById('med-reminder-banner');if(banner)banner.remove();
     }
-    db=novo;
-    /* PDFs: baixa os que faltam neste aparelho para o armazenamento local */
-    for(const c of ATTACH_COLLECTIONS){
-      for(const item of (db[c]||[])){
-        const a=item&&item.arquivo;
-        if(!a||!a.cloudPath)continue;
-        if(a.fileId&&await getAttachmentBlob(a))continue;
-        const r=await api('/storage/v1/object/documentos/'+a.cloudPath,{method:'GET'});
-        if(!r.ok)continue;
-        const blob=await r.blob();
-        const ref=await putAttachment({name:a.name,type:a.type||blob.type},blob);
-        item.arquivo=Object.assign({},a,ref,{cloudPath:a.cloudPath});
-      }
+    for(const c of ATTACH_COLLECTIONS)for(const item of (novo[c]||[])){
+      const a=item&&item.arquivo;
+      if(a&&a.cloudPath)a.cloudPendente=true; /* fileId veio do outro aparelho */
     }
-    saveDatabase(); renderAll();
+    db=novo;
+    /* Registros primeiro: a tela abre já com nome/foto do dono. Os PDFs
+       baixam em segundo plano (com progresso) e sob demanda ao abrir —
+       baixar todos antes de mostrar a tela travava o notebook. */
+    saveInterno(); renderAll();
     marcarDono(); $('plat-troca').hidden=true;
     sync.consentido=true; /* consentimento já registrado na conta */
     sync.baseVersao=await versaoNuvem(); sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
+    sync.enviados=hashesEnviados(payloadDb());
     $('plat-conflito').hidden=true; save(SYNC_KEY,sync);
     porta={usou:true,bloqueado:false}; salvarPorta(); render();
+    const faltam=pdfsPendentes().length;
     status(nuvemVazia?'☁️ A nuvem desta conta está vazia. Este aparelho começou vazio para '+ses.email+' — nenhum dado da conta anterior ficou aqui.'
-                     :'✅ Prontuário baixado da nuvem para este aparelho.');
+                     :'✅ Prontuário baixado da nuvem para este aparelho.'+(faltam?' Baixando '+faltam+' documento(s) em segundo plano — você já pode usar o app; abrir um documento baixa ele na hora.':''));
+    if(faltam)baixarPdfsSegundoPlano();
     return true;
+  }
+  function pdfsPendentes(){
+    const out=[];
+    for(const c of ATTACH_COLLECTIONS)for(const item of (db[c]||[])){
+      const a=item&&item.arquivo;
+      if(a&&a.cloudPath&&a.cloudPendente)out.push([item,a]);
+    }
+    return out;
+  }
+  async function baixarUmPdf(item,a){
+    if(!ses||a.cloudPath.indexOf(ses.user_id+'/')!==0)return null;
+    const r=await api('/storage/v1/object/documentos/'+a.cloudPath,{method:'GET'});
+    if(!r.ok)return null;
+    const blob=await r.blob();
+    const ref=await putAttachment({name:a.name,type:a.type||blob.type},blob);
+    item.arquivo=Object.assign({},a,ref,{cloudPath:a.cloudPath,cloudSize:blob.size});delete item.arquivo.cloudPendente;
+    return blob;
+  }
+  let baixandoPdfs=false;
+  async function baixarPdfsSegundoPlano(){
+    if(baixandoPdfs||!ses)return; baixandoPdfs=true;
+    const dono=ses.user_id;
+    try{
+      let pend=pdfsPendentes(),feitos=0,total=pend.length;
+      while(pend.length&&ses&&ses.user_id===dono&&sync.donoId===dono){
+        const [item,a]=pend[0];
+        if(a.fileId&&await getAttachmentBlob(a)){pend.shift();continue;}
+        const blob=await baixarUmPdf(item,a);
+        feitos++;pend=pdfsPendentes();
+        status('⬇️ Baixando documentos da nuvem: '+feitos+' de '+total+' (você já pode usar o app).');
+        saveInterno();
+        await ceder();
+        if(!blob)break;
+      }
+      if(ses&&ses.user_id===dono&&!pdfsPendentes().length&&total)
+        status('✅ Documentos da nuvem baixados para este aparelho.');
+    }catch(_){/* sob demanda continua disponível */}
+    finally{baixandoPdfs=false;}
+  }
+  /* Abrir documento baixa na hora, mesmo com a fila em segundo plano. */
+  window.__mp360ArquivoNuvem=async(ref)=>{
+    if(!ses||!ref||!ref.cloudPath)return null;
+    for(const c of ATTACH_COLLECTIONS)for(const item of (db[c]||[])){
+      const a=item&&item.arquivo;
+      if(a&&a.cloudPath===ref.cloudPath){
+        if(a.fileId){const b=await getAttachmentBlob(a);if(b)return b;}
+        const blob=await baixarUmPdf(item,a);saveInterno();return blob;
+      }
+    }
+    return null;
+  };
+  window.__mp360BaixarPdfsPendentes=async()=>{
+    if(!ses)return;
+    let pend=pdfsPendentes();
+    while(pend.length){const [item,a]=pend[0];
+      if(!(await baixarUmPdf(item,a)))break;
+      saveInterno();pend=pdfsPendentes();await ceder();}
+  };
+  /* Conta contaminada (recebeu prontuário de outro paciente por engano):
+     apaga SÓ a nuvem desta conta. Cópia antes + digitar APAGAR. */
+  let copiaAntesDeApagar=0;
+  async function apagarNuvemDestaConta(){
+    if(!ses)return;
+    if(Date.now()-copiaAntesDeApagar>30*60*1000){
+      if(!confirm('Apagar os dados da NUVEM desta conta ('+ses.email+')?\n\nServe para a conta que recebeu o prontuário de outro paciente por engano: ela recomeça vazia. A conta original do outro paciente NÃO é tocada.\n\nPrimeiro vou guardar uma cópia de segurança do que está neste aparelho. Depois você toca de novo neste botão para confirmar.'))return;
+      copiaAntesDeApagar=Date.now();
+      status('Guarde a cópia de segurança (senha de pelo menos 12 caracteres). Depois volte em Perfil → Minha conta e toque de novo em "Apagar os dados da nuvem desta conta". Nada foi apagado ainda.');
+      const b=$('btn-exportar');if(b)b.click();
+      return;
+    }
+    const palavra=prompt('Confirmação forte: digite APAGAR para apagar todos os registros e PDFs da nuvem da conta '+ses.email+'. A conta original do outro paciente não é tocada. Isto não tem desfazer na nuvem (a cópia de segurança que você guardou continua valendo).');
+    if(palavra!=='APAGAR'){status('Apagar cancelado: nada foi apagado.');return;}
+    try{
+      status('Apagando os dados da nuvem desta conta...');
+      const caminhos=new Set();
+      for(const c of ATTACH_COLLECTIONS)for(const item of (db[c]||[])){
+        const a=item&&item.arquivo;
+        if(a&&a.cloudPath&&a.cloudPath.indexOf(ses.user_id+'/')===0)caminhos.add(a.cloudPath);
+      }
+      /* também lista o que a nuvem tem, para não sobrar PDF órfão */
+      for(const colecao of Object.keys(TABELAS)){
+        const r=await api('/rest/v1/'+TABELAS[colecao]+'?paciente_id=eq.'+ses.user_id+'&select=dados');
+        if(r.ok)for(const row of await r.json()){
+          const a=row.dados&&row.dados.arquivo;
+          if(a&&a.cloudPath&&a.cloudPath.indexOf(ses.user_id+'/')===0)caminhos.add(a.cloudPath);
+        }
+      }
+      try{const rl=await api('/storage/v1/object/list/documentos',{method:'POST',
+        body:JSON.stringify({prefix:ses.user_id+'/',limit:1000})});
+        if(rl.ok)for(const f of await rl.json())if(f&&f.name)caminhos.add(ses.user_id+'/'+f.name);
+      }catch(_){}
+      for(const tabela of [...Object.values(TABELAS),'checkup_itens','exame_marcadores','perfis','prontuario_sync']){
+        const r=await api('/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id,{method:'DELETE',headers:{'Prefer':'return=minimal'}});
+        if(!r.ok&&r.status!==404)throw new Error(tabela+' '+r.status);
+        await ceder();
+      }
+      if(caminhos.size){
+        const r=await api('/storage/v1/object/documentos',{method:'DELETE',
+          body:JSON.stringify({prefixes:[...caminhos]})});
+        if(!r.ok)for(const caminho of caminhos)
+          await api('/storage/v1/object/documentos/'+caminho,{method:'DELETE'}).catch(()=>{});
+      }
+      await api('/rest/v1/auditoria_acessos',{method:'POST',headers:{'Prefer':'return=minimal'},
+        body:JSON.stringify({paciente_id:ses.user_id,acao:'apagar-nuvem-desta-conta'})}).catch(()=>{});
+      /* aparelho recomeça vazio para esta conta, declarado */
+      const aprendizado={ensinamentos:[],topicos:{}};
+      db=newEmptyDb();db.aiAprendizado=aprendizado;
+      try{localStorage.removeItem('meu_prontuario_lembrete_snooze');}catch(_){}
+      const cb=$('chat-box');if(cb)cb.innerHTML='';
+      saveInterno();renderAll();
+      marcarDono();sync.baseVersao=null;sync.ultimoHash=hashDb();sync.pendente=false;sync.enviados=null;conflitoVersao=null;
+      copiaAntesDeApagar=0;save(SYNC_KEY,sync);render();
+      status('✅ Nuvem desta conta apagada. Ela recomeçou vazia neste aparelho — cadastre o prontuário certo e ele sincroniza sozinho. A conta original não foi tocada.');
+    }catch(e){status('❌ Não foi possível apagar agora ('+e.message+'). Nada foi apagado pela metade sem aviso: confira a conexão e tente de novo.');}
   }
   async function sincronizar(forcar){
     if(sincronizando||!ses)return;
@@ -12295,13 +12475,33 @@ body.report-open{overflow:hidden}
       status('Gerando sua cópia completa criptografada (exportar tudo)...');
       const b=$('btn-exportar'); if(b)b.click();
     });
+    const btnApagar=$('plat-apagar-nuvem');
+    if(btnApagar)btnApagar.addEventListener('click',apagarNuvemDestaConta);
     window.addEventListener('mp360-dono-mudou',()=>{sync=load(SYNC_KEY,sync);render();mostrarTroca();});
     window.addEventListener('online',()=>{if(ses&&sync.pendente)sincronizar(false);});
+    /* Auto-sync: editar logado sobe sozinho (antes só marcava pendente e
+       a edição ficava neste aparelho — o outro aparelho abria a nuvem
+       antiga, inclusive conta contaminada). */
+    let autoTimer=null;
+    function agendarAutoSync(){
+      if(!ses||!sync.consentido||trocaPendente())return;
+      if(!sync.pendente){sync.pendente=true;save(SYNC_KEY,sync);render();
+        status('⏳ Alterações neste aparelho: sincronizando sozinho em instantes...');}
+      clearTimeout(autoTimer);
+      autoTimer=setTimeout(()=>{if(ses&&sync.pendente)sincronizar(false);},2500);
+    }
+    window.addEventListener('mp360-db-mudou',()=>{
+      if(!ses||sincronizando||salvandoInterno)return;
+      if(sync.ultimoHash&&hashDb()===sync.ultimoHash)return;
+      agendarAutoSync();
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='hidden'&&ses&&sync.pendente)sincronizar(false);
+    });
+    /* Rede de segurança leve (1x/min), sem travar a tela. */
     setInterval(()=>{
-      if(ses&&!sync.pendente&&sync.ultimoHash&&hashDb()!==sync.ultimoHash){
-        sync.pendente=true;save(SYNC_KEY,sync);render();
-      }
-    },4000);
+      if(ses&&sync.ultimoHash&&hashDb()!==sync.ultimoHash)agendarAutoSync();
+    },60000);
     render();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
