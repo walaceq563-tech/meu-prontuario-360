@@ -9190,6 +9190,39 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       }
       throw lastError || new Error('sem conexão');
     }
+
+    // v20.25 — causa real do erro do Google, lida do corpo da resposta.
+    // Distingue "chave não salva" (nem chega aqui) de "chave salva mas
+    // recusada pelo Google" (revogada/apagada/sem permissão), modelo
+    // indisponível e cota — sem expor a chave.
+    async function geminiErrorCause(resp) {
+      let reason = '', msg = '';
+      try {
+        const data = await resp.clone().json();
+        const err = (data && data.error) || {};
+        msg = String(err.message || '');
+        const details = Array.isArray(err.details) ? err.details : [];
+        reason = String((details.find(d => d && d.reason) || {}).reason || err.status || '');
+      } catch (_) {}
+      const txt = (reason + ' ' + msg).toLowerCase();
+      if (resp.status === 400 && (txt.includes('api_key_invalid') || txt.includes('api key not valid')))
+        return 'a chave está salva neste aparelho, mas o Google a recusou como inválida — ela pode ter sido apagada, revogada ou bloqueada no AI Studio. Gere uma chave nova em aistudio.google.com/apikey e cole só aqui dentro do app (nunca no chat); depois exporte uma cópia de segurança nova para ela viajar no backup';
+      if (resp.status === 401)
+        return 'a chave está salva neste aparelho, mas o Google não a reconheceu (revogada ou ainda ativando, se foi criada agora — espere 1 minuto e teste de novo; se persistir, gere uma chave nova no AI Studio e cole só aqui dentro do app)';
+      if (resp.status === 403 && (txt.includes('leaked') || txt.includes('vazad')))
+        return 'a chave está salva neste aparelho, mas o Google a bloqueou por vazamento. Gere uma chave nova no AI Studio, cole só aqui dentro do app e apague a antiga lá';
+      if (resp.status === 403)
+        return 'a chave está salva neste aparelho, mas o Google negou permissão a ela/projeto (plano gratuito indisponível ou chave restrita). Gere uma chave nova no AI Studio e cole só aqui dentro do app; se repetir, o bloqueio é do projeto/conta, não do app';
+      if (resp.status === 404)
+        return 'o modelo usado não está disponível para esta chave no momento (o Google aposenta modelos) — isto não é problema da chave salva';
+      if (resp.status === 429)
+        return 'limite gratuito do Google atingido por agora — a chave está salva e válida; tente mais tarde';
+      if (resp.status >= 500)
+        return 'o serviço do Google está indisponível no momento — a chave está salva; tente de novo em alguns minutos';
+      if (resp.status === 400)
+        return 'o Google recusou o pedido (formato) — a chave está salva neste aparelho; se repetir, gere uma chave nova no AI Studio e cole só aqui dentro do app';
+      return 'o Google respondeu com erro ' + resp.status + ' — a chave está salva neste aparelho';
+    }
     async function askGemini(question) {
       // Uma única tentativa: repetir automaticamente dobraria a espera do
       // usuário; em erro, o motor local responde na hora.
@@ -9213,10 +9246,10 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       } catch (e) {
         throw new Error(e && e.name === 'AbortError' ? 'o Google demorou mais de 35 segundos para responder' : 'sem conexão com o Google (internet desligada ou instável)');
       } finally { clearTimeout(timer); }
-      if (!resp.ok) {
-        const causes = { 400: 'pedido recusado pelo Google (chave em formato inválido?)', 401: 'chave inválida ou revogada', 403: 'acesso negado — plano gratuito indisponível para este projeto/chave ou chave restrita', 404: 'modelo indisponível para esta chave (o Google aposenta modelos; avise para atualizarmos)', 429: 'limite gratuito do dia/minuto atingido — tente mais tarde' };
-        throw new Error(causes[resp.status] || (resp.status >= 500 ? 'o serviço do Google está indisponível no momento' : 'o Google recusou o pedido')) ;
+      if (!resp.ok && resp.status === 404 && (modelOverride || GEMINI_MODEL) !== GEMINI_MODEL) {
+        return askGeminiOnce(question, GEMINI_MODEL);
       }
+      if (!resp.ok) throw new Error(await geminiErrorCause(resp));
       const data = await resp.json();
       if (data?.promptFeedback?.blockReason) throw new Error('o Google bloqueou esta pergunta nos filtros de segurança dele');
       const cand = data?.candidates?.[0];
@@ -9257,16 +9290,16 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       const timer = setTimeout(() => controller.abort(), 45000);
       try {
         if (typed) localStorage.setItem('meu_prontuario_gemini_key', typed);
-        const resp = await geminiFetch('gemini-3.5-flash-lite', { contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }], generationConfig: { temperature: 0, maxOutputTokens: 256, thinkingConfig: { thinkingLevel: 'minimal' } } }, 45000);
+        let resp = await geminiFetch('gemini-3.5-flash-lite', { contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }], generationConfig: { temperature: 0, maxOutputTokens: 256, thinkingConfig: { thinkingLevel: 'minimal' } } }, 45000);
+        if (!resp.ok && resp.status === 404) {
+          resp = await geminiFetch(GEMINI_MODEL, { contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }], generationConfig: { temperature: 0, maxOutputTokens: 256, thinkingConfig: { thinkingLevel: 'minimal' } } }, 45000);
+        }
         if (resp.ok) {
           if (typed) document.getElementById('btn-save-gemini-key').click();
           renderGeminiStatus('✅ <strong>Conexão OK:</strong> a chave funciona. ' + (localStorage.getItem(GEMINI_CONSENT_KEY) === 'sim' ? 'É só perguntar.' : 'Falta só marcar o consentimento abaixo.'));
           showToast('✅ Conexão com o Google OK.');
         } else {
-          const cause = resp.status === 400 || resp.status === 403 ? 'chave inválida, apagada ou sem permissão — gere uma nova no AI Studio'
-            : resp.status === 429 ? 'limite gratuito atingido por agora — tente mais tarde'
-            : resp.status === 404 ? 'modelo indisponível no momento'
-            : `o Google respondeu com erro ${resp.status}`;
+          const cause = await geminiErrorCause(resp);
           renderGeminiStatus(`❌ <strong>Teste falhou:</strong> ${cause}.`);
           showToast('Teste falhou: ' + cause, 'warning');
         }
@@ -10613,7 +10646,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       }
       updateBackupProgress(1, 1, totalDocs ? `${totalDocs} documento(s) reunidos` : 'nenhum documento anexo');
       let lembreteSnooze = {}; try { lembreteSnooze = JSON.parse(localStorage.getItem('meu_prontuario_lembrete_snooze') || '{}'); } catch (_) {}
-      const aiConfig = { geminiKey: localStorage.getItem('meu_prontuario_gemini_key') || '', consent: localStorage.getItem('meu_prontuario_gemini_consent_v2') === 'sim' };
+      const aiConfig = { geminiKey: localStorage.getItem('meu_prontuario_gemini_key') || '', consent: localStorage.getItem('meu_prontuario_gemini_consent_v2') === 'sim', mode: localStorage.getItem('meu_prontuario_ai_mode') || 'auto' };
       return { payload: { app: 'Meu Prontuário 360', schemaVersion: 2, exportedAt: new Date().toISOString(), ...clone, lembreteSnooze, aiConfig, anexos }, missing };
     }
 
@@ -10860,8 +10893,25 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
               try {
                 localStorage.setItem('meu_prontuario_gemini_key', imported.aiConfig.geminiKey.trim());
                 if (imported.aiConfig.consent) localStorage.setItem('meu_prontuario_gemini_consent_v2', 'sim');
-                keyMsg = ' Chave da Dra. Di restaurada junto — não precisa colar de novo.';
+                else localStorage.removeItem('meu_prontuario_gemini_consent_v2');
+                // v20.25 — o modo também viaja e a tela é sincronizada na hora:
+                // sem isso a chave voltava mas o modo ficava em Automático e o
+                // status continuava "ainda não ativado", parecendo que a chave
+                // não tinha vindo no backup.
+                const modoRestaurado = ['auto','builtin','ollama','lmstudio','gemini'].includes(imported.aiConfig.mode)
+                  ? imported.aiConfig.mode : (imported.aiConfig.consent ? 'gemini' : 'auto');
+                localStorage.setItem('meu_prontuario_ai_mode', modoRestaurado);
+                const modeElR = document.getElementById('ai-mode');
+                if (modeElR) { modeElR.value = modoRestaurado; modeElR.dispatchEvent(new Event('change', { bubbles: true })); }
+                const consentElR = document.getElementById('ai-gemini-consent');
+                if (consentElR) consentElR.checked = !!imported.aiConfig.consent;
+                renderGeminiStatus();
+                keyMsg = imported.aiConfig.consent
+                  ? ' Chave da Dra. Di restaurada junto, com consentimento e modo avançado — não precisa colar de novo.'
+                  : ' Chave da Dra. Di restaurada junto — falta só marcar o consentimento na configuração dela.';
               } catch (_) {}
+            } else {
+              keyMsg = ' Esta cópia não trazia a chave da Dra. Di (ela só entra no backup exportado do aparelho/navegador onde a chave está salva). Para trazê-la, exporte uma cópia nova de lá ou cole a chave na configuração da Dra. Di.';
             }
             endBackupProgress('done', 'Dados restaurados neste aparelho.' + keyMsg);
             renderAll();
