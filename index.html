@@ -1242,6 +1242,37 @@
     #splash { position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6rem;
       background:linear-gradient(150deg,#061154,#0a1a6b 55%,#00959e); color:#fff; transition:opacity .45s ease; }
     #splash.hide { opacity:0; pointer-events:none; }
+    /* v20.29 — porta de entrada: saiu da conta = tela de login, sem
+       nenhum dado do prontuário visível atrás. */
+    html.porta-bloqueada .app-layout, html.porta-bloqueada #bottom-nav,
+    html.porta-bloqueada #nav-scroll-hint { visibility:hidden !important; }
+    #porta-login { position:fixed; inset:0; z-index:10001; overflow-y:auto;
+      background:linear-gradient(160deg,#062a52 0%,#0b4f7c 55%,#0e7c86 100%);
+      display:flex; align-items:flex-start; justify-content:center; padding:1rem; }
+    #porta-login[hidden] { display:none; }
+    #porta-login [hidden] { display:none !important; }
+    .porta-card { background:#fff; border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.35);
+      width:100%; max-width:430px; margin:auto; padding:1.6rem 1.4rem 1.4rem; text-align:center; }
+    .porta-card img.porta-logo { width:92px; height:92px; object-fit:contain; border-radius:20px; background:#fff; }
+    .porta-card h1 { font-size:1.55rem; margin:.5rem 0 .2rem; color:#0b2a4a; }
+    .porta-card .porta-sub { color:#475569; margin:0 0 1rem; font-size:1rem; }
+    .porta-card .form-group { text-align:left; margin-bottom:.8rem; }
+    .porta-card label { font-weight:650; color:#0b2a4a; }
+    .porta-card input[type=email], .porta-card input[type=password] {
+      width:100%; box-sizing:border-box; font-size:1.1rem; padding:.85rem 1rem;
+      border:2px solid #cbd5e1; border-radius:14px; margin-top:.3rem; }
+    .porta-card .btn { width:100%; min-height:54px; font-size:1.08rem; margin-top:.55rem; }
+    .porta-consent { display:flex; gap:.5rem; align-items:flex-start; text-align:left;
+      font-size:.92rem; color:#334155; margin:.4rem 0 .2rem; }
+    .porta-consent input { margin-top:.25rem; width:20px; height:20px; flex:none; }
+    #porta-status { min-height:1.4em; font-weight:600; color:#0b2a4a; margin:.7rem 0 0; }
+    .porta-regra { background:#eef6fb; border-radius:14px; padding:.7rem .9rem;
+      font-size:.95rem; color:#0b2a4a; margin:1rem 0 0; text-align:left; }
+    .porta-divisor { display:flex; align-items:center; gap:.7rem; color:#64748b; margin:1.1rem 0 .2rem; }
+    .porta-divisor::before, .porta-divisor::after { content:""; flex:1; border-top:1px solid #e2e8f0; }
+    #porta-troca { background:#fdecec; border:2px solid #c0392b; border-radius:16px;
+      padding:1rem; text-align:left; margin-top:.6rem; }
+    @media (max-width:640px){ .porta-card{padding:1.3rem 1.05rem 1.1rem} }
     #splash .splash-logo { font-size:3.2rem; animation:splashPulse 1.1s ease-in-out infinite alternate; }
     #splash h1 { font-size:1.7rem; margin:0; }
     #splash p { opacity:.85; margin:0; }
@@ -1901,6 +1932,65 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 
   <!-- AVISO DE SEGURANÇA E BACKUP -->
 
+
+  <div id="porta-login" hidden role="dialog" aria-modal="true" aria-labelledby="porta-titulo">
+    <div class="porta-card">
+      <img class="porta-logo" id="porta-logo" alt="Meu Prontuário 360" />
+      <h1 id="porta-titulo">Meu Prontuário 360</h1>
+      <p class="porta-sub">Entre com sua conta para ver seu prontuário.</p>
+      <div id="porta-form">
+        <div class="form-group">
+          <label for="porta-email">E-mail</label>
+          <input type="email" id="porta-email" placeholder="seu@email.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="porta-senha">Senha da conta</label>
+          <input type="password" id="porta-senha" placeholder="Sua senha" autocomplete="current-password" />
+        </div>
+        <label class="porta-consent">
+          <input type="checkbox" id="porta-consent" />
+          <span>Entendo que, ao sincronizar, meu prontuário e PDFs vão para o banco do projeto (servidor fora do Brasil), que no piloto gratuito ele pode pausar sem uso e não tem backup automático, e que posso exportar tudo e excluir quando quiser.</span>
+        </label>
+        <button type="button" class="btn btn-primary" id="porta-entrar">Entrar</button>
+        <button type="button" class="btn btn-secondary" id="porta-criar">Criar conta</button>
+        <button type="button" class="btn btn-secondary" id="porta-recuperar">Esqueci a senha</button>
+        <div class="porta-divisor">ou</div>
+        <button type="button" class="btn btn-secondary" id="porta-sem-conta">Usar sem conta neste aparelho</button>
+      </div>
+      <div id="porta-troca" hidden>
+        <strong>⚠️ Este aparelho tem o prontuário de outra conta.</strong>
+        <p id="porta-troca-texto">Nada foi enviado nem baixado, e nenhum dado da conta anterior está sendo mostrado. Para não misturar pacientes, escolha:</p>
+        <button type="button" class="btn btn-secondary" id="porta-troca-copia">💾 Guardar cópia de segurança do anterior</button>
+        <button type="button" class="btn btn-primary" id="porta-troca-baixar">Usar o prontuário desta conta neste aparelho</button>
+        <button type="button" class="btn btn-secondary" id="porta-troca-meu" hidden>Estes dados são desta conta</button>
+        <button type="button" class="btn btn-secondary" id="porta-troca-sair">Sair e voltar para a conta anterior</button>
+      </div>
+      <p id="porta-status" aria-live="polite"></p>
+      <p class="porta-regra">🔒 <strong>Saiu da conta, o app bloqueia</strong> e só abre com login. Se você continuar logado, ele reabre direto no seu prontuário — para bloquear, toque em <strong>“Sair da conta”</strong> no Perfil.</p>
+    </div>
+  </div>
+  <script>
+  /* Decide ANTES de o app renderizar: plataforma já usada e sem sessão
+     (ou troca de conta pendente) = porta de login, sem dado atrás. */
+  (function(){
+    try{
+      var ses=JSON.parse(localStorage.getItem('mp360_plat_sessao')||'null');
+      var sync=JSON.parse(localStorage.getItem('mp360_plat_sync')||'null')||{};
+      var porta=JSON.parse(localStorage.getItem('mp360_plat_porta')||'null')||{};
+      var semConta=false; /* sem conta vale só em memória, nesta abertura */
+      var logado=!!(ses&&ses.access_token);
+      var troca=logado&&sync.donoId&&ses.user_id&&sync.donoId!==ses.user_id;
+      var bloqueado=!semConta&&((!logado&&(porta.bloqueado||porta.usou||sync.donoId||sync.baseVersao!=null||sync.ultimoHash))||troca);
+      var img=document.querySelector('#splash img'),logo=document.getElementById('porta-logo');
+      if(img&&logo)logo.src=img.src;
+      if(bloqueado){
+        document.documentElement.classList.add('porta-bloqueada');
+        document.getElementById('porta-login').hidden=false;
+        if(troca){document.getElementById('porta-form').hidden=true;document.getElementById('porta-troca').hidden=false;}
+      }
+    }catch(_){}
+  })();
+  </script>
   <div class="app-layout">
   <!-- NAVEGAÇÃO POR ABAS (menu lateral) -->
   <div class="nav-wrapper">
@@ -2165,7 +2255,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 
       <div class="card" id="plataforma-card">
         <div class="card-header"><h2 class="card-title">☁️ Minha conta (plataforma)</h2></div>
-        <p>Opcional: com conta, seu prontuário sincroniza com o banco de dados e você abre em outro aparelho com o mesmo login. <strong>Sem conta, o app continua igual</strong>, com os dados só neste aparelho. A chave da Dra. Di nunca sobe para o banco.</p>
+        <p>Com conta, seu prontuário sincroniza com o banco de dados e você abre em outro aparelho com o mesmo login. <strong>Saiu da conta, o app bloqueia e só abre com login</strong>; continuando logado, reabre direto. Sem conta, os dados ficam só neste aparelho. A chave da Dra. Di nunca sobe para o banco.</p>
         <p id="plat-status" class="form-hint" aria-live="polite">Banco já ligado ao projeto do Meu Prontuário 360. Entre ou crie sua conta para sincronizar.</p>
         <details id="plat-config" style="margin:.6rem 0;">
           <summary style="font-weight:650;cursor:pointer;">Configurações avançadas do banco (não precisa mexer)</summary>
@@ -11801,12 +11891,14 @@ body.report-open{overflow:hidden}
 }
 </style>
 <script id="plataforma-script">
-/* v20.28 — plataforma com banco (Supabase), conta opcional.
+/* v20.29 — plataforma com banco (Supabase) e tela de login como porta:
+   saiu da conta = bloqueado até logar, sem dado atrás; logado = reabre
+   direto. Troca de conta decide na porta, sem expor o prontuário anterior.
    Já vem ligado ao projeto oficial: URL + chave PÚBLICA (publishable),
    segura de compartilhar com a trava de acesso (RLS) ligada.
    Sem conta, nada muda: modo local intacto. A chave da Dra. Di nunca sobe. */
 (function(){
-  const CFG_KEY='mp360_plat_config', SES_KEY='mp360_plat_sessao', SYNC_KEY='mp360_plat_sync';
+  const CFG_KEY='mp360_plat_config', SES_KEY='mp360_plat_sessao', SYNC_KEY='mp360_plat_sync', PORTA_KEY='mp360_plat_porta';
   const TABELAS={consultas:'consultas',internacoes:'internacoes',procedimentos:'procedimentos',exames:'exames',medicamentos:'medicamentos',receitas:'receitas',vacinas:'vacinas',documentos:'documentos'};
   const $=id=>document.getElementById(id);
   const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
@@ -11814,8 +11906,38 @@ body.report-open{overflow:hidden}
   const CFG_PADRAO={url:'https://qpduxshcruwwiobfofrx.supabase.co',key:'sb_publishable_s9ubj4TE30RikzRNUxgudw_8Hjljf9N'};
   let cfg=load(CFG_KEY,null)||CFG_PADRAO, ses=load(SES_KEY,null), sync=load(SYNC_KEY,{baseVersao:null,ultimoHash:'',pendente:false,consentido:false,donoId:null,donoEmail:''});
   let conflitoVersao=null, sincronizando=false;
+  let porta=load(PORTA_KEY,{usou:false,bloqueado:false});
+  function salvarPorta(){save(PORTA_KEY,porta);}
 
-  function status(txt){const el=$('plat-status');if(el)el.textContent=txt;}
+  function status(txt){const el=$('plat-status');if(el)el.textContent=txt;
+    const p=$('porta-status');if(p&&!$('porta-login').hidden)p.textContent=txt;}
+  /* Porta de entrada (v20.29): bloqueada após sair ou se a plataforma já
+     foi usada sem sessão; logado reabre direto. "Usar sem conta" vale só
+     para esta abertura e, havendo dono, exige confirmação declarada. */
+  function semContaNestaAbertura(){return !!window.__mp360SemConta;}
+  function portaDeveBloquear(){
+    if(semContaNestaAbertura())return false;
+    if(ses&&ses.access_token)return trocaPendente();
+    return !!(porta.bloqueado||porta.usou||sync.donoId||sync.baseVersao!==null||sync.ultimoHash);
+  }
+  function atualizarPorta(){
+    const el=$('porta-login');if(!el)return;
+    const bloquear=portaDeveBloquear();
+    el.hidden=!bloquear;
+    document.documentElement.classList.toggle('porta-bloqueada',bloquear);
+    if(bloquear){
+      const troca=!!(ses&&ses.access_token&&trocaPendente());
+      $('porta-form').hidden=troca; $('porta-troca').hidden=!troca;
+      if(troca){
+        const conhecido=!!sync.donoId;
+        $('porta-troca-texto').textContent=conhecido
+          ?'Você entrou como '+ses.email+', mas o prontuário guardado neste aparelho é de outra conta. Nada foi enviado nem baixado, e nenhum dado da conta anterior está sendo mostrado. Guarde uma cópia de segurança do anterior se quiser, e depois use o prontuário desta conta — ou saia e volte para a conta anterior.'
+          :'Você entrou como '+ses.email+'. Os dados deste aparelho já foram sincronizados antes, mas não sei de qual conta são. Nada foi enviado nem baixado, e nenhum dado está sendo mostrado. Se estes dados são desta conta, confirme abaixo. Se são de outra pessoa, guarde uma cópia e use o prontuário desta conta.';
+        $('porta-troca-meu').hidden=conhecido;
+      }
+      const email=$('porta-email'); if(email&&!troca)setTimeout(()=>email.focus(),60);
+    }
+  }
   function localTemDados(){return !!((db.perfil&&db.perfil.nome)||COLLECTIONS.some(c=>(db[c]||[]).length));}
   /* Troca de conta: dados locais têm dono conhecido (sync.donoId).
      Dono diferente do login atual — ou dono desconhecido de versão antiga
@@ -11858,6 +11980,7 @@ body.report-open{overflow:hidden}
     if(cfg){$('plat-url').value=cfg.url||'';if(!$('plat-key').value)$('plat-key').value=cfg.key||'';}
     if(!logado)status('Banco já ligado ao projeto do Meu Prontuário 360. Entre ou crie sua conta para sincronizar — ou use sem conta, só neste aparelho.');
     else if(!mostrarTroca())status('✅ Conectado como '+ses.email+'. '+(sync.pendente?'⏳ Há alterações neste aparelho ainda não sincronizadas.':'Sincronizado na última conferência.'));
+    atualizarPorta();
   }
   async function api(path,opts){
     opts=opts||{};
@@ -11895,9 +12018,11 @@ body.report-open{overflow:hidden}
     if(/password/i.test(m))return 'Senha recusada: use pelo menos 6 caracteres.';
     return padrao+(m?' ('+m+')':'');
   }
-  async function auth(acao){
+  async function auth(acao,origem){
+    const pre=origem==='porta'?'porta':'plat';
     if(!cfg){status('⚠️ Banco não configurado. Abra as configurações avançadas logo acima.');$('plat-config').open=true;return;}
-    const email=$('plat-email').value.trim(), senha=$('plat-senha').value;
+    const email=$(pre+'-email').value.trim(), senha=$(pre+'-senha').value;
+    if($(pre+'-consent')&&$(pre+'-consent').checked)$('plat-consent').checked=true;
     if(!email||!senha){status('⚠️ Informe e-mail e senha da conta.');return;}
     status('Aguarde...');
     try{
@@ -11906,7 +12031,11 @@ body.report-open{overflow:hidden}
       const j=await r.json().catch(()=>({}));
       if(!r.ok){status('❌ '+erroAmigavel(j,'Não foi possível '+(acao==='criar'?'criar a conta':'entrar')+'.'));return;}
       if(acao==='criar'&&!j.access_token){status('✅ Conta criada. Confira seu e-mail para confirmar e depois toque em Entrar.');return;}
-      guardarSessao(j); $('plat-senha').value=''; render();
+      guardarSessao(j); $('plat-senha').value=''; if($('porta-senha'))$('porta-senha').value='';
+      porta={usou:true,bloqueado:false}; salvarPorta();
+      window.__mp360SemConta=false;
+      render();
+      if(origem==='porta'&&!trocaPendente()&&typeof openTab==='function')openTab('dashboard');
       status('✅ Conectado como '+ses.email+'. Conferindo a nuvem...');
       await sincronizar(false);
     }catch(e){status(e.semRede?'❌ Sem conexão agora. Seus dados locais estão intactos; tente quando a internet voltar.':'❌ Falha inesperada. Seus dados locais estão intactos.');}
@@ -12024,7 +12153,8 @@ body.report-open{overflow:hidden}
     marcarDono(); $('plat-troca').hidden=true;
     sync.consentido=true; /* consentimento já registrado na conta */
     sync.baseVersao=await versaoNuvem(); sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
-    $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
+    $('plat-conflito').hidden=true; save(SYNC_KEY,sync);
+    porta={usou:true,bloqueado:false}; salvarPorta(); render();
     status(nuvemVazia?'☁️ A nuvem desta conta está vazia. Este aparelho começou vazio para '+ses.email+' — nenhum dado da conta anterior ficou aqui.'
                      :'✅ Prontuário baixado da nuvem para este aparelho.');
     return true;
@@ -12087,25 +12217,64 @@ body.report-open{overflow:hidden}
       }catch(e){status('❌ Sem conexão agora.');}
     });
     async function sairDaConta(confirmar){
-      if(confirmar&&!confirm('Sair da conta '+(ses?ses.email:'')+'?\n\nOs dados continuam neste aparelho, no modo local, e quem abrir o app aqui vai vê-los. Se outra conta entrar neste aparelho, o app vai avisar e não vai misturar os prontuários.'))return;
+      if(confirmar&&!confirm('Sair da conta '+(ses?ses.email:'')+'?\n\nO app vai bloquear e só abrir de novo com login: ninguém vê o prontuário neste aparelho sem entrar na conta. Os dados continuam guardados aqui e na nuvem.'))return;
       try{await api('/auth/v1/logout',{method:'POST'});}catch(_){}
-      ses=null;localStorage.removeItem(SES_KEY);$('plat-troca').hidden=true;render();
-      status('Você saiu da conta. Os dados continuam neste aparelho, no modo local'+(sync.donoEmail?' (prontuário da conta '+sync.donoEmail+')':'')+'.');
+      ses=null;localStorage.removeItem(SES_KEY);$('plat-troca').hidden=true;
+      porta={usou:true,bloqueado:true}; salvarPorta();
+      window.__mp360SemConta=false;
+      const cb=$('chat-box');if(cb)cb.innerHTML='';
+      const bg=$('busca-global');if(bg)bg.value='';
+      const br=$('busca-resultados');if(br){br.innerHTML='';br.hidden=true;}
+      if($('porta-email'))$('porta-email').value='';
+      if($('porta-senha'))$('porta-senha').value='';
+      render();
+      status('🔒 Você saiu. Entre com sua conta para ver o prontuário.');
     }
     $('plat-sair').addEventListener('click',()=>sairDaConta(true));
     $('plat-troca-sair').addEventListener('click',()=>sairDaConta(false));
-    $('plat-troca-copia').addEventListener('click',()=>{
-      status('Guarde a cópia de segurança do prontuário anterior (senha de pelo menos 12 caracteres). Depois volte aqui e toque em "Usar o prontuário desta conta neste aparelho". Nada foi apagado ainda.');
-      const b=$('btn-exportar'); if(b){b.scrollIntoView({block:'center'});b.click();}
-    });
-    $('plat-troca-baixar').addEventListener('click',async()=>{
+    function guardarCopiaAnterior(){
+      status('Guarde a cópia de segurança do prontuário anterior (senha de pelo menos 12 caracteres). Depois volte e toque em "Usar o prontuário desta conta neste aparelho". Nada foi apagado ainda.');
+      const b=$('btn-exportar'); if(b)b.click();
+    }
+    async function usarProntuarioDestaConta(){
       if(!confirm('Usar o prontuário da conta '+ses.email+' neste aparelho?\n\nOs dados locais da conta anterior saem deste aparelho (continuam na nuvem dela e na cópia de segurança, se você guardou). Se a nuvem desta conta estiver vazia, este aparelho começa vazio.'))return;
-      try{await baixar({confirmouVazio:true});}catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos, nada misturado.');}
-    });
-    $('plat-troca-meu').addEventListener('click',async()=>{
+      try{await baixar({confirmouVazio:true});
+        if(!trocaPendente()&&typeof openTab==='function')openTab('dashboard');
+      }catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos, nada misturado.');}
+    }
+    async function confirmarDadosMeus(){
       marcarDono();save(SYNC_KEY,sync);$('plat-troca').hidden=true;
+      porta={usou:true,bloqueado:false};salvarPorta();render();
       status('✅ Confirmado: os dados deste aparelho são da conta '+ses.email+'. Conferindo a nuvem...');
       await sincronizar(false);
+    }
+    $('plat-troca-copia').addEventListener('click',guardarCopiaAnterior);
+    $('plat-troca-baixar').addEventListener('click',usarProntuarioDestaConta);
+    $('plat-troca-meu').addEventListener('click',confirmarDadosMeus);
+    /* Porta de entrada: mesmos caminhos, sem mostrar dado atrás. */
+    $('porta-entrar').addEventListener('click',()=>auth('entrar','porta'));
+    $('porta-criar').addEventListener('click',()=>auth('criar','porta'));
+    $('porta-recuperar').addEventListener('click',async()=>{
+      const email=$('porta-email').value.trim();
+      if(!email){status('⚠️ Informe o e-mail da conta para recuperar a senha.');return;}
+      try{
+        const r=await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email})});
+        status(r.ok?'✅ Se o e-mail tiver conta, o link de recuperação foi enviado. Confira a caixa de entrada.'
+                   :'❌ Não foi possível enviar agora. Tente de novo em instantes.');
+      }catch(e){status('❌ Sem conexão agora.');}
+    });
+    $('porta-senha').addEventListener('keydown',e=>{if(e.key==='Enter')auth('entrar','porta');});
+    $('porta-troca-copia').addEventListener('click',guardarCopiaAnterior);
+    $('porta-troca-baixar').addEventListener('click',usarProntuarioDestaConta);
+    $('porta-troca-meu').addEventListener('click',confirmarDadosMeus);
+    $('porta-troca-sair').addEventListener('click',()=>sairDaConta(false));
+    $('porta-sem-conta').addEventListener('click',()=>{
+      if(sync.donoId||localTemDados()){
+        if(!confirm('Usar sem conta neste aparelho?\n\nHá um prontuário guardado neste aparelho'+(sync.donoEmail?' (da conta '+sync.donoEmail+')':'')+' e ele vai ficar VISÍVEL para quem usar o app aqui, sem login.\n\nIsso vale só para esta abertura: ao fechar e reabrir, o app pede login de novo.'))return;
+      }
+      window.__mp360SemConta=true;
+      atualizarPorta();
+      status('Modo sem conta nesta abertura: os dados ficam só neste aparelho e visíveis aqui. Para bloquear, entre na conta e depois toque em Sair da conta no Perfil.');
     });
     $('plat-sincronizar').addEventListener('click',()=>sincronizar(false));
     $('plat-baixar').addEventListener('click',async()=>{
