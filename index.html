@@ -2209,6 +2209,16 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
             <button type="button" class="btn btn-secondary" id="plat-importar-copia">⬆️ Trazer minha cópia de segurança para a conta</button>
             <button type="button" class="btn btn-secondary" id="plat-exportar-tudo">⬇️ Exportar tudo</button>
           </div>
+          <div id="plat-troca" hidden style="background:#fdecec;border:2px solid #c0392b;border-radius:14px;padding:14px 16px;margin-top:.8rem;">
+            <strong>⚠️ Este aparelho tem o prontuário de outra conta.</strong>
+            <p id="plat-troca-texto">Os dados que estão neste aparelho não são da conta que acabou de entrar. Nada foi enviado nem baixado. Para não misturar pacientes, escolha:</p>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary" id="plat-troca-copia">💾 Guardar cópia de segurança do anterior</button>
+              <button type="button" class="btn btn-primary" id="plat-troca-baixar">Usar o prontuário desta conta neste aparelho</button>
+              <button type="button" class="btn btn-secondary" id="plat-troca-meu" hidden style="display:none;">Estes dados são desta conta</button>
+              <button type="button" class="btn btn-secondary" id="plat-troca-sair">Sair e voltar para a conta anterior</button>
+            </div>
+          </div>
           <div id="plat-conflito" hidden style="background:#fff7e6;border:2px solid #e8a13a;border-radius:14px;padding:14px 16px;margin-top:.8rem;">
             <strong>⚠️ Conflito de sincronização.</strong>
             <p>Este aparelho e a nuvem mudaram desde a última sincronização. Nada foi sobrescrito. Qual versão fica?</p>
@@ -10693,7 +10703,8 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       updateBackupProgress(1, 1, totalDocs ? `${totalDocs} documento(s) reunidos` : 'nenhum documento anexo');
       let lembreteSnooze = {}; try { lembreteSnooze = JSON.parse(localStorage.getItem('meu_prontuario_lembrete_snooze') || '{}'); } catch (_) {}
       const aiConfig = { geminiKey: localStorage.getItem('meu_prontuario_gemini_key') || '', consent: localStorage.getItem('meu_prontuario_gemini_consent_v2') === 'sim', mode: localStorage.getItem('meu_prontuario_ai_mode') || 'auto' };
-      return { payload: { app: 'Meu Prontuário 360', schemaVersion: 2, exportedAt: new Date().toISOString(), ...clone, lembreteSnooze, aiConfig, anexos }, missing };
+      let contaDono=null; try{const sy=JSON.parse(localStorage.getItem('mp360_plat_sync')||'null');if(sy&&sy.donoId)contaDono={id:sy.donoId,email:sy.donoEmail||''};}catch(_){}
+      return { payload: { app: 'Meu Prontuário 360', schemaVersion: 2, exportedAt: new Date().toISOString(), ...clone, lembreteSnooze, aiConfig, contaDono, anexos }, missing };
     }
 
     document.getElementById('btn-exportar').addEventListener('click', async () => {
@@ -10865,7 +10876,18 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
           const quando = imported.exportedAt && !isNaN(Date.parse(imported.exportedAt))
             ? `\nExportado em ${new Date(imported.exportedAt).toLocaleString('pt-BR')}.` : '';
           updateBackupProgress(2, 0.7, 'aguardando a sua confirmação');
-          if (!confirm(`Restaurar este backup?${quando}\n\nNo backup: ${resumoBackup}.\nNeste aparelho agora: ${resumoAtual}.\n\nIsso substituirá todos os dados atuais pelos dados do backup. Deseja continuar?`)) {
+          let avisoConta='';
+          try{
+            const sesAtual=JSON.parse(localStorage.getItem('mp360_plat_sessao')||'null');
+            const donoBackup=imported.contaDono&&imported.contaDono.id?imported.contaDono:null;
+            const nomeBackup=(imported.perfil&&imported.perfil.nome)||'';
+            if(sesAtual&&sesAtual.user_id&&donoBackup&&donoBackup.id!==sesAtual.user_id){
+              avisoConta=`\n\n⚠️ ATENÇÃO: esta cópia é da conta ${donoBackup.email||'outra conta'}${nomeBackup?` (prontuário de ${nomeBackup})`:''}, e você está logado como ${sesAtual.email||'outra conta'}. Restaurar coloca o prontuário da outra conta neste aparelho. Ele NÃO será enviado para a sua conta sem você confirmar a troca depois.`;
+            }else if(sesAtual&&sesAtual.user_id&&!donoBackup&&nomeBackup){
+              avisoConta=`\n\n⚠️ Você está logado como ${sesAtual.email||''} e esta cópia é do prontuário de ${nomeBackup} (cópia antiga, sem identificação de conta). Confira se é da mesma pessoa antes de continuar.`;
+            }
+          }catch(_){}
+          if (!confirm(`Restaurar este backup?${quando}\n\nNo backup: ${resumoBackup}.\nNeste aparelho agora: ${resumoAtual}.${avisoConta}\n\nIsso substituirá todos os dados atuais pelos dados do backup. Deseja continuar?`)) {
             endBackupProgress('cancel', 'Você cancelou antes de substituir. Nada foi alterado.');
             return;
           }
@@ -10959,6 +10981,13 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
             } else {
               keyMsg = ' Esta cópia não trazia a chave da Dra. Di (ela só entra no backup exportado do aparelho/navegador onde a chave está salva). Para trazê-la, exporte uma cópia nova de lá ou cole a chave na configuração da Dra. Di.';
             }
+            try{
+              if(imported.contaDono&&imported.contaDono.id){
+                const sy=JSON.parse(localStorage.getItem('mp360_plat_sync')||'{}');
+                sy.donoId=imported.contaDono.id;sy.donoEmail=imported.contaDono.email||'';
+                localStorage.setItem('mp360_plat_sync',JSON.stringify(sy));window.dispatchEvent(new Event('mp360-dono-mudou'));
+              }
+            }catch(_){}
             endBackupProgress('done', 'Dados restaurados neste aparelho.' + keyMsg);
             renderAll();
             gcAttachments(0);
@@ -11170,6 +11199,8 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       renderVacinas();
       renderCheckup();
       renderDocumentos();
+      if (typeof renderNextReminders === 'function') renderNextReminders();
+      if (typeof renderPendencias === 'function') renderPendencias();
       renderImportCheck();
       renderClinicalTimeline();
     }
@@ -11770,7 +11801,7 @@ body.report-open{overflow:hidden}
 }
 </style>
 <script id="plataforma-script">
-/* v20.27 — plataforma com banco (Supabase), conta opcional.
+/* v20.28 — plataforma com banco (Supabase), conta opcional.
    Já vem ligado ao projeto oficial: URL + chave PÚBLICA (publishable),
    segura de compartilhar com a trava de acesso (RLS) ligada.
    Sem conta, nada muda: modo local intacto. A chave da Dra. Di nunca sobe. */
@@ -11781,10 +11812,33 @@ body.report-open{overflow:hidden}
   const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
   const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
   const CFG_PADRAO={url:'https://qpduxshcruwwiobfofrx.supabase.co',key:'sb_publishable_s9ubj4TE30RikzRNUxgudw_8Hjljf9N'};
-  let cfg=load(CFG_KEY,null)||CFG_PADRAO, ses=load(SES_KEY,null), sync=load(SYNC_KEY,{baseVersao:null,ultimoHash:'',pendente:false,consentido:false});
+  let cfg=load(CFG_KEY,null)||CFG_PADRAO, ses=load(SES_KEY,null), sync=load(SYNC_KEY,{baseVersao:null,ultimoHash:'',pendente:false,consentido:false,donoId:null,donoEmail:''});
   let conflitoVersao=null, sincronizando=false;
 
   function status(txt){const el=$('plat-status');if(el)el.textContent=txt;}
+  function localTemDados(){return !!((db.perfil&&db.perfil.nome)||COLLECTIONS.some(c=>(db[c]||[]).length));}
+  /* Troca de conta: dados locais têm dono conhecido (sync.donoId).
+     Dono diferente do login atual — ou dono desconhecido de versão antiga
+     que já sincronizou — bloqueia enviar/baixar automático: nunca mistura
+     pacientes nem sobe o prontuário de um para a conta do outro. */
+  function trocaPendente(){
+    if(!ses||!ses.user_id||!localTemDados())return false;
+    if(sync.donoId)return sync.donoId!==ses.user_id;
+    return sync.baseVersao!==null||!!sync.ultimoHash;
+  }
+  function mostrarTroca(){
+    const painel=$('plat-troca');if(!painel)return false;
+    if(!trocaPendente()){painel.hidden=true;return false;}
+    const conhecido=!!sync.donoId;
+    $('plat-troca-texto').textContent=conhecido
+      ?('Os dados neste aparelho são da conta '+(sync.donoEmail||'anterior')+', e você entrou como '+ses.email+'. Nada foi enviado nem baixado. Guarde uma cópia de segurança do anterior se quiser, e depois use o prontuário desta conta neste aparelho — ou saia e volte para a conta anterior.')
+      :('Os dados neste aparelho já foram sincronizados antes, mas não sei de qual conta são, e você entrou como '+ses.email+'. Nada foi enviado nem baixado. Se estes dados são desta conta, confirme abaixo. Se são de outra pessoa, guarde uma cópia de segurança e use o prontuário desta conta.');
+    $('plat-troca-meu').hidden=conhecido;$('plat-troca-meu').style.display=conhecido?'none':'';
+    painel.hidden=false;
+    status('⚠️ Troca de conta: os dados deste aparelho não foram misturados com a conta '+ses.email+'. Escolha no quadro vermelho abaixo.');
+    return true;
+  }
+  function marcarDono(){sync.donoId=ses.user_id;sync.donoEmail=ses.email||'';}
   function hashDb(){const s=JSON.stringify(payloadDb());let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return String(h)+':'+s.length;}
   function payloadDb(){
     const copia=JSON.parse(JSON.stringify(db));
@@ -11803,7 +11857,7 @@ body.report-open{overflow:hidden}
     $('plat-auth').hidden=logado; $('plat-logado').hidden=!logado;
     if(cfg){$('plat-url').value=cfg.url||'';if(!$('plat-key').value)$('plat-key').value=cfg.key||'';}
     if(!logado)status('Banco já ligado ao projeto do Meu Prontuário 360. Entre ou crie sua conta para sincronizar — ou use sem conta, só neste aparelho.');
-    else status('✅ Conectado como '+ses.email+'. '+(sync.pendente?'⏳ Há alterações neste aparelho ainda não sincronizadas.':'Sincronizado na última conferência.'));
+    else if(!mostrarTroca())status('✅ Conectado como '+ses.email+'. '+(sync.pendente?'⏳ Há alterações neste aparelho ainda não sincronizadas.':'Sincronizado na última conferência.'));
   }
   async function api(path,opts){
     opts=opts||{};
@@ -11879,6 +11933,7 @@ body.report-open{overflow:hidden}
     saveDatabase();
   }
   async function enviar(forcar){
+    if(mostrarTroca())return false;
     if(!$('plat-consent').checked&&!sync.consentido){
       status('⚠️ Marque o entendimento sobre a sincronização (acima) antes de enviar pela primeira vez.');
       $('plat-auth').hidden=false; return false;
@@ -11911,12 +11966,13 @@ body.report-open{overflow:hidden}
     await upsert('prontuario_sync',[{paciente_id:ses.user_id,versao:nova,dispositivo:navigator.userAgent.slice(0,80),atualizado_em:agora}]);
     await api('/rest/v1/auditoria_acessos',{method:'POST',headers:{'Prefer':'return=minimal'},
       body:JSON.stringify({paciente_id:ses.user_id,acao:'sincronizar-enviar'})}).catch(()=>{});
-    sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
+    marcarDono(); sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
     $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
     status('✅ Sincronizado com a nuvem agora ('+new Date().toLocaleTimeString('pt-BR')+').');
     return true;
   }
-  async function baixar(){
+  async function baixar(opts){
+    opts=opts||{};
     status('Baixando da nuvem...');
     const get=async(tabela)=>{
       const r=await api('/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+'&select=*');
@@ -11931,7 +11987,25 @@ body.report-open{overflow:hidden}
     }
     const chk=await get('checkup_itens');
     if(chk.length)novo.checkup=sanitizeCheckup(chk[0].dados);
-    novo.aiAprendizado=db.aiAprendizado; /* aprendizado da IA fica no aparelho */
+    const nuvemVazia=!perfis.length&&Object.keys(TABELAS).every(c=>!(novo[c]||[]).length);
+    if(nuvemVazia&&localTemDados()&&!opts.confirmouVazio){
+      if(!confirm('A nuvem desta conta ('+ses.email+') está VAZIA: ainda não há prontuário guardado nela.\n\nOs dados que estão neste aparelho NÃO são desta conta e não foram baixados dela.\n\nComeçar vazio nesta conta, apagando os dados locais deste aparelho? Guarde uma cópia de segurança antes se precisar deles.')) {
+        mostrarTroca();
+        status('☁️ A nuvem desta conta está vazia — nada foi baixado. Os dados locais continuam neste aparelho, sem pertencer a esta conta.');
+        return false;
+      }
+    }
+    /* Aprendizado da Dra. Di é do paciente: só fica se o dono não mudou.
+       Na troca de conta ele é limpo, para a IA não responder a B com o que
+       aprendeu de A. A chave da Dra. Di é do aparelho (declarado na tela). */
+    const trocouDono=!!(sync.donoId&&sync.donoId!==ses.user_id);
+    novo.aiAprendizado=trocouDono?{ensinamentos:[],topicos:{}}:(db.aiAprendizado||{ensinamentos:[],topicos:{}});
+    if(trocouDono){try{localStorage.removeItem('meu_prontuario_lembrete_snooze');}catch(_){}
+      const cb=$('chat-box');if(cb)cb.innerHTML='';
+      const bg=$('busca-global');if(bg)bg.value='';
+      const br=$('busca-resultados');if(br){br.innerHTML='';br.hidden=true;}
+      const banner=document.getElementById('med-reminder-banner');if(banner)banner.remove();
+    }
     db=novo;
     /* PDFs: baixa os que faltam neste aparelho para o armazenamento local */
     for(const c of ATTACH_COLLECTIONS){
@@ -11947,18 +12021,26 @@ body.report-open{overflow:hidden}
       }
     }
     saveDatabase(); renderAll();
+    marcarDono(); $('plat-troca').hidden=true;
     sync.consentido=true; /* consentimento já registrado na conta */
     sync.baseVersao=await versaoNuvem(); sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
     $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
-    status('✅ Prontuário baixado da nuvem para este aparelho.');
+    status(nuvemVazia?'☁️ A nuvem desta conta está vazia. Este aparelho começou vazio para '+ses.email+' — nenhum dado da conta anterior ficou aqui.'
+                     :'✅ Prontuário baixado da nuvem para este aparelho.');
+    return true;
   }
   async function sincronizar(forcar){
     if(sincronizando||!ses)return;
     sincronizando=true;
     try{
+      if(mostrarTroca())return;
       const versao=await versaoNuvem();
       const mudouLocal=hashDb()!==sync.ultimoHash;
-      if(versao===null){ await enviar(forcar); return; }
+      if(versao===null){
+        if(!localTemDados()){marcarDono();sync.baseVersao=null;sync.ultimoHash=hashDb();sync.pendente=false;save(SYNC_KEY,sync);render();
+          status('☁️ Conta nova: a nuvem está vazia e este aparelho também. Cadastre o prontuário e toque em Sincronizar agora.');return;}
+        await enviar(forcar); return;
+      }
       if(sync.baseVersao===null){
         /* primeiro contato deste aparelho com a conta */
         const vazio=!db.perfil.nome&&COLLECTIONS.every(c=>!(db[c]||[]).length);
@@ -12004,10 +12086,26 @@ body.report-open{overflow:hidden}
                    :'❌ Não foi possível enviar agora. Tente de novo em instantes.');
       }catch(e){status('❌ Sem conexão agora.');}
     });
-    $('plat-sair').addEventListener('click',async()=>{
+    async function sairDaConta(confirmar){
+      if(confirmar&&!confirm('Sair da conta '+(ses?ses.email:'')+'?\n\nOs dados continuam neste aparelho, no modo local, e quem abrir o app aqui vai vê-los. Se outra conta entrar neste aparelho, o app vai avisar e não vai misturar os prontuários.'))return;
       try{await api('/auth/v1/logout',{method:'POST'});}catch(_){}
-      ses=null;localStorage.removeItem(SES_KEY);render();
-      status('Você saiu da conta. Os dados continuam neste aparelho, no modo local.');
+      ses=null;localStorage.removeItem(SES_KEY);$('plat-troca').hidden=true;render();
+      status('Você saiu da conta. Os dados continuam neste aparelho, no modo local'+(sync.donoEmail?' (prontuário da conta '+sync.donoEmail+')':'')+'.');
+    }
+    $('plat-sair').addEventListener('click',()=>sairDaConta(true));
+    $('plat-troca-sair').addEventListener('click',()=>sairDaConta(false));
+    $('plat-troca-copia').addEventListener('click',()=>{
+      status('Guarde a cópia de segurança do prontuário anterior (senha de pelo menos 12 caracteres). Depois volte aqui e toque em "Usar o prontuário desta conta neste aparelho". Nada foi apagado ainda.');
+      const b=$('btn-exportar'); if(b){b.scrollIntoView({block:'center'});b.click();}
+    });
+    $('plat-troca-baixar').addEventListener('click',async()=>{
+      if(!confirm('Usar o prontuário da conta '+ses.email+' neste aparelho?\n\nOs dados locais da conta anterior saem deste aparelho (continuam na nuvem dela e na cópia de segurança, se você guardou). Se a nuvem desta conta estiver vazia, este aparelho começa vazio.'))return;
+      try{await baixar({confirmouVazio:true});}catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos, nada misturado.');}
+    });
+    $('plat-troca-meu').addEventListener('click',async()=>{
+      marcarDono();save(SYNC_KEY,sync);$('plat-troca').hidden=true;
+      status('✅ Confirmado: os dados deste aparelho são da conta '+ses.email+'. Conferindo a nuvem...');
+      await sincronizar(false);
     });
     $('plat-sincronizar').addEventListener('click',()=>sincronizar(false));
     $('plat-baixar').addEventListener('click',async()=>{
@@ -12028,6 +12126,7 @@ body.report-open{overflow:hidden}
       status('Gerando sua cópia completa criptografada (exportar tudo)...');
       const b=$('btn-exportar'); if(b)b.click();
     });
+    window.addEventListener('mp360-dono-mudou',()=>{sync=load(SYNC_KEY,sync);render();mostrarTroca();});
     window.addEventListener('online',()=>{if(ses&&sync.pendente)sincronizar(false);});
     setInterval(()=>{
       if(ses&&!sync.pendente&&sync.ultimoHash&&hashDb()!==sync.ultimoHash){
