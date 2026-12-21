@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a1a6b" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icon-192.svg" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2165,24 +2163,62 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
         <button type="button" class="btn btn-primary" onclick="openTab('checkup')">✅ Abrir check-list</button>
       </div>
 
-      <div class="card" id="instalar-app-card">
-        <div class="card-header">
-          <h2 class="card-title">📲 Instalar o app neste celular</h2>
+      <div class="card" id="plataforma-card">
+        <div class="card-header"><h2 class="card-title">☁️ Minha conta (plataforma)</h2></div>
+        <p>Opcional: com conta, seu prontuário sincroniza com o banco de dados e você abre em outro aparelho com o mesmo login. <strong>Sem conta, o app continua igual</strong>, com os dados só neste aparelho. A chave da Dra. Di nunca sobe para o banco.</p>
+        <p id="plat-status" class="form-hint" aria-live="polite">Banco já ligado ao projeto do Meu Prontuário 360. Entre ou crie sua conta para sincronizar.</p>
+        <details id="plat-config" style="margin:.6rem 0;">
+          <summary style="font-weight:650;cursor:pointer;">Configurações avançadas do banco (não precisa mexer)</summary>
+          <div class="form-group" style="margin-top:.6rem;">
+            <label for="plat-url">Endereço do projeto (URL)</label>
+            <input type="url" id="plat-url" placeholder="https://SEU-PROJETO.supabase.co" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="plat-key">Chave pública do projeto</label>
+            <input type="text" id="plat-key" placeholder="Cole a chave pública (anon/publishable)" autocomplete="off" />
+            <small>O app já vem ligado ao projeto oficial com a chave pública (segura de compartilhar, com a trava de acesso ligada). Nunca cole a chave secreta (service_role/sb_secret): ela é recusada aqui.</small>
+          </div>
+          <button type="button" class="btn btn-secondary" id="plat-salvar-config">Salvar configuração</button>
+        </details>
+        <div id="plat-auth">
+          <div class="form-group">
+            <label for="plat-email">E-mail</label>
+            <input type="email" id="plat-email" placeholder="seu@email.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="plat-senha">Senha da conta</label>
+            <input type="password" id="plat-senha" placeholder="Senha só da conta (nunca mande no chat)" autocomplete="current-password" />
+          </div>
+          <label style="display:flex;gap:.5rem;align-items:flex-start;margin:.6rem 0;">
+            <input type="checkbox" id="plat-consent" style="margin-top:.3rem;" />
+            <span>Entendo que, ao sincronizar, meu prontuário e PDFs vão para o banco do projeto (servidor fora do Brasil), que no piloto gratuito ele pode pausar sem uso e não tem backup automático, e que posso exportar tudo e excluir quando quiser.</span>
+          </label>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="plat-entrar">Entrar</button>
+            <button type="button" class="btn btn-secondary" id="plat-criar">Criar conta</button>
+            <button type="button" class="btn btn-secondary" id="plat-recuperar">Esqueci a senha</button>
+          </div>
         </div>
-        <p style="margin-bottom:0.8rem; color:var(--text-main);">
-          Instalado, o Meu Prontuário 360 abre em <strong>tela cheia</strong>, com ícone próprio na tela inicial e sem a barra do navegador. Funciona também sem internet depois de aberto uma vez.
-        </p>
-        <p style="margin-bottom:0.8rem; color:var(--text-main);">
-          <strong>Seus dados não sobem para a internet:</strong> só o programa fica no endereço seguro. A instalação começa com armazenamento próprio e vazio neste aparelho — depois de instalar, restaure a sua cópia de segurança aqui no Perfil para trazer seus registros. A senha da cópia é digitada só dentro do app.
-        </p>
-        <p id="instalar-app-status" style="margin-bottom:0.8rem; color:var(--text-main);" aria-live="polite"></p>
-        <button type="button" class="btn btn-primary" id="btn-instalar-app" hidden>📲 Instalar o app</button>
-        <button type="button" class="btn btn-secondary" id="btn-instalar-manual">Como instalar pelo menu do navegador</button>
-        <div id="instalar-app-manual" hidden style="margin-top:0.8rem; color:var(--text-main);">
-          <p><strong>No Chrome do Android:</strong> toque nos três pontinhos (⋮) no canto do navegador e escolha <strong>“Instalar app”</strong> ou <strong>“Adicionar à tela inicial”</strong>. Confirme em “Instalar”.</p>
-          <p>Se essa opção não aparecer, feche e abra de novo o endereço seguro do app no Chrome e tente outra vez. Depois de instalado, abra pelo ícone novo na tela inicial e restaure a cópia de segurança.</p>
+        <div id="plat-logado" hidden>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="plat-sincronizar">🔄 Sincronizar agora</button>
+            <button type="button" class="btn btn-secondary" id="plat-baixar">⬇️ Baixar da nuvem</button>
+            <button type="button" class="btn btn-secondary" id="plat-sair">Sair da conta</button>
+          </div>
+          <div class="btn-group" style="margin-top:.5rem;">
+            <button type="button" class="btn btn-secondary" id="plat-importar-copia">⬆️ Trazer minha cópia de segurança para a conta</button>
+            <button type="button" class="btn btn-secondary" id="plat-exportar-tudo">⬇️ Exportar tudo</button>
+          </div>
+          <div id="plat-conflito" hidden style="background:#fff7e6;border:2px solid #e8a13a;border-radius:14px;padding:14px 16px;margin-top:.8rem;">
+            <strong>⚠️ Conflito de sincronização.</strong>
+            <p>Este aparelho e a nuvem mudaram desde a última sincronização. Nada foi sobrescrito. Qual versão fica?</p>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" id="plat-conflito-meu">Manter a deste aparelho</button>
+              <button type="button" class="btn btn-secondary" id="plat-conflito-nuvem">Usar a da nuvem</button>
+              <button type="button" class="btn btn-secondary" id="plat-conflito-depois">Decidir depois</button>
+            </div>
+          </div>
         </div>
-        <button type="button" class="btn btn-success" id="btn-atualizar-app" hidden>🔄 Nova versão pronta — atualizar agora</button>
       </div>
 
       <div id="copia-seguranca">
@@ -3129,6 +3165,16 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     (function initVisualPackage() {
       setTimeout(() => document.getElementById('splash')?.classList.add('hide'), 900);
       setTimeout(() => document.getElementById('splash')?.remove(), 1600);
+      try {
+        const icon = document.querySelector('link[rel="icon"]')?.href || '';
+        const manifest = { name: 'Meu Prontuário 360', short_name: 'Prontuário 360', display: 'standalone',
+          background_color: '#061154', theme_color: '#0a1a6b', start_url: location.href,
+          icons: icon ? [{ src: icon, sizes: '192x192', type: 'image/png' }] : [] };
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+        document.head.appendChild(link);
+      } catch (_) {}
     })();
 
     const STORAGE_KEY = 'meu_prontuario_v1';
@@ -11723,71 +11769,276 @@ body.report-open{overflow:hidden}
   .report-doc thead{display:table-header-group}
 }
 </style>
-  <script>
-    // v20.24 PWA — instalacao em tela cheia e atualizacao segura.
-    // Dados (localStorage/IndexedDB) nunca sao tocados por instalacao ou atualizacao.
-    (function initInstallPwa() {
-      const btn = document.getElementById('btn-instalar-app');
-      const btnManual = document.getElementById('btn-instalar-manual');
-      const manual = document.getElementById('instalar-app-manual');
-      const status = document.getElementById('instalar-app-status');
-      const btnUpdate = document.getElementById('btn-atualizar-app');
-      let deferredPrompt = null;
-      const standalone = window.matchMedia('(display-mode: fullscreen)').matches
-        || window.matchMedia('(display-mode: standalone)').matches
-        || window.navigator.standalone === true;
-      if (standalone) {
-        status.textContent = '✅ Você já está usando o app instalado, em tela cheia.';
-        btnManual.hidden = true;
-      } else {
-        status.textContent = 'Se o botão de instalar aparecer abaixo, toque nele. Se não aparecer, use o passo a passo pelo menu do navegador.';
+<script id="plataforma-script">
+/* v20.27 — plataforma com banco (Supabase), conta opcional.
+   Já vem ligado ao projeto oficial: URL + chave PÚBLICA (publishable),
+   segura de compartilhar com a trava de acesso (RLS) ligada.
+   Sem conta, nada muda: modo local intacto. A chave da Dra. Di nunca sobe. */
+(function(){
+  const CFG_KEY='mp360_plat_config', SES_KEY='mp360_plat_sessao', SYNC_KEY='mp360_plat_sync';
+  const TABELAS={consultas:'consultas',internacoes:'internacoes',procedimentos:'procedimentos',exames:'exames',medicamentos:'medicamentos',receitas:'receitas',vacinas:'vacinas',documentos:'documentos'};
+  const $=id=>document.getElementById(id);
+  const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
+  const CFG_PADRAO={url:'https://qpduxshcruwwiobfofrx.supabase.co',key:'sb_publishable_s9ubj4TE30RikzRNUxgudw_8Hjljf9N'};
+  let cfg=load(CFG_KEY,null)||CFG_PADRAO, ses=load(SES_KEY,null), sync=load(SYNC_KEY,{baseVersao:null,ultimoHash:'',pendente:false,consentido:false});
+  let conflitoVersao=null, sincronizando=false;
+
+  function status(txt){const el=$('plat-status');if(el)el.textContent=txt;}
+  function hashDb(){const s=JSON.stringify(payloadDb());let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return String(h)+':'+s.length;}
+  function payloadDb(){
+    const copia=JSON.parse(JSON.stringify(db));
+    delete copia.aiAprendizado; delete copia.ultimaImportacao;
+    ATTACH_COLLECTIONS.forEach(c=>(copia[c]||[]).forEach(it=>{if(it&&it.arquivo)delete it.arquivo.data;}));
+    return copia;
+  }
+  function chaveSecreta(k){
+    if(/service_role/i.test(k)||/^sb_secret_/i.test(String(k).trim()))return true;
+    const partes=String(k).split('.');
+    if(partes.length===3){try{const p=JSON.parse(atob(partes[1].replace(/-/g,'+').replace(/_/g,'/')));return p.role==='service_role';}catch(_){}}
+    return false;
+  }
+  function render(){
+    const logado=!!(ses&&ses.access_token);
+    $('plat-auth').hidden=logado; $('plat-logado').hidden=!logado;
+    if(cfg){$('plat-url').value=cfg.url||'';if(!$('plat-key').value)$('plat-key').value=cfg.key||'';}
+    if(!logado)status('Banco já ligado ao projeto do Meu Prontuário 360. Entre ou crie sua conta para sincronizar — ou use sem conta, só neste aparelho.');
+    else status('✅ Conectado como '+ses.email+'. '+(sync.pendente?'⏳ Há alterações neste aparelho ainda não sincronizadas.':'Sincronizado na última conferência.'));
+  }
+  async function api(path,opts){
+    opts=opts||{};
+    const headers=Object.assign({'apikey':cfg.key,'Content-Type':'application/json'},opts.headers||{});
+    if(ses&&ses.access_token)headers['Authorization']='Bearer '+ses.access_token;
+    else headers['Authorization']='Bearer '+cfg.key;
+    let r;
+    try{r=await fetch(cfg.url.replace(/\/+$/,'')+path,Object.assign({},opts,{headers}));}
+    catch(e){const err=new Error('sem-rede');err.semRede=true;throw err;}
+    if(r.status===401&&ses&&ses.refresh_token&&!opts._retry){
+      const ok=await renovarSessao();
+      if(ok)return api(path,Object.assign({},opts,{_retry:true}));
+    }
+    return r;
+  }
+  async function renovarSessao(){
+    try{
+      const r=await fetch(cfg.url.replace(/\/+$/,'')+'/auth/v1/token?grant_type=refresh_token',
+        {method:'POST',headers:{'apikey':cfg.key,'Content-Type':'application/json'},
+         body:JSON.stringify({refresh_token:ses.refresh_token})});
+      if(!r.ok)return false;
+      const j=await r.json(); guardarSessao(j); return true;
+    }catch(_){return false;}
+  }
+  function guardarSessao(j){
+    ses={access_token:j.access_token,refresh_token:j.refresh_token,
+         user_id:(j.user&&j.user.id)||(ses&&ses.user_id),
+         email:(j.user&&j.user.email)||(ses&&ses.email)};
+    save(SES_KEY,ses);
+  }
+  function erroAmigavel(j,padrao){
+    const m=(j&&(j.msg||j.message||j.error_description||j.error))||'';
+    if(/invalid login/i.test(m))return 'E-mail ou senha não conferem.';
+    if(/already registered/i.test(m))return 'Este e-mail já tem conta. Use Entrar.';
+    if(/password/i.test(m))return 'Senha recusada: use pelo menos 6 caracteres.';
+    return padrao+(m?' ('+m+')':'');
+  }
+  async function auth(acao){
+    if(!cfg){status('⚠️ Banco não configurado. Abra as configurações avançadas logo acima.');$('plat-config').open=true;return;}
+    const email=$('plat-email').value.trim(), senha=$('plat-senha').value;
+    if(!email||!senha){status('⚠️ Informe e-mail e senha da conta.');return;}
+    status('Aguarde...');
+    try{
+      const path=acao==='criar'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
+      const r=await api(path,{method:'POST',body:JSON.stringify({email,password:senha})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){status('❌ '+erroAmigavel(j,'Não foi possível '+(acao==='criar'?'criar a conta':'entrar')+'.'));return;}
+      if(acao==='criar'&&!j.access_token){status('✅ Conta criada. Confira seu e-mail para confirmar e depois toque em Entrar.');return;}
+      guardarSessao(j); $('plat-senha').value=''; render();
+      status('✅ Conectado como '+ses.email+'. Conferindo a nuvem...');
+      await sincronizar(false);
+    }catch(e){status(e.semRede?'❌ Sem conexão agora. Seus dados locais estão intactos; tente quando a internet voltar.':'❌ Falha inesperada. Seus dados locais estão intactos.');}
+  }
+  async function versaoNuvem(){
+    const r=await api('/rest/v1/prontuario_sync?paciente_id=eq.'+ses.user_id+'&select=versao');
+    if(!r.ok)throw new Error('versao '+r.status);
+    const rows=await r.json();
+    return rows.length?Number(rows[0].versao):null;
+  }
+  async function subirPdfs(){
+    for(const c of ATTACH_COLLECTIONS){
+      for(const item of (db[c]||[])){
+        const a=item&&item.arquivo; if(!a)continue;
+        const blob=await getAttachmentBlob(a); if(!blob)continue;
+        const nome=(a.fileId||item.id||'arquivo')+'.'+(a.type==='application/pdf'?'pdf':(a.type||'bin').split('/')[1]||'bin');
+        const caminho=ses.user_id+'/'+nome;
+        const r=await api('/storage/v1/object/documentos/'+caminho,
+          {method:'POST',headers:{'Content-Type':a.type||'application/octet-stream','x-upsert':'true'},body:blob});
+        if(!r.ok)throw new Error('pdf '+r.status);
+        a.cloudPath=caminho;
       }
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (!standalone) btn.hidden = false;
-      });
-      btn.addEventListener('click', async () => {
-        if (!deferredPrompt) { manual.hidden = false; return; }
-        deferredPrompt.prompt();
-        try {
-          const choice = await deferredPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            status.textContent = '✅ Instalando... Depois abra pelo ícone na tela inicial e restaure a cópia de segurança.';
-            btn.hidden = true;
-          } else {
-            status.textContent = 'Instalação cancelada. Você pode tentar de novo pelo menu do navegador.';
-          }
-        } catch (_) { manual.hidden = false; }
-        deferredPrompt = null;
-      });
-      btnManual.addEventListener('click', () => { manual.hidden = !manual.hidden; });
-      window.addEventListener('appinstalled', () => {
-        status.textContent = '✅ App instalado. Abra pelo ícone na tela inicial e restaure a cópia de segurança.';
-        btn.hidden = true; btnManual.hidden = true; manual.hidden = true;
-      });
-      // Atualizacao segura: nova versao espera; so troca quando a pessoa tocar.
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.getRegistration().then((reg) => {
-          if (!reg) return;
-          const showUpdate = (worker) => {
-            if (!worker || !navigator.serviceWorker.controller) return;
-            btnUpdate.hidden = false;
-            btnUpdate.onclick = () => worker.postMessage({ type: 'SKIP_WAITING' });
-          };
-          if (reg.waiting) showUpdate(reg.waiting);
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => { if (nw.state === 'installed') showUpdate(nw); });
-          });
-        }).catch(() => {});
-        let reloading = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (reloading) return; reloading = true; location.reload();
-        });
+    }
+    saveDatabase();
+  }
+  async function enviar(forcar){
+    if(!$('plat-consent').checked&&!sync.consentido){
+      status('⚠️ Marque o entendimento sobre a sincronização (acima) antes de enviar pela primeira vez.');
+      $('plat-auth').hidden=false; return false;
+    }
+    status('Enviando para a nuvem...');
+    await subirPdfs();
+    const dados=payloadDb(), agora=new Date().toISOString();
+    const upsert=async(tabela,rows)=>{
+      if(!rows.length)return;
+      const r=await api('/rest/v1/'+tabela,{method:'POST',
+        headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
+      if(!r.ok)throw new Error(tabela+' '+r.status);
+    };
+    await upsert('perfis',[{paciente_id:ses.user_id,dados:dados.perfil,atualizado_em:agora}]);
+    for(const [colecao,tabela] of Object.entries(TABELAS)){
+      const rows=(dados[colecao]||[]).map(it=>({paciente_id:ses.user_id,id:String(it.id),dados:it,atualizado_em:agora}));
+      await upsert(tabela,rows);
+      const ids=rows.map(r=>'"'+r.id.replace(/"/g,'')+'"').join(',');
+      const del='/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+(ids?'&id=not.in.('+ids+')':'');
+      const rd=await api(del,{method:'DELETE',headers:{'Prefer':'return=minimal'}});
+      if(!rd.ok)throw new Error('limpeza '+tabela+' '+rd.status);
+    }
+    await upsert('checkup_itens',[{paciente_id:ses.user_id,id:'checkup',dados:dados.checkup||{itens:{}},atualizado_em:agora}]);
+    if(!sync.consentido){
+      await api('/rest/v1/consentimentos',{method:'POST',headers:{'Prefer':'return=minimal'},
+        body:JSON.stringify({paciente_id:ses.user_id,versao_texto:'piloto-v1'})});
+      sync.consentido=true;
+    }
+    const nova=(conflitoVersao!==null&&forcar?conflitoVersao:(sync.baseVersao||0))+1;
+    await upsert('prontuario_sync',[{paciente_id:ses.user_id,versao:nova,dispositivo:navigator.userAgent.slice(0,80),atualizado_em:agora}]);
+    await api('/rest/v1/auditoria_acessos',{method:'POST',headers:{'Prefer':'return=minimal'},
+      body:JSON.stringify({paciente_id:ses.user_id,acao:'sincronizar-enviar'})}).catch(()=>{});
+    sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
+    $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
+    status('✅ Sincronizado com a nuvem agora ('+new Date().toLocaleTimeString('pt-BR')+').');
+    return true;
+  }
+  async function baixar(){
+    status('Baixando da nuvem...');
+    const get=async(tabela)=>{
+      const r=await api('/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+'&select=*');
+      if(!r.ok)throw new Error(tabela+' '+r.status);
+      return r.json();
+    };
+    const novo=newEmptyDb();
+    const perfis=await get('perfis');
+    if(perfis.length)novo.perfil=Object.assign({},DEFAULT_PERFIL,perfis[0].dados||{});
+    for(const [colecao,tabela] of Object.entries(TABELAS)){
+      novo[colecao]=(await get(tabela)).map(r=>r.dados);
+    }
+    const chk=await get('checkup_itens');
+    if(chk.length)novo.checkup=sanitizeCheckup(chk[0].dados);
+    novo.aiAprendizado=db.aiAprendizado; /* aprendizado da IA fica no aparelho */
+    db=novo;
+    /* PDFs: baixa os que faltam neste aparelho para o armazenamento local */
+    for(const c of ATTACH_COLLECTIONS){
+      for(const item of (db[c]||[])){
+        const a=item&&item.arquivo;
+        if(!a||!a.cloudPath)continue;
+        if(a.fileId&&await getAttachmentBlob(a))continue;
+        const r=await api('/storage/v1/object/documentos/'+a.cloudPath,{method:'GET'});
+        if(!r.ok)continue;
+        const blob=await r.blob();
+        const ref=await putAttachment({name:a.name,type:a.type||blob.type},blob);
+        item.arquivo=Object.assign({},a,ref,{cloudPath:a.cloudPath});
       }
-    })();
-  </script>
+    }
+    saveDatabase(); renderAll();
+    sync.consentido=true; /* consentimento já registrado na conta */
+    sync.baseVersao=await versaoNuvem(); sync.ultimoHash=hashDb(); sync.pendente=false; conflitoVersao=null;
+    $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
+    status('✅ Prontuário baixado da nuvem para este aparelho.');
+  }
+  async function sincronizar(forcar){
+    if(sincronizando||!ses)return;
+    sincronizando=true;
+    try{
+      const versao=await versaoNuvem();
+      const mudouLocal=hashDb()!==sync.ultimoHash;
+      if(versao===null){ await enviar(forcar); return; }
+      if(sync.baseVersao===null){
+        /* primeiro contato deste aparelho com a conta */
+        const vazio=!db.perfil.nome&&COLLECTIONS.every(c=>!(db[c]||[]).length);
+        if(vazio){await baixar();return;}
+        conflitoVersao=versao; $('plat-conflito').hidden=false;
+        status('⚠️ Este aparelho já tem dados e a nuvem também. Escolha qual versão fica — nada foi sobrescrito.');
+        return;
+      }
+      if(versao!==sync.baseVersao&&mudouLocal&&!forcar){
+        conflitoVersao=versao; $('plat-conflito').hidden=false;
+        status('⚠️ Conflito: este aparelho e a nuvem mudaram. Escolha qual versão fica — nada foi sobrescrito.');
+        return;
+      }
+      if(versao!==sync.baseVersao&&!mudouLocal){await baixar();return;}
+      if(mudouLocal||forcar){await enviar(forcar);return;}
+      sync.pendente=false;save(SYNC_KEY,sync);render();
+      status('✅ Já está tudo sincronizado.');
+    }catch(e){
+      sync.pendente=true;save(SYNC_KEY,sync);render();
+      status(e.semRede?'⏳ Sem conexão: alterações guardadas neste aparelho, sincronização pendente. Toque em Sincronizar quando a internet voltar.'
+                       :'❌ Não foi possível sincronizar agora ('+e.message+'). Seus dados locais estão intactos e pendentes de envio.');
+    }finally{sincronizando=false;}
+  }
+  function ligar(){
+    if(!$('plat-status'))return;
+    $('plat-salvar-config').addEventListener('click',()=>{
+      const url=$('plat-url').value.trim(), key=$('plat-key').value.trim();
+      if(!/^https:\/\//.test(url)&&!/^http:\/\/(127\.0\.0\.1|localhost)/.test(url)){status('⚠️ O endereço precisa começar com https://');return;}
+      if(!key){status('⚠️ Cole a chave pública do projeto.');return;}
+      if(chaveSecreta(key)){status('❌ Essa é a chave secreta (service_role). Ela nunca entra no app. Cole a chave pública (anon/publishable).');return;}
+      cfg={url:url.replace(/\/+$/,''),key};save(CFG_KEY,cfg);render();
+      status('✅ Configuração do banco salva neste aparelho. Agora entre ou crie sua conta.');
+    });
+    $('plat-entrar').addEventListener('click',()=>auth('entrar'));
+    $('plat-criar').addEventListener('click',()=>auth('criar'));
+    $('plat-recuperar').addEventListener('click',async()=>{
+      if(!cfg){status('⚠️ Banco não configurado.');return;}
+      const email=$('plat-email').value.trim();
+      if(!email){status('⚠️ Informe o e-mail da conta para recuperar a senha.');return;}
+      try{
+        const r=await api('/auth/v1/recover',{method:'POST',body:JSON.stringify({email})});
+        status(r.ok?'✅ Se o e-mail tiver conta, o link de recuperação foi enviado. Confira a caixa de entrada.'
+                   :'❌ Não foi possível enviar agora. Tente de novo em instantes.');
+      }catch(e){status('❌ Sem conexão agora.');}
+    });
+    $('plat-sair').addEventListener('click',async()=>{
+      try{await api('/auth/v1/logout',{method:'POST'});}catch(_){}
+      ses=null;localStorage.removeItem(SES_KEY);render();
+      status('Você saiu da conta. Os dados continuam neste aparelho, no modo local.');
+    });
+    $('plat-sincronizar').addEventListener('click',()=>sincronizar(false));
+    $('plat-baixar').addEventListener('click',async()=>{
+      if(!confirm('Baixar da nuvem substitui os dados deste aparelho pelos da nuvem. Continuar?'))return;
+      try{await baixar();}catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos.');}
+    });
+    $('plat-conflito-meu').addEventListener('click',()=>sincronizar(true));
+    $('plat-conflito-nuvem').addEventListener('click',async()=>{
+      if(!confirm('Usar a versão da nuvem substitui os dados deste aparelho. Continuar?'))return;
+      try{await baixar();}catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos.');}
+    });
+    $('plat-conflito-depois').addEventListener('click',()=>{$('plat-conflito').hidden=true;status('⏳ Conflito aguardando sua decisão. Nada foi sobrescrito.');});
+    $('plat-importar-copia').addEventListener('click',()=>{
+      status('Escolha o arquivo da sua cópia de segurança e digite a senha dela. Depois de restaurar, toque em Sincronizar agora para enviar para a conta.');
+      const inp=$('input-importar'); if(inp)inp.click();
+    });
+    $('plat-exportar-tudo').addEventListener('click',()=>{
+      status('Gerando sua cópia completa criptografada (exportar tudo)...');
+      const b=$('btn-exportar'); if(b)b.click();
+    });
+    window.addEventListener('online',()=>{if(ses&&sync.pendente)sincronizar(false);});
+    setInterval(()=>{
+      if(ses&&!sync.pendente&&sync.ultimoHash&&hashDb()!==sync.ultimoHash){
+        sync.pendente=true;save(SYNC_KEY,sync);render();
+      }
+    },4000);
+    render();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
+})();
+</script>
+
 </body>
 </html>
