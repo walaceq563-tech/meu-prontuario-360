@@ -1,10 +1,8 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copiar ajuste do banco</title><style>body{font-family:system-ui;margin:16px;background:#0b2a4a;color:#fff}button{width:100%;padding:20px;font-size:20px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:700}textarea{width:100%;height:55vh;margin-top:14px;font-size:12px}#ok{font-size:18px;text-align:center}</style></head><body><h2>Ajuste do banco — Meu Prontuário 360</h2><p>Toque no botão verde. Depois volte ao Supabase, SQL Editor, apague o que estiver lá, cole e toque em Run.</p><button id="b">Copiar o código inteiro</button><p id="ok"></p><textarea id="t" readonly>-- Meu Prontuário 360 — ajuste direto das tabelas que ainda recusaram escrita
--- e da pasta privada de PDFs. Cole inteiro no SQL Editor e toque em Run.
--- Pode rodar de novo sem apagar dados.
-
--- Remove TODAS as políticas atuais destas tabelas (inclusive alguma
--- restritiva criada automaticamente) e recria só as regras do app:
--- dono lê/escreve o próprio; cuidador ativo só lê.
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copiar ajuste do banco</title><style>body{font-family:system-ui;margin:16px;background:#0b2a4a;color:#fff}button{width:100%;padding:20px;font-size:20px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:700}textarea{width:100%;height:55vh;margin-top:14px;font-size:12px}#ok{font-size:18px;text-align:center}</style></head><body><h2>Ajuste do banco — Meu Prontuário 360</h2><p>Toque no botão verde. Depois volte ao Supabase, SQL Editor, apague o que estiver lá, cole e toque em Run.</p><button id="b">Copiar o código inteiro</button><p id="ok"></p><textarea id="t" readonly>-- Meu Prontuário 360 — ajuste das tabelas de coleção, cuidadores e auditoria.
+-- A prova com contas fictícias mostrou que outro paciente logado conseguia
+-- LER consultas/exames/etc. de outra conta (políticas incompletas das colagens
+-- parciais anteriores). Este ajuste apaga TODAS as políticas destas tabelas
+-- e recria só as regras do app. Não apaga dados. Pode rodar de novo.
 do $$
 declare p record;
 begin
@@ -12,103 +10,66 @@ begin
     select schemaname, tablename, policyname
     from pg_policies
     where schemaname = 'public'
-      and tablename in ('perfis','exame_marcadores','prontuario_sync','consentimentos')
+      and tablename in ('consultas','internacoes','procedimentos','exames',
+                        'medicamentos','receitas','vacinas','documentos',
+                        'checkup_itens','cuidadores','auditoria_acessos')
   loop
     execute format('drop policy if exists %I on %I.%I',
                    p.policyname, p.schemaname, p.tablename);
   end loop;
 end $$;
 
-alter table public.perfis enable row level security;
-create policy perfis_ler on public.perfis
-  for select to authenticated using (public.pode_ver(paciente_id));
-create policy perfis_inserir on public.perfis
+do $$
+declare t text;
+begin
+  foreach t in array array['consultas','internacoes','procedimentos','exames',
+                           'medicamentos','receitas','vacinas','documentos',
+                           'checkup_itens']
+  loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.pode_ver(paciente_id))', t||'_ler', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (paciente_id = auth.uid())', t||'_inserir', t);
+    execute format('create policy %I on public.%I for update to authenticated using (paciente_id = auth.uid()) with check (paciente_id = auth.uid())', t||'_atualizar', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (paciente_id = auth.uid())', t||'_apagar', t);
+  end loop;
+end $$;
+
+alter table public.cuidadores enable row level security;
+create policy cuidadores_ler on public.cuidadores
+  for select to authenticated
+  using (paciente_id = auth.uid() or cuidador_id = auth.uid());
+create policy cuidadores_inserir on public.cuidadores
   for insert to authenticated with check (paciente_id = auth.uid());
-create policy perfis_atualizar on public.perfis
+create policy cuidadores_atualizar on public.cuidadores
   for update to authenticated
   using (paciente_id = auth.uid()) with check (paciente_id = auth.uid());
-create policy perfis_apagar on public.perfis
+create policy cuidadores_apagar on public.cuidadores
   for delete to authenticated using (paciente_id = auth.uid());
 
-alter table public.exame_marcadores enable row level security;
-create policy exame_marcadores_ler on public.exame_marcadores
-  for select to authenticated using (public.pode_ver(paciente_id));
-create policy exame_marcadores_inserir on public.exame_marcadores
-  for insert to authenticated with check (paciente_id = auth.uid());
-create policy exame_marcadores_atualizar on public.exame_marcadores
-  for update to authenticated
-  using (paciente_id = auth.uid()) with check (paciente_id = auth.uid());
-create policy exame_marcadores_apagar on public.exame_marcadores
-  for delete to authenticated using (paciente_id = auth.uid());
-
-alter table public.prontuario_sync enable row level security;
-create policy prontuario_sync_ler on public.prontuario_sync
-  for select to authenticated using (public.pode_ver(paciente_id));
-create policy prontuario_sync_inserir on public.prontuario_sync
-  for insert to authenticated with check (paciente_id = auth.uid());
-create policy prontuario_sync_atualizar on public.prontuario_sync
-  for update to authenticated
-  using (paciente_id = auth.uid()) with check (paciente_id = auth.uid());
-create policy prontuario_sync_apagar on public.prontuario_sync
-  for delete to authenticated using (paciente_id = auth.uid());
-
-alter table public.consentimentos enable row level security;
-create policy consentimentos_ler on public.consentimentos
-  for select to authenticated using (public.pode_ver(paciente_id));
-create policy consentimentos_inserir on public.consentimentos
-  for insert to authenticated with check (paciente_id = auth.uid());
-create policy consentimentos_atualizar on public.consentimentos
-  for update to authenticated
-  using (paciente_id = auth.uid()) with check (paciente_id = auth.uid());
-create policy consentimentos_apagar on public.consentimentos
+alter table public.auditoria_acessos enable row level security;
+create policy auditoria_inserir on public.auditoria_acessos
+  for insert to authenticated
+  with check (ator_id = auth.uid() and public.pode_ver(paciente_id));
+create policy auditoria_ler on public.auditoria_acessos
+  for select to authenticated using (paciente_id = auth.uid());
+create policy auditoria_apagar on public.auditoria_acessos
   for delete to authenticated using (paciente_id = auth.uid());
 
 grant select, insert, update, delete on
-  public.perfis, public.exame_marcadores,
-  public.prontuario_sync, public.consentimentos
+  public.consultas, public.internacoes, public.procedimentos, public.exames,
+  public.medicamentos, public.receitas, public.vacinas, public.documentos,
+  public.checkup_itens, public.cuidadores
   to authenticated;
+grant select, insert, delete on public.auditoria_acessos to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
 grant execute on function public.pode_ver(uuid) to authenticated;
 
--- Pasta privada dos PDFs.
-insert into storage.buckets (id, name, public, file_size_limit)
-values ('documentos', 'documentos', false, 10485760)
-on conflict (id) do update
-  set public = false, file_size_limit = 10485760;
-
-drop policy if exists documentos_ler on storage.objects;
-create policy documentos_ler on storage.objects
-  for select to authenticated
-  using (bucket_id = 'documentos'
-         and public.pode_ver(((storage.foldername(name))[1])::uuid));
-
-drop policy if exists documentos_escrever on storage.objects;
-drop policy if exists documentos_inserir on storage.objects;
-create policy documentos_inserir on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'documentos'
-              and ((storage.foldername(name))[1])::uuid = auth.uid());
-
-drop policy if exists documentos_atualizar on storage.objects;
-create policy documentos_atualizar on storage.objects
-  for update to authenticated
-  using (bucket_id = 'documentos'
-         and ((storage.foldername(name))[1])::uuid = auth.uid())
-  with check (bucket_id = 'documentos'
-              and ((storage.foldername(name))[1])::uuid = auth.uid());
-
-drop policy if exists documentos_apagar on storage.objects;
-create policy documentos_apagar on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'documentos'
-         and ((storage.foldername(name))[1])::uuid = auth.uid());
-
--- Conferência: deve mostrar o bucket privado e as políticas criadas.
-select 'bucket' as item, id as nome, public::text as detalhe
-from storage.buckets where id = 'documentos'
-union all
-select 'politica', tablename || '.' || policyname, cmd
+-- Conferência: deve listar as políticas recriadas.
+select tablename || '.' || policyname as politica, cmd
 from pg_policies
 where schemaname = 'public'
-  and tablename in ('perfis','exame_marcadores','prontuario_sync','consentimentos')
-order by item, nome;
+  and tablename in ('consultas','internacoes','procedimentos','exames',
+                    'medicamentos','receitas','vacinas','documentos',
+                    'checkup_itens','cuidadores','auditoria_acessos')
+order by politica;
 </textarea><script>document.getElementById('b').onclick=async()=>{const t=document.getElementById('t');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}document.getElementById('ok').textContent='✅ Copiado inteiro! Agora cole no SQL Editor e toque em Run.'}</script></body></html>
