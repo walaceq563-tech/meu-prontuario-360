@@ -1498,6 +1498,8 @@
 .badge-warning{background:#fdf3e3;color:#8a5a00;border-color:#f0dcae}
 .badge-danger{background:#fdeef2;color:#a61e4d;border-color:#f3c6d4}
 .badge-muted{background:#f1f5f9;color:#475569;border-color:#dde5ee}
+.record-item,.marker-card,.checkup-item,.exame-card,.doc-card,.receita-card,.list-card{content-visibility:auto;contain-intrinsic-size:auto 200px}
+@media print{.record-item,.marker-card,.checkup-item,.exame-card,.doc-card,.receita-card,.list-card{content-visibility:visible}}
 .record-item{background:#fff;border:1px solid #e3e9f2;border-radius:24px;padding:20px;
   margin:0 0 18px;box-shadow:0 2px 10px rgba(10,50,100,.05);flex-direction:column;align-items:stretch;gap:0}
 .record-item.status-done{opacity:.92}
@@ -3297,6 +3299,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       };
     }
     let db = newEmptyDb();
+    let dbVersao = 0; // sobe a cada salvamento; caches de leitura usam isto (v20.31)
 
     // Data local (YYYY-MM-DD). toISOString() usa UTC e, em Manaus (UTC-4), vira "amanhã" após as 20h.
     // v20.24 — marcações do check-list: só status/data válidos sobrevivem
@@ -3410,6 +3413,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
           db = newEmptyDb();
         }
         dbLoadFailed = false;
+        dbVersao++;
       } catch (e) {
         console.error('Erro ao ler localStorage:', e);
         dbLoadFailed = true;
@@ -3424,9 +3428,11 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 
     function saveDatabase() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        const texto = JSON.stringify(db);
+        localStorage.setItem(STORAGE_KEY, texto);
+        dbVersao++;
         try { window.dispatchEvent(new CustomEvent('mp360-db-mudou')); } catch (_) {}
-        updateStorageMeter();
+        updateStorageMeter(texto.length);
         scheduleAttachmentGc();
         return true;
       } catch (e) {
@@ -3438,17 +3444,15 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 
     // Atualiza todas as visões dependentes após qualquer alteração em exames, documentos ou perfil
     function syncAllViews() {
-      renderDashboard();
-      renderExames();
-      renderDocumentos();
-      renderClinicalTimeline();
-      renderDataQualityAudit();
+      renderAll();
     }
 
-    async function updateStorageMeter() {
-      let raw = '';
-      try { raw = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { console.warn('Não foi possível medir o armazenamento.', e); }
-      const dataBytes = new Blob([raw]).size;
+    async function updateStorageMeter(tamanhoTexto) {
+      // Sem reler o localStorage inteiro a cada salvamento (v20.31).
+      let dataBytes = tamanhoTexto;
+      if (typeof dataBytes !== 'number') {
+        try { dataBytes = (localStorage.getItem(STORAGE_KEY) || '').length; } catch (e) { dataBytes = 0; }
+      }
       let fileBytes = 0;
       ATTACH_COLLECTIONS.forEach(c => (db[c] || []).forEach(item => {
         const a = item && item.arquivo;
@@ -5129,6 +5133,12 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       return best;
     }
     function buildCheckupData() {
+      if (buildCheckupData._cache && buildCheckupData._v === dbVersao) return buildCheckupData._cache;
+      const resultado = buildCheckupDataSemCache();
+      buildCheckupData._cache = resultado; buildCheckupData._v = dbVersao;
+      return resultado;
+    }
+    function buildCheckupDataSemCache() {
       const condicoes = checkupCondicoes();
       const cats = new Set(condicoes.map(c => c.cat).filter(Boolean));
       const meds = activeMedications().map(m => ({ med: m, info: classifyMedication(m.nome || '') }));
@@ -5800,7 +5810,8 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       const hi = Math.max(...values);
       const span = (hi - lo) || Math.max(Math.abs(lo) * 0.2, 1);
       const mapY = (v) => 66 - ((v - lo) / span) * 48;
-      const xOf = (date) => a.dates.length === 1 ? 100 : 18 + (a.dates.indexOf(date) * 164) / (a.dates.length - 1);
+      const indiceData = new Map(a.dates.map((d, i) => [d, i]));
+      const xOf = (date) => a.dates.length === 1 ? 100 : 18 + ((indiceData.get(date) || 0) * 164) / (a.dates.length - 1);
       let refBand = '';
       if (latest.refMin !== null && latest.refMax !== null) {
         const yTop = mapY(latest.refMax), yBot = mapY(latest.refMin);
@@ -7817,7 +7828,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
             <div class="doc-head">
               <span class="doc-icon" aria-hidden="true">📄</span>
               <div>
-                <h3 class="doc-title">${escapeHTML(doc.nome || 'Documento PDF')}</h3>
+                <h3 class="doc-title">${escapeHTML(doc.nome || doc.titulo || 'Documento PDF')}</h3>
                 <p class="doc-meta">📅 ${formatDateBR(doc.data)}${doc.horaDocumento ? ' ' + escapeHTML(doc.horaDocumento) : ''}</p>
               </div>
             </div>
@@ -11156,10 +11167,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         section.classList.toggle('active', active);
         section.hidden = !active;
       });
-      if (name === 'dashboard') renderDashboard();
-      if (name === 'vacinas') renderVacinas();
-      if (name === 'checkup') renderCheckup();
-      if (name === 'conferencia-importacao') renderImportCheck();
+      renderTela(name);
       if (name === 'assistente') scrollChatToLatest('auto');
       collapseNavOnMobile();
     }
@@ -11291,22 +11299,58 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       }
     }
 
+    // v20.31 — desempenho e isolamento: renderAll redesenhava TODAS as
+    // telas a cada salvamento (19 mil nós com prontuário grande) e o
+    // aparelho travava. Agora redesenha o painel, o perfil e a tela
+    // aberta; as listas das outras telas são LIMPAS (nada do paciente
+    // anterior fica escondido no HTML) e montadas ao abrir a tela.
+    const LISTAS_POR_TELA = {
+      consultas: ['list-consultas'],
+      internacoes: ['list-internacoes', 'list-procs'],
+      exames: ['list-exames', 'clinical-timeline', 'exam-comparison-results', 'exam-data-quality'],
+      medicamentos: ['list-meds', 'list-receitas', 'next-reminders'],
+      documentos: ['list-documentos'],
+      vacinas: ['list-vacinas'],
+      checkup: ['checkup-itens', 'checkup-condicoes', 'checkup-resumo'],
+      'conferencia-importacao': ['list-conferencia-importacao']
+    };
+    function renderSeguro(fn, nome) {
+      try { fn(); } catch (e) {
+        console.error('Erro ao mostrar ' + nome + ':', e);
+        showToast('Uma parte da tela não carregou (' + nome + '). Seus dados estão guardados; toque de novo na tela ou recarregue o app.', 'error');
+      }
+    }
+    function renderTela(name) {
+      const mapa = {
+        dashboard: () => renderDashboard(),
+        perfil: () => renderPerfil(),
+        consultas: () => renderConsultas(),
+        internacoes: () => { renderInternacoes(); renderProcs(); },
+        exames: () => { renderExames(); renderClinicalTimeline(); renderDataQualityAudit(); },
+        medicamentos: () => { renderMeds(); renderReceitas(); if (typeof renderNextReminders === 'function') renderNextReminders(); },
+        documentos: () => renderDocumentos(),
+        vacinas: () => renderVacinas(),
+        checkup: () => renderCheckup(),
+        'conferencia-importacao': () => renderImportCheck()
+      };
+      if (mapa[name]) renderSeguro(mapa[name], name);
+    }
+    function telaAberta() {
+      const ativa = document.querySelector('.tab-section.active');
+      return ativa ? ativa.id.replace(/^tab-/, '') : 'dashboard';
+    }
     function renderAll() {
-      renderDashboard();
-      renderPerfil();
-      renderConsultas();
-      renderInternacoes();
-      renderExames();
-      renderMeds();
-      renderProcs();
-      renderReceitas();
-      renderVacinas();
-      renderCheckup();
-      renderDocumentos();
-      if (typeof renderNextReminders === 'function') renderNextReminders();
-      if (typeof renderPendencias === 'function') renderPendencias();
-      renderImportCheck();
-      renderClinicalTimeline();
+      const aberta = telaAberta();
+      renderSeguro(renderDashboard, 'Início');
+      if (aberta !== 'perfil') renderSeguro(renderPerfil, 'Perfil');
+      if (aberta !== 'dashboard') renderTela(aberta);
+      for (const [tela, ids] of Object.entries(LISTAS_POR_TELA)) {
+        if (tela === aberta) continue;
+        ids.forEach(id => { const el = document.getElementById(id); if (el && el.innerHTML) el.innerHTML = ''; });
+      }
+      const pend = document.getElementById('pendencias-list');
+      if (pend && pend.innerHTML) pend.innerHTML = '';
+      try { updatePendenciasBadge(); } catch (e) { /* selo é apresentação */ }
     }
 
     // Botões das listas usam data-act/data-id (sem JavaScript montado dentro de atributos HTML)
@@ -11587,6 +11631,12 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         `</span><span class="go" aria-hidden="true">›</span>`;
     }
     function searchIndex() {
+      if (searchIndex._cache && searchIndex._v === dbVersao) return searchIndex._cache;
+      const idx = searchIndexSemCache();
+      searchIndex._cache = idx; searchIndex._v = dbVersao;
+      return idx;
+    }
+    function searchIndexSemCache() {
       const idx = [];
       const add = (group, tab, icon, bg, title, date, meta, hay) =>
         idx.push({ group, tab, icon, bg, title: title || group, date: date || '', meta: meta || '', hay: normalizeQuestion(hay || title || '') });
@@ -11650,6 +11700,13 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
     }
 
     function computePendencias() {
+      if (computePendencias._cache && computePendencias._v === dbVersao && computePendencias._dia === todayISO())
+        return computePendencias._cache;
+      const items = computePendenciasSemCache();
+      computePendencias._cache = items; computePendencias._v = dbVersao; computePendencias._dia = todayISO();
+      return items;
+    }
+    function computePendenciasSemCache() {
       const items = [];
       const hoje = todayISO();
       // Exame desatualizado — mesma análise pontual da Dra. Di (por tipo)
@@ -11758,7 +11815,9 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         if (it.docId && typeof openExamReviewModal === 'function') openExamReviewModal(it.docId);
         else if (it.tab) openTab(it.tab);
       }));
-      updatePendenciasBadge();
+      // Selo direto da mesma lista, sem recalcular tudo de novo (v20.31).
+      const badge = document.getElementById('pendencias-badge');
+      if (badge) { badge.textContent = items.length > 99 ? '99+' : String(items.length); badge.hidden = items.length === 0; }
     }
     (function initStylePackage() {
       const bell = document.getElementById('btn-pendencias');
@@ -11772,7 +11831,9 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       const perfilBtn = document.getElementById('btn-header-perfil');
       if (perfilBtn) perfilBtn.addEventListener('click', () => openTab('perfil'));
       const busca = document.getElementById('busca-global');
-      if (busca) busca.addEventListener('input', () => renderGlobalSearch(busca.value));
+      if (busca) { let buscaTimer = null;
+        busca.addEventListener('input', () => { clearTimeout(buscaTimer);
+          buscaTimer = setTimeout(() => renderGlobalSearch(busca.value), 120); }); }
       try { updatePendenciasBadge(); } catch (e) { /* selo é apresentação */ }
     })();
 
@@ -11905,7 +11966,7 @@ body.report-open{overflow:hidden}
 }
 </style>
 <script id="plataforma-script">
-/* v20.30 — plataforma com banco (Supabase), tela de login como porta,
+/* v20.31 — plataforma com banco (Supabase), tela de login como porta,
    auto-sync após editar, envio incremental e PDFs em segundo plano:
    saiu da conta = bloqueado até logar, sem dado atrás; logado = reabre
    direto. Troca de conta decide na porta, sem expor o prontuário anterior.
@@ -11926,6 +11987,50 @@ body.report-open{overflow:hidden}
 
   function status(txt){const el=$('plat-status');if(el)el.textContent=txt;
     const p=$('porta-status');if(p&&!$('porta-login').hidden)p.textContent=txt;}
+  /* v20.31 — enquanto baixa/conferindo, a tela diz "carregando seus
+     dados" por cima de tudo: nunca mostra prontuário vazio como se os
+     dados tivessem sumido (o relato do F5). Erro vira aviso com
+     "Tentar de novo", sem apagar nada. */
+  function overlayCarregando(){
+    let el=$('carregando-dados');
+    if(!el){
+      el=document.createElement('div');el.id='carregando-dados';el.setAttribute('role','alert');
+      el.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(244,248,255,.96);display:flex;align-items:center;justify-content:center;padding:24px';
+      el.innerHTML='<div style="max-width:420px;text-align:center;background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 12px 40px rgba(15,45,90,.18)">'+
+        '<div id="carregando-icone" style="font-size:2.4rem;line-height:1">☁️</div>'+
+        '<h2 id="carregando-titulo" style="margin:12px 0 8px;font-size:1.35rem;color:#123">Carregando seus dados...</h2>'+
+        '<p id="carregando-texto" style="margin:0;color:#445;line-height:1.5">Aguarde um instante. Seus dados estão guardados e já aparecem aqui — não precisa recarregar a página.</p>'+
+        '<div id="carregando-acoes" style="margin-top:18px;display:none;gap:10px;flex-direction:column">'+
+        '<button type="button" id="carregando-tentar" class="btn btn-primary" style="min-height:52px;font-size:1.05rem">Tentar de novo</button>'+
+        '<button type="button" id="carregando-fechar" class="btn btn-secondary" style="min-height:52px;font-size:1.05rem">Ver os dados deste aparelho</button></div></div>';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  let carregandoRetry=null, carregandoErro=false;
+  function mostrarCarregando(texto){
+    const el=overlayCarregando();
+    $('carregando-icone').textContent='☁️';
+    $('carregando-titulo').textContent='Carregando seus dados...';
+    $('carregando-texto').textContent=texto||'Aguarde um instante. Seus dados estão guardados e já aparecem aqui — não precisa recarregar a página.';
+    $('carregando-acoes').style.display='none';
+    carregandoErro=false;
+    el.hidden=false;el.style.display='flex';
+  }
+  function esconderCarregando(forcar){const el=$('carregando-dados');
+    if(el&&(!carregandoErro||forcar)){el.hidden=true;el.style.display='none';carregandoErro=false;}}
+  function mostrarErroCarregando(texto,tentar){
+    const el=overlayCarregando();
+    $('carregando-icone').textContent='⚠️';
+    $('carregando-titulo').textContent='Não consegui carregar agora';
+    $('carregando-texto').textContent=texto+' Nada foi apagado: seus dados continuam guardados neste aparelho e na nuvem.';
+    carregandoRetry=tentar||null;carregandoErro=true;
+    $('carregando-acoes').style.display='flex';
+    $('carregando-tentar').style.display=carregandoRetry?'':'none';
+    el.hidden=false;el.style.display='flex';
+    $('carregando-tentar').onclick=()=>{const f=carregandoRetry;carregandoRetry=null;if(f)f();};
+    $('carregando-fechar').onclick=()=>esconderCarregando(true);
+  }
   /* Porta de entrada (v20.29): bloqueada após sair ou se a plataforma já
      foi usada sem sessão; logado reabre direto. "Usar sem conta" vale só
      para esta abertura e, havendo dono, exige confirmação declarada. */
@@ -11984,13 +12089,16 @@ body.report-open{overflow:hidden}
   /* Hash leve: uma serialização só, sem clone profundo; foto e anexos
      entram por tamanho+amostra (mudar a foto muda o hash sem custar MBs
      a cada conferência — era parte do travamento no notebook). */
+  let hashCache={v:-1,h:''};
   function hashDb(){
+    if(hashCache.v===dbVersao&&hashCache.h)return hashCache.h;
     const s=JSON.stringify(db,(k,v)=>{
       if(k==='aiAprendizado'||k==='ultimaImportacao'||k==='cloudPendente'||k==='fileId')return undefined;
       if(k==='data'&&typeof v==='string'&&v.length>200)return 'data:'+v.length+':'+v.slice(0,64)+v.slice(-64);
       if(k==='foto'&&typeof v==='string'&&v.length>200)return 'foto:'+v.length+':'+v.slice(0,64)+v.slice(-64);
       return v;});
-    return hashTexto(s);
+    hashCache={v:dbVersao,h:hashTexto(s)};
+    return hashCache.h;
   }
   function payloadDb(){
     const copia=JSON.parse(JSON.stringify(db));
@@ -12072,10 +12180,12 @@ body.report-open{overflow:hidden}
       guardarSessao(j); $('plat-senha').value=''; if($('porta-senha'))$('porta-senha').value='';
       porta={usou:true,bloqueado:false}; salvarPorta();
       window.__mp360SemConta=false;
+      hashCache={v:-1,h:''};
       render();
       if(origem==='porta'&&!trocaPendente()&&typeof openTab==='function')openTab('dashboard');
       status('✅ Conectado como '+ses.email+'. Conferindo a nuvem...');
-      await sincronizar(false);
+      if(!trocaPendente())mostrarCarregando('Conferindo seus dados na nuvem. Aguarde um instante — não precisa recarregar a página.');
+      await sincronizar(false,true);
     }catch(e){status(e.semRede?'❌ Sem conexão agora. Seus dados locais estão intactos; tente quando a internet voltar.':'❌ Falha inesperada. Seus dados locais estão intactos.');}
   }
   async function versaoNuvem(){
@@ -12167,26 +12277,37 @@ body.report-open{overflow:hidden}
     marcarDono(); sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; sync.enviados=novosHashes; conflitoVersao=null;
     $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
     status('✅ Sincronizado com a nuvem agora ('+new Date().toLocaleTimeString('pt-BR')+').');
+    esconderCarregando();
     return true;
   }
   async function baixar(opts){
     opts=opts||{};
     status('Baixando da nuvem...');
+    mostrarCarregando('Baixando seu prontuário da nuvem. Aguarde um instante — não precisa recarregar a página.');
     const get=async(tabela)=>{
       const r=await api('/rest/v1/'+tabela+'?paciente_id=eq.'+ses.user_id+'&select=*');
       if(!r.ok)throw new Error(tabela+' '+r.status);
       return r.json();
     };
     const novo=newEmptyDb();
-    const perfis=await get('perfis');
-    if(perfis.length)novo.perfil=Object.assign({},DEFAULT_PERFIL,perfis[0].dados||{});
-    for(const [colecao,tabela] of Object.entries(TABELAS)){
-      novo[colecao]=(await get(tabela)).map(r=>r.dados);
+    let perfis,chk;
+    try{
+      /* Todas as tabelas ao mesmo tempo (antes era uma por vez e a
+         espera somava — parte do delay relatado). */
+      const tabelas=Object.entries(TABELAS);
+      const respostas=await Promise.all([get('perfis'),...tabelas.map(([,t])=>get(t)),get('checkup_itens')]);
+      perfis=respostas[0];chk=respostas[respostas.length-1];
+      tabelas.forEach(([colecao],i)=>{novo[colecao]=respostas[i+1].map(r=>r.dados);});
+    }catch(e){
+      mostrarErroCarregando(e.semRede?'Sem conexão com a internet agora.':'A nuvem não respondeu agora ('+e.message+').',
+        ()=>baixar(opts).catch(()=>{}));
+      throw e;
     }
-    const chk=await get('checkup_itens');
+    if(perfis.length)novo.perfil=Object.assign({},DEFAULT_PERFIL,perfis[0].dados||{});
     if(chk.length)novo.checkup=sanitizeCheckup(chk[0].dados);
     const nuvemVazia=!perfis.length&&Object.keys(TABELAS).every(c=>!(novo[c]||[]).length);
     if(nuvemVazia&&localTemDados()&&!opts.confirmouVazio){
+      esconderCarregando();
       if(!confirm('A nuvem desta conta ('+ses.email+') está VAZIA: ainda não há prontuário guardado nela.\n\nOs dados que estão neste aparelho NÃO são desta conta e não foram baixados dela.\n\nComeçar vazio nesta conta, apagando os dados locais deste aparelho? Guarde uma cópia de segurança antes se precisar deles.')) {
         mostrarTroca();
         status('☁️ A nuvem desta conta está vazia — nada foi baixado. Os dados locais continuam neste aparelho, sem pertencer a esta conta.');
@@ -12223,6 +12344,7 @@ body.report-open{overflow:hidden}
     status(nuvemVazia?'☁️ A nuvem desta conta está vazia. Este aparelho começou vazio para '+ses.email+' — nenhum dado da conta anterior ficou aqui.'
                      :'✅ Prontuário baixado da nuvem para este aparelho.'+(faltam?' Baixando '+faltam+' documento(s) em segundo plano — você já pode usar o app; abrir um documento baixa ele na hora.':''));
     if(faltam)baixarPdfsSegundoPlano();
+    esconderCarregando();
     return true;
   }
   function pdfsPendentes(){
@@ -12339,15 +12461,17 @@ body.report-open{overflow:hidden}
       status('✅ Nuvem desta conta apagada. Ela recomeçou vazia neste aparelho — cadastre o prontuário certo e ele sincroniza sozinho. A conta original não foi tocada.');
     }catch(e){status('❌ Não foi possível apagar agora ('+e.message+'). Nada foi apagado pela metade sem aviso: confira a conexão e tente de novo.');}
   }
-  async function sincronizar(forcar){
+  async function sincronizar(forcar,mostrar){
     if(sincronizando||!ses)return;
     sincronizando=true;
     try{
-      if(mostrarTroca())return;
+      if(mostrarTroca()){esconderCarregando();return;}
+      if(mostrar)mostrarCarregando('Conferindo seus dados na nuvem. Aguarde um instante — não precisa recarregar a página.');
       const versao=await versaoNuvem();
       const mudouLocal=hashDb()!==sync.ultimoHash;
       if(versao===null){
         if(!localTemDados()){marcarDono();sync.baseVersao=null;sync.ultimoHash=hashDb();sync.pendente=false;save(SYNC_KEY,sync);render();
+          esconderCarregando();
           status('☁️ Conta nova: a nuvem está vazia e este aparelho também. Cadastre o prontuário e toque em Sincronizar agora.');return;}
         await enviar(forcar); return;
       }
@@ -12355,12 +12479,12 @@ body.report-open{overflow:hidden}
         /* primeiro contato deste aparelho com a conta */
         const vazio=!db.perfil.nome&&COLLECTIONS.every(c=>!(db[c]||[]).length);
         if(vazio){await baixar();return;}
-        conflitoVersao=versao; $('plat-conflito').hidden=false;
+        conflitoVersao=versao; $('plat-conflito').hidden=false; esconderCarregando();
         status('⚠️ Este aparelho já tem dados e a nuvem também. Escolha qual versão fica — nada foi sobrescrito.');
         return;
       }
       if(versao!==sync.baseVersao&&mudouLocal&&!forcar){
-        conflitoVersao=versao; $('plat-conflito').hidden=false;
+        conflitoVersao=versao; $('plat-conflito').hidden=false; esconderCarregando();
         status('⚠️ Conflito: este aparelho e a nuvem mudaram. Escolha qual versão fica — nada foi sobrescrito.');
         return;
       }
@@ -12368,10 +12492,15 @@ body.report-open{overflow:hidden}
       if(mudouLocal||forcar){await enviar(forcar);return;}
       sync.pendente=false;save(SYNC_KEY,sync);render();
       status('✅ Já está tudo sincronizado.');
+      esconderCarregando();
     }catch(e){
       sync.pendente=true;save(SYNC_KEY,sync);render();
       status(e.semRede?'⏳ Sem conexão: alterações guardadas neste aparelho, sincronização pendente. Toque em Sincronizar quando a internet voltar.'
                        :'❌ Não foi possível sincronizar agora ('+e.message+'). Seus dados locais estão intactos e pendentes de envio.');
+      if(mostrar&&!$('carregando-acoes')?.style.display.includes('flex'))
+        mostrarErroCarregando(e.semRede?'Sem conexão com a internet agora.':'A nuvem não respondeu agora ('+e.message+').',
+          ()=>sincronizar(forcar,true));
+      else if(!mostrar)esconderCarregando();
     }finally{sincronizando=false;}
   }
   function ligar(){
@@ -12399,7 +12528,7 @@ body.report-open{overflow:hidden}
     async function sairDaConta(confirmar){
       if(confirmar&&!confirm('Sair da conta '+(ses?ses.email:'')+'?\n\nO app vai bloquear e só abrir de novo com login: ninguém vê o prontuário neste aparelho sem entrar na conta. Os dados continuam guardados aqui e na nuvem.'))return;
       try{await api('/auth/v1/logout',{method:'POST'});}catch(_){}
-      ses=null;localStorage.removeItem(SES_KEY);$('plat-troca').hidden=true;
+      ses=null;localStorage.removeItem(SES_KEY);$('plat-troca').hidden=true;esconderCarregando(true);
       porta={usou:true,bloqueado:true}; salvarPorta();
       window.__mp360SemConta=false;
       const cb=$('chat-box');if(cb)cb.innerHTML='';
@@ -12426,7 +12555,7 @@ body.report-open{overflow:hidden}
       marcarDono();save(SYNC_KEY,sync);$('plat-troca').hidden=true;
       porta={usou:true,bloqueado:false};salvarPorta();render();
       status('✅ Confirmado: os dados deste aparelho são da conta '+ses.email+'. Conferindo a nuvem...');
-      await sincronizar(false);
+      await sincronizar(false,true);
     }
     $('plat-troca-copia').addEventListener('click',guardarCopiaAnterior);
     $('plat-troca-baixar').addEventListener('click',usarProntuarioDestaConta);
@@ -12456,12 +12585,12 @@ body.report-open{overflow:hidden}
       atualizarPorta();
       status('Modo sem conta nesta abertura: os dados ficam só neste aparelho e visíveis aqui. Para bloquear, entre na conta e depois toque em Sair da conta no Perfil.');
     });
-    $('plat-sincronizar').addEventListener('click',()=>sincronizar(false));
+    $('plat-sincronizar').addEventListener('click',()=>{hashCache={v:-1,h:''};sincronizar(false,true);});
     $('plat-baixar').addEventListener('click',async()=>{
       if(!confirm('Baixar da nuvem substitui os dados deste aparelho pelos da nuvem. Continuar?'))return;
       try{await baixar();}catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos.');}
     });
-    $('plat-conflito-meu').addEventListener('click',()=>sincronizar(true));
+    $('plat-conflito-meu').addEventListener('click',()=>sincronizar(true,true));
     $('plat-conflito-nuvem').addEventListener('click',async()=>{
       if(!confirm('Usar a versão da nuvem substitui os dados deste aparelho. Continuar?'))return;
       try{await baixar();}catch(e){status('❌ Não foi possível baixar agora. Dados locais intactos.');}
