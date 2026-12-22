@@ -3283,6 +3283,12 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
   <script>
     // PWA opcional: só registra se os arquivos existirem ao lado deste HTML (evita erros 404 no console)
     if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      // Correção instalação: o manifesto real entra já, como PRIMEIRO link.
+      // Antes um manifesto temporário (blob, ícone pequeno) entrava antes e o
+      // Chrome ignorava o manifesto real — a opção Instalar não aparecia.
+      const linkManifesto=document.createElement('link');
+      linkManifesto.rel='manifest'; linkManifesto.href='./manifest.webmanifest';
+      document.head.appendChild(linkManifesto);
       window.addEventListener('load', () => {
         if ('serviceWorker' in navigator) {
           fetch('./sw.js', { method: 'HEAD' }).then(r => {
@@ -3325,12 +3331,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
             }).catch(() => {});
           }).catch(() => {});
         }
-        fetch('./manifest.webmanifest', { method: 'HEAD' }).then(r => {
-          if (!r.ok) return;
-          const link = document.createElement('link');
-          link.rel = 'manifest'; link.href = './manifest.webmanifest';
-          document.head.appendChild(link);
-        }).catch(() => {});
+        // manifesto real já ligado acima (primeiro link)
       });
     }
 
@@ -3340,6 +3341,9 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       setTimeout(() => document.getElementById('splash')?.classList.add('hide'), 900);
       setTimeout(() => document.getElementById('splash')?.remove(), 1600);
       try {
+        // No endereço publicado o manifesto real já está ligado; o temporário
+        // abaixo é só para o arquivo solto (file://) e nunca pode vir antes.
+        if (document.querySelector('link[rel="manifest"]')) return;
         const icon = document.querySelector('link[rel="icon"]')?.href || '';
         const manifest = { name: 'Meu Prontuário 360', short_name: 'Prontuário 360', display: 'standalone',
           background_color: '#061154', theme_color: '#0a1a6b', start_url: location.href,
