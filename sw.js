@@ -1,7 +1,7 @@
-// Meu Prontuário 360 — service worker do pacote instalável (v20.33)
+// Meu Prontuário 360 — service worker do pacote instalável (v20.34)
 // Cache só do PROGRAMA. Dados de saúde ficam em localStorage/IndexedDB
 // do aparelho e nunca são lidos, copiados ou apagados por este arquivo.
-const CACHE = 'mp360-app-v20.33-3';
+const CACHE = 'mp360-app-v20.34-1';
 const APP_FILES = [
   './',
   './index.html',
@@ -18,7 +18,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_FILES)));
 });
 
-const VERSAO = '20.33';
+const VERSAO = '20.34';
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
