@@ -1248,31 +1248,42 @@
     html.porta-bloqueada #nav-scroll-hint { visibility:hidden !important; }
     #porta-login { position:fixed; inset:0; z-index:10001; overflow-y:auto;
       background:linear-gradient(160deg,#062a52 0%,#0b4f7c 55%,#0e7c86 100%);
-      display:flex; align-items:flex-start; justify-content:center; padding:1rem; }
+      display:flex; align-items:flex-start; justify-content:center; padding:.75rem; }
     #porta-login[hidden] { display:none; }
     #porta-login [hidden] { display:none !important; }
+    /* v20.32 — porta mais enxuta: logo protagonista, sem repetir o nome
+       da logo no título, respiros menores (só apresentação). */
     .porta-card { background:#fff; border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.35);
-      width:100%; max-width:430px; margin:auto; padding:1.6rem 1.4rem 1.4rem; text-align:center; }
-    .porta-card img.porta-logo { width:92px; height:92px; object-fit:contain; border-radius:20px; background:#fff; }
-    .porta-card h1 { font-size:1.55rem; margin:.5rem 0 .2rem; color:#0b2a4a; }
-    .porta-card .porta-sub { color:#475569; margin:0 0 1rem; font-size:1rem; }
-    .porta-card .form-group { text-align:left; margin-bottom:.8rem; }
+      width:100%; max-width:420px; margin:auto; padding:1.05rem 1.25rem 1rem; text-align:center; }
+    .porta-card img.porta-logo { width:122px; height:122px; object-fit:contain; border-radius:20px; background:#fff; }
+    .porta-card h1 { position:absolute; width:1px; height:1px; overflow:hidden;
+      clip:rect(0 0 0 0); white-space:nowrap; }
+    .porta-card .porta-sub { color:#475569; margin:.3rem 0 .65rem; font-size:.98rem; }
+    .porta-card .form-group { text-align:left; margin-bottom:.5rem; }
     .porta-card label { font-weight:650; color:#0b2a4a; }
     .porta-card input[type=email], .porta-card input[type=password] {
-      width:100%; box-sizing:border-box; font-size:1.1rem; padding:.85rem 1rem;
-      border:2px solid #cbd5e1; border-radius:14px; margin-top:.3rem; }
-    .porta-card .btn { width:100%; min-height:54px; font-size:1.08rem; margin-top:.55rem; }
-    .porta-consent { display:flex; gap:.5rem; align-items:flex-start; text-align:left;
-      font-size:.92rem; color:#334155; margin:.4rem 0 .2rem; }
-    .porta-consent input { margin-top:.25rem; width:20px; height:20px; flex:none; }
-    #porta-status { min-height:1.4em; font-weight:600; color:#0b2a4a; margin:.7rem 0 0; }
-    .porta-regra { background:#eef6fb; border-radius:14px; padding:.7rem .9rem;
-      font-size:.95rem; color:#0b2a4a; margin:1rem 0 0; text-align:left; }
-    .porta-divisor { display:flex; align-items:center; gap:.7rem; color:#64748b; margin:1.1rem 0 .2rem; }
+      width:100%; box-sizing:border-box; font-size:1.05rem; padding:.6rem .9rem;
+      border:2px solid #cbd5e1; border-radius:14px; margin-top:.25rem; }
+    .porta-card .btn { width:100%; min-height:52px; font-size:1.08rem; margin-top:.5rem;
+      display:flex; align-items:center; justify-content:center; text-align:center; }
+    #porta-form { display:grid; grid-template-columns:1fr 1fr; column-gap:.5rem; }
+    #porta-form > * { grid-column:1 / -1; min-width:0; }
+    #porta-criar, #porta-recuperar { grid-column:auto; }
+    #porta-form .btn-secondary { min-height:44px; font-size:.95rem; margin-top:.4rem;
+      background:#eef6fb; box-shadow:none; padding-left:.4rem; padding-right:.4rem; }
+    .porta-card label.porta-consent { display:flex; gap:.55rem; align-items:flex-start; text-align:left; font-weight:500;
+      font-size:.875rem; line-height:1.3; color:#334155; margin:.35rem 0 .15rem; }
+    .porta-consent input { margin-top:.12rem; width:22px; height:22px; flex:none; }
+    #porta-status { min-height:1.25em; font-weight:600; font-size:.92rem; line-height:1.3;
+      color:#0b2a4a; margin:.45rem 0 0; }
+    .porta-regra { background:#eef6fb; border-radius:14px; padding:.5rem .75rem;
+      font-size:.84rem; line-height:1.3; color:#0b2a4a; margin:.55rem 0 0; text-align:left; }
+    .porta-divisor { display:flex; align-items:center; gap:.7rem; color:#64748b; margin:.55rem 0 .05rem; }
     .porta-divisor::before, .porta-divisor::after { content:""; flex:1; border-top:1px solid #e2e8f0; }
     #porta-troca { background:#fdecec; border:2px solid #c0392b; border-radius:16px;
       padding:1rem; text-align:left; margin-top:.6rem; }
-    @media (max-width:640px){ .porta-card{padding:1.3rem 1.05rem 1.1rem} }
+    @media (min-width:641px){ .porta-card img.porta-logo{width:140px;height:140px} }
+    @media (max-width:640px){ .porta-card{padding:.85rem 1.05rem .8rem} }
     #splash .splash-logo { font-size:3.2rem; animation:splashPulse 1.1s ease-in-out infinite alternate; }
     #splash h1 { font-size:1.7rem; margin:0; }
     #splash p { opacity:.85; margin:0; }
@@ -1939,7 +1950,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     <div class="porta-card">
       <img class="porta-logo" id="porta-logo" alt="Meu Prontuário 360" />
       <h1 id="porta-titulo">Meu Prontuário 360</h1>
-      <p class="porta-sub">Entre com sua conta para ver seu prontuário.</p>
+      <p class="porta-sub">Entre para ver seu prontuário.</p>
       <div id="porta-form">
         <div class="form-group">
           <label for="porta-email">E-mail</label>
