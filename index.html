@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.35';
+  window.MP360_VERSAO='20.36';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -1988,6 +1988,47 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
    existia; garante alvo de toque e estado visível do botão de expandir. */
 .app-layout.nav-collapsed .nav-toggle{min-height:52px}
 </style>
+
+<style>
+/* v20.36 — Linha do tempo: visão derivada dos registros, sem dado novo.
+   Ícone de linha sem cor no estilo do menu aprovado, selos leves lado
+   a lado, título em destaque, data discreta, letras >=16px. */
+.tl-chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1rem}
+.tl-chip{min-height:52px;padding:.6rem 1.1rem;border-radius:999px;border:2px solid #c9d8ee;background:#fff;color:#123a75;font-size:1rem;font-weight:700;cursor:pointer}
+.tl-chip[aria-pressed="true"]{background:#1450b4;border-color:#1450b4;color:#fff}
+.tl-busca{width:100%;min-height:52px;font-size:1rem;padding:.65rem .9rem;border:1.5px solid #c9d8ee;border-radius:14px;margin:0 0 1rem;box-sizing:border-box}
+.tl-resumo{margin:0 0 1rem;line-height:1.55;color:var(--text-muted)}
+.tl-mes{font-size:1.15rem;color:#123a75;margin:1.4rem 0 .7rem}.tl-mes::first-letter{text-transform:uppercase}
+.tl-mes:first-child{margin-top:0}
+.tl-lista{list-style:none;margin:0;padding:0;position:relative}
+.tl-lista::before{content:"";position:absolute;left:23px;top:8px;bottom:8px;width:2px;background:#d7e4f5}
+.tl-item{display:flex;gap:.9rem;width:100%;text-align:left;background:#fff;border:1px solid #e3e9f2;border-radius:18px;padding:14px 16px;margin:0 0 12px;cursor:pointer;font:inherit;color:inherit;box-sizing:border-box;position:relative}
+.tl-item:hover{border-color:#9dbfe8}
+.tl-icone{flex:none;width:48px;height:48px;border-radius:50%;background:#eef4fd;display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.tl-icone svg{width:26px;height:26px;stroke:#40536b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl-corpo{flex:1 1 auto;min-width:0}
+.tl-titulo{display:block;font-size:1.18rem;font-weight:800;color:#12233d;line-height:1.3;overflow-wrap:anywhere}
+.tl-data{display:block;color:var(--text-muted);font-size:1rem;margin:.15rem 0 .45rem}
+.tl-sub{display:block;color:var(--text-muted);line-height:1.45;margin:0 0 .45rem;overflow-wrap:anywhere}
+.tl-selos{display:flex;flex-wrap:wrap;gap:.45rem}
+.tl-selos .badge{min-height:34px}
+.tl-aviso{border:1.5px solid #e8c98a;background:#fdf3e3;color:#6b4a00;border-radius:14px;padding:12px 14px;line-height:1.5;margin:0 0 1rem}
+.record-item.tl-highlight{outline:3px solid #1450b4;outline-offset:2px}
+@media (max-width:640px){.tl-item{padding:12px}.tl-icone{width:44px;height:44px}.tl-lista::before{left:21px}}
+</style>
+
+<style>
+/* v20.36 — Controle de glicemia */
+.gli-valor{font-size:1.5rem;font-weight:800;color:#12233d}
+#glicemia-valor{font-size:1.9rem;font-weight:800;min-height:68px;text-align:center;color:#12233d}
+.gli-resumo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:0 0 1rem}
+.gli-resumo-item{border:1px solid #e3e9f2;border-radius:16px;padding:12px 14px;background:#fbfdff}
+.gli-resumo-item small{display:block;color:var(--text-muted);font-size:1rem;margin-bottom:.2rem}
+.gli-resumo-item strong{font-size:1.35rem;color:#123a75}
+.gli-alerta{border:1.5px solid #e8c98a;background:#fdf3e3;color:#6b4a00;border-radius:14px;padding:12px 14px;line-height:1.55;margin:0 0 1rem}
+.gli-grafico{width:100%;height:auto;display:block}
+.gli-dia{font-size:1.15rem;color:#123a75;margin:1.3rem 0 .6rem}.gli-dia::first-letter{text-transform:uppercase}
+</style>
 </head>
 <body>
   <div id="splash" aria-hidden="true" style="background:#fff"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAGkATsDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKrahqOn6Vp0uoapfW1laQjdJcXMqxxoPUsxAFeKa3+118FdH1RrKDWdQ1lYzia50mxeeCH3L8Aj3XNXCnKfwq5Lklue6UVl+HPEei+LfC9n4i8O6hDqGmXsYlguYTlXX+YIOQQeQQQa0J7iC1tpLm5mjhhjUu8kjBVRRySSeAB61NmnYd76klFc54d8f+B/Ft5NaeGPF+iaxcQ58yKxvI5nXHchTnHvXRg5oaadmCaewUUUUhhRRRQAUUUUAFFFFABRRVDU9b0bRLb7RrOrWOnQ/89LydIV/NiKEr7AX6K801L9oX4J6TKY7z4meHi44IgufPx/37DVRh/ab+A9xKI0+JWkqx4/eLKg/NkArRUaj15X9xHtId0es0Vz/h7xz4M8WIG8MeK9G1fjO2yvI5WH1VTkV0AqGmtGUmnsFFFFIYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFACEgDJNeD+Kf2jDeeJ7rwf8GvDT+NdatW2XV/5nlabZN/tzfxkein6E1S+O/ivXfFnjix+A/gnUJLC4v7f7Z4i1SA/PZWOceWp7PJ0+hHZjXD28usy+Ih8Dv2etNstMGlKBrPiGdN8GmZ7f9Nbhu+c88diV7aGHjbnn/S7s4q2IfNyQPPvi5a/EfXfin4S0341a7p+p6ffQ3E1tpmlK8FnBKuPlPQyHp8xz6ZrXsbbStJsxZWdta21rjHkxIFUj3A617PF+yJ8Or/SmPjHV/E3iXXZcNLrd3qLpMrDr5ag7UX2IP1quf2MPhI2A+o+L3XujascMPQ/JXl5rgo42cXGq4pLa2l77pXPseGeI45NRlCph1OUnfmuk7WWjdnp8+pR/YyuJz4C8Z6fb7m0S08RSrpzfwhWRS6r7A4P41F+2BrV7cWXgr4cxXMtvp/iPUJG1AxNtMsMCq3lZ9CXBx/sivoHwl4R8O+BvCNp4Z8LaZFp2mWoIjgjyeTyWZjyzE8knk1yvxg+EOjfF7wpa6bfX1xpeo6fP9q07VLUAyW0mMHg/eUjGRkdByMV2Od5Np200fnayf36nzsJRVRTnG8b3cfK92l8tD48uvh54eTyLrRIZdB1K2wbbUNKcwTREdDkdfx59694/Zv8Ai54t1/X/ABF8PviBqlrqd5oaQSW+sBRE9wkgPySjpvGByOvOc9a4+4/Zd+Nlm5/sv4o+HL5QePt2nvCT9dm6vUfhL+z8vw/8N6lLrWvf2n4l1a5+1X19DHti4GFjRTztGWOeOvQVxYChiKKlHE1VKPTdu/zSaR9FxLmeWY6MJ5fQcKl9XZRVrbWTab216WPbwQRkGiuJhTxLoF2IY4Xvbb+6uWUj27qa6+0uRdWqy+VLET1SRcEGuqUbany8KnNo1Zk9FFGak0CijNY3ia88Q2Ph6abwtotvq2pniG3uboW0WfV32sQB7An+dCV3YG7GndXVtZWcl3d3EVvBEpeSWVwiIB1JJ4Ar53+I37Zfwy8HyTaf4Y87xdqaZX/Qm8u1RveYj5v+ABvrXlvxW+Df7WvxOeW48S3+iXFkpLRaHpupeTbp6AIwAc+7sTXzVa/CH4n3/jqfwdaeBdafWrcgTWvkFRED0ZnPyBT2bOD2NethsFRa5qk0/JM8+tiaidoRsegeOf2uPjL4weSGy1qLw1YvwLfR02Pj3mbL5+hX6V4lqWp6jq9417rGo3V/Oxy013M0rn/gTEmvr34f/sJ6rdxRXvxK8UR2CnBbTdHAlkHs0zDaD/uq31r6M8J/s0/BXwekbWPgawvrhP8Al61XN5IT6/vMqPwAroeNw1DSmvu/zMlhq1XWbPyyt7W4um22dtPcH0hjL/yqafSNXtU33WlX8C/3pbZ1H5kV+y1lpun6bCIdOsLW0iAwEt4ljA/AAVYeNZEKSKrqeCGGQaxebu/wfiaLL/7x+LFtcS212lzZXEkE8Zyk0LlHU+oYcivo74R/tf8Aj3wPdwab41uJ/FWgAhWNw2byBfVJT9/H91857EV9o+O/gH8KfiHZyprvhGxiu3BC6hYRi2uUPrvQDd9GBHtX5+/Hn4B+IPgr4iiZ5m1Pw5euVstUCbSG6+VKBwr459GAJHQgdFPE0MX7k1r/AFszGdGrh/ei9D9MPCHjDw9478H2fifwtqUV/pl2m6OVOCp7qw6qwPBB5FblfmX+y18Zrn4X/FSHR9Tu2HhfW5Vt7yNz8lvKflScemDgN6qf9kV+mY5Ga8jF4Z0J8vToehh6yqxv1FooormNwooooAKKKKACiiigAooooAKKKKACiiigAoJAGScCiqWru8fh6/kT7y28jD6hTQDPj3wf4tNl4E+LXx3ugHvdR1K6+xO/OIYP3Vug9txA/AV75+z14FTwL8CNIhuE3avqqDVtUuG5ea4mG87j32gqv4e9fJ86+R/wTg01U6XV5GJSO+6/O7P5V9/WsaRWcUUYAREVVA9AK9LGvljyrv8Akedg1eTk/wCrktFFFeaeiFFFFABXmHxp8b+IPCuiaLovhFYR4g8Q366dZzTjKQZxukIPBIyoGfXPOMV6fXiHx0P/ABdT4Q/9jEP5x1vhoqVRJ/1ocOZTlDDycXZ6L72kEHwb+KDRrJeftA+I/PIzIsNqoTd32jf0qRvgz8Rm6ftAeKB9Ldf/AIuvaz0rhLr4veA7PXn0qXWCZEfy3mSJmiRvQuBj8RxUVMc6fxyS+S/yN8NkDxTaoU5ya1dnN/kzjh8GPiOP+bgfFH/gOv8A8XSn4M/Ec/8ANwHigf8Abuv/AMXXb678UvBXh7UEsr7VfMmYBiLaMzBARkEleBwQfWum0vVLDWdKh1LS7qO6tJl3RyxnIYf57Uo4/mk4xkm15L/IdXh90aca1SnNRls25pP8TyH/AIUz8Rv+jgfFP/gOv/xdH/CmPiNj/k4DxT/4Dr/8XXtYpa1+s1PL7l/kcv8AZlDz/wDApf5nyv8AFPT/AIo/CTRdH1ux+MOu63cXWopaJbXcSLGSVZhuySCMrjB9a9X+EXxh074jWE+m31uNL8UWA23+mScE448yPPJQn8Rn6E8h+1aCfBPhHH/QxQ/+gPXnGveHrx9Vt/FPhm8bTPE1g2+2u0OPMA/5Zv6g9OfXB4rujTjXoxctHrqfPVsVUy/HTjTu4WV02306X6n2PRXl/wAH/i/Y/EjSZbC/hGmeKNPGzUNMfggjjzI89UJ/LOD2J9QrzJwlCTjLc+roV4V4KpTd0woooqDYK5T4keBdK+JHwv1jwdq8atFfQFYpCMmGUcxyD3VgD+Y711dFOLcXdCaTVmfi9qVhdaVq95pd9GY7q0me3mT+66MVYfmDX6pfs8+M5fHn7NvhfXbqbzb1bX7HdMTkmWEmMk+52hv+BV+eH7RWnx6Z+1R45tIlCodSacAesiLIf1c19e/sKX0k/wCz3q1k5JW11yUJnsGiibH5k/nXuZj+8oRqen4nl4O8KrifUNFFFeEeqFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFRzRLPbyQv911KH6EYqSigD4Gg06e8/YF8XeHgD9r8O6jdxMvdTBdLL/wCgk19veDtXi1/4eaFrkLBo77T4LkEf7cat/WvmrTNIg039or4vfC69G2y1+NdctVI4KXMZjmx9HYflXoX7KeuTX/7PFr4c1Bsan4YvJ9Du0J5Bic7Pw2Mo/CvSxfv0+dd7/ejzsJ7tRxf9WPbqKKK809EKK474nfEnw98Kfh3deLfEbyNDERFBbQgGW5mb7saA9zgnPYAntXy3P+1p8a764a40r4eeGLCzfmKG+uJZJlXtuIZRn8BXTQwlWurwWhxYvMcNg7e3mo37n2rXiHx0/wCSp/CH/sYh/OOvFD+1R8fP+hO8Ff8Afc3/AMcqlafFz4ifEr41fD228b6LoWnxWWuQyW7aYXJdmdQwbczcYArspZfWpS55LRX/ACPHxmd4LEUvZUqicm46f9vI+3tQhludIureCTy5ZYXRH/usQQD+dfElxY3OmX0+n3kTxXMDmKVH4IYcGvuTtXm/xM+Ftp4wt21PTDHa61GuA7cJcAdFf39G/Pjp8nm2CliIKVPddD9Z4Nz+lldaVLEaQnbXs1tfy1Pl419NfAnTr6x+GHmXYdY7q6ee3R+0ZCjI9iQTXEfD74L393qA1LxnatbWkL4SwY/POQerY6J/P6dfoNI44IVjiQIiAKqKMAAdABXLk+AqU5e2qadkevxvxHh8TTWAwzUrNNtbadF+r+Q+iucbxRdhiP8AhGtUODj7lJ/wlN3/ANC1qn/fFfSezkfl/toFL4mfD7TviV4Dm8PX1w9rKJFuLW7jGWt5lztbHcckEehNeGSfB74+Qf6Pb634Ru404WebzFdx6kbOtfQP/CUXf/Qtap/3xVrTdbnv737PJot9aqVJ8yZML9K6KVerSjZWt5nnYvL8Li5qc7qXldX9T5G8YfDX4w+Bbb/haN/qHhy1u9F2v9p0x3ErqWCBWBXDr82CD2zX1/4c1CXVvB+larOiJLeWcNw6p90M6BiB7ZNeeftHts/Zj8UN/wBM4f8A0fHXb+Bjn4X+Gz/1C7X/ANFLVV6rq0oyktbtfkZYDBwweKnSpt8rinq763aN+iiiuI9sKKKy/EeuWnhrwhqniG/cJa6daS3cpJx8qKWP8qEruyC9j8sf2g9Sj1b9qLxzexMGQapJACO/lAR/+yV9jfsMae1t+znqF6wI+2a3O6+4WOJM/mD+Vfn1qeoz6rrV7q94xM95PJcyk/3nYsf1Jr9Tf2cPDD+Ev2YPCOmTR+XcTWf26ZSOd07GXB+gcD8K93MXyUIw9PwPKwfv1XI9Uooorwj1QooooAKKKKACiiigAooooAKKKKACiiigAooooA+cv2h7X/hD/i38Pvi9ENlrDct4f1iQdBbXGfLZvZX3H8RVbwReL8PP2zdT0OVhFpHj6yF9bdlF/AMSKPdky3uSK9s+JPgqy+Inwo13wbfBQmo2rRRyEf6qUfNG/wDwFwp/CvklJfEHj39nSDUI1eD4i/Dm/wAuhH7wXNqcMD3IkjXPuy16WHaqUuR+n+X4nn117Oopr+u59wUVzHw98a6b8Q/hlo3jHSSPs+o2yylAcmJ+jxn3Vgw/CunrzmnF2Z3ppq6PlL9tVmcfDS1YkwvrMrtGejFUXBP0yfzrxM8817X+2n/x+fDH/sLT/wDoCV4pj3r6rKf93XzPyvjh/wC2RXkIK0vB/wDyW/wL/wBhq3/9GLWazKg3MwUepOKu+DLiGb45eB1ifft1q3yR0/1i124h/u5eh8zlaf1un6o/QxjtQtycDPFc4fGNoDj+y9U/78f/AF66J2CoWPQDNc6PG2j/APPO9/78Gvioq/S5+71JWtrYP+Exs/8AoF6p/wB+P/r0v/CY2f8A0DNU/wC/H/16P+E20f8A553v/fg0h8baOOfLvf8Avwark/umXtF/OL/wmNp/0C9U/wC/H/16P+ExtP8AoF6p/wB+P/r1sW2o21zpS6iHMduUMhab5NqjqTnoOK8Dvv2jvFHinxBeab8DvhZfeN7SykMVxrU1yLOzLjqsbMPm+uR64xzThT572jt5jlJxteX4Hsn/AAmFr/0C9U/78f8A16t6d4gg1K9+zR2N9C20tumi2rx714cPid+1N3/Z500f9x2L/wCKo/4Wb+1L/wBG9ab/AOD2L/4qtHh/T/wJCVR9W/uZ2f7R67v2ZPFC+scP/o+OvkDSfiR8Z/Btrb6xoPxFv9RtrOJXGj6miy27xKP9UO4AUYGMHjrXtHj/AFz9pzx/8O9S8I3fwIsrKG+VFa4i1qF2Ta6vwCwz93H415B/wqH9ok6ebI/CldnleXu/tO3z0xn/AFlengY0YUnCu1v3R8xnUMxlioVsAnayT+99z7h+Gnjiy+JHwo0PxtYQm3i1O3ErQMcmKQEq6Z74ZWGe+K6uvkj4X6p+0h8KfhPpfgq2+AkeqW2miQm5OtQpJIHkaQ4UE8/Njv0r3P4TfFzSPiro2oGHTL3RNb0mf7Lqui34xNZy84z0ypwcHA6HgV5Vag4tyjrH1ufVUqqkknueiV8zftr/ABAXw38DofB9nPtv/Ec/lOoPItoyHkP4nYv/AAI19LSSJDE0srqiICzMxwFA6kmvyr/aF+J7fFX456nrlrKW0i0/0DTF7eQhPz/8DYs30IHatsvo+0qpvZameLq8kLdWc38LPBc3xC+Mfh7wfErFL+8RbgqPuQL88rfgitX68QwxW9vHBAixxRqERFGAoAwAK+L/ANhb4bMses/FLUbfG8HTNMLDsCDNIPxCoD7NX2nV5nW56vKtl+ZGCp8sOZ9QooorzjtCiiigAooooAKKKKACiiigAooooAKKKKACiiigAPSviz9qpfEPwd+If/CwfAOrDSx4xgNnqUSRhsTw7SJlyMBmQ4z14b14+0687+Nnwvsfi58IdQ8KXBSK9x9o0+6Yf6i5UHYT/snJU+zGujC1VSqKT26mGIp+0g0tz4u/ZN+Ot74H+IEXgbxFfKfDGtXB2PLgCzu3I2uD2RzhWHQEg8c5/RWvxi1bStS0DXbzRdXtZLPULKZre4gkGGjkU4I/PvX6L/so/G0fEz4cjw3r12G8UaHGscxc/NeW/RJ/c9Fb3wf4q9DMsMl++h8/8zlwVb/l3I5f9tLP234Y/wDYWuP/AEBK8RuJfJtnlxkqMge9e3ftpf8AH78Mv+wrcf8AoEdeFak2LBh/eIFellX+7r5/mfnfGyvjoehju7SsZJHLdySelJ4R8aeGND+MPhfUNS1q2gtLLVIJrmbJZY0V1JY4B6AHpUnhzwxL8QvjH4Y+HK3EtvbarcM99LDw628al3x6EhSPrivv7Rvgx8KNC0eHTdP+HnhwQxKFDT2Ec0je7O4LMfcmpx2OhR/dtXbOrh7h54iMcVOVknovQ5v/AIah+ATf81L0s/8AbKb/AOIpf+GoPgH/ANFK0v8A79zf/EV2n/Cs/hv/ANE/8Lf+CqD/AOIo/wCFZ/Dj/on/AIW/8FUH/wARXz16HZ/h/kfotqvl+Jxf/DT/AMA/+ilaV/37m/8AiKX/AIad+AhHHxJ0r/v3L/8AEV2X/Csfhv8A9E+8Lf8Agqg/+IoHwz+G46fD/wALf+CqD/4ii9Ds/vX+QWq+X4ngHxF+Lcnx4mT4O/A6a7vYdRdU17xIsDx21jZ5+dQzAEsw49x8ozk4+jvCPhTRfBHgnTvC3h60W20+whEMSDq2OrMe7McknuSavabpGlaNZC00jTLPT7cHIhtIViTP+6oAq7U1KiaUIqyKhBp80ndhiiiisjQKKKKAGuypGzuQFUZJ9K+dPgwW139sj4yeK7bCWURs9LKpwHlRMEn1I2EfjXs/jPXYNG0OeWVwscMTXE7f3Y0BY/yNeCfAnxFp/wAMf2R9a+LvjNWt317UbnWij/LJceY22GNQepfbkezZ6V1UotUpNbuyX9fI5pyTqJdtSX9sb4xL4M+G48A6Jd7dd8QRFZzG3zW1n0dvYvyg9t57V8HeDPCWreOvH2k+EdDi332pTrAhxkRjqzt/sqoLH2FS+PPGetfEL4hap4w8QTb72/lL7QflhQcJGvoqqAB9M96+2v2Mvgw3hnwi3xO8Q2mzVtYi2adHIuGt7Q87+ejSEA/7oX1NesrYLD/3n+f/AADgd8TV8v0PpHwZ4U0rwP4B0nwloseyy022W3jyOXx95z/tMcsfcmt2iivAbbd2eulZWQUUUUhhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUySRIomkkdURQWZmOAAOpJoA+Pf2zfgc+qWB+Lnhez3XdpGE1q3iXmWEcLcADqUHDf7OD/Ca+PvAnjXXPh34/07xf4dn8q+spN20k7JkPDxuO6sMg/n1Ar6+v/wBszTj+0o2kSxQT/DYqdNmuGjDM7k4N17x/w7e6ZbrxXjX7TPwK/wCFZ+Jo/FnhWP7R4J1l/MtZYTvSzkYbvKJH8BHKHuOO3P0GElKEVRrrdaf5HkYiMZN1aXTf/M97+Lrf8NC/BPwX8TvADC5i0O9e41HTTzPAGVRKuP70ZUHH8SncPfwjVGxDEOxJNcp8BPjRqvwa+IQvgJbrw/fFYtU09Tneg6SIOnmLk49RkHrx9DfGn4f6dc6HafFT4dyxah4U1FBNJ9l5FsWP3wOyE8EfwtkHHbfDS+rS9jL4Xs/0Pk+JsvqYxRxlLVxVpLy7/wCZk/sm6Ius/tPa3r7oWj0PRhAjdhLMw/8AZRJX3IK+Wv2INHZfht4r8XSrh9X1loo2PeKFAB/487/lX1LXi5jU58RJ9tD7HKKHsMHTp9kFJzS1R1nV7DQPDl/rmqTeTZWNvJdTyYztjRSzHHfgGuK1z0i9XyF8QPEvj/xr8dfGej2HxI1vwloXheS3sobbRAFkuJJI97O7ZBPIPHYY987sX7U/jvVYo9S8OfAfVLzSLgb7S6n1WOF5o+zlNhxn6n6muE0FfFF94v8AHfjPxN4ak8PN4hv7aeCxkuEmYBImVuV6jpzgdfapxVV4ahUqJrmS01Td7rp6HqZNl/1zG0adWEvZt66NK1n1MvXPFHxH+Gen2njLTvjD4q177LeQpPpmtbZILiJnCsp5ODz16+hFfdsbB4UcDAYA4r4N+J2jalrvw6ubHSLRru6E0MqwKwBcLICcZ9hXo/8Aw1d8QIAkTfAi5woAP/E5TJx6Dy6wwOLeKw6nVnHmTa1aWmlu3mejxDkbweN9ngqUnBxT0Upa3d9dfI+raK4j4VfEvSfix8OIPFmkWtxZgyvbXNncYL28yH5kJHB6gg9wR06V29dUouLsz5lO6ugqC8uorKze4mOFUdPU+lSu6RxtI7BVUZJPYVzEpm8RansQsllEfvev/wBc/pTjG++xM5W0W5l32jad4o0bU28UMq6NLC63m+Ty0aLHzqW7LtyCfTNfAH7R/wAbj8VPGkWjeHf9G8GaITDp1vGuxZ2A2mcr2GOEHZfcmvRP2qf2iYddkn+FPgC7A0O2bytUv4G4u3U8woR1jBHzH+IjHQc+AfDH4a+IPiv8RbPwn4fj2vIfMurtlzHaQA/NK/06AdyQK9zB0OSPt6mltvLzPLr1Lv2UNe/mei/sx/A+T4tfEIaprNu3/CKaRIsl6xGBdSdVtwffq3ovHVhX6XxxxwwpFEioiAKqKMBQOgA7Cvi74sfGzTP2erDQvg98Go7Yz6LJHPq1zKocOchmhc95JOrkcqCAMdvqX4Z/EPQ/ij8N9P8AF+gPiG5XbNAzZe2mH34m9wfzBB71w46VSrarJe70/rzOvCqEL009ep19FFFeedgUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABXyn+2b8Zn8L+Do/hn4euymra1EXv5I2w1vaE42+zSEEf7ob1FfS3ijxFpnhHwZqnifWZhFYadbPczN32qM4HuegHqRX5H+O/GOqeP/AIiav4x1pybvUZ2mKZyIk6JGPZVAUfSvRy7De1nzy2X5nHjK3JHlW7Jfh54E1r4k/ETTfBugxg3V4+GlYZS3iHLyt/sqOfc4HU1+ptj8L/Ctr8Erb4WXlo2paDDYiwZLty7SKB97J6Nn5gR904xjAryD9j74QL4G+Fv/AAmmsWuzXvEUayrvGGt7TrGnsW++fqo7V9J0ZhivaVOWO0fzFhKHJC73Z+VHxz+C2t/Bjx4dOuPNu9Du2Z9L1IrxMndH7CRe479RweN/9nj4+3Pws1qXw34lVtR8D6oxW8tHXzPsrNwZY1PUEffT+Ic9Rz9zfGe4+HGq2ui/Db4kw/6H4qlltrK6bAFvcxqChD/wOd3yt0zweDX54fGP4NeJfg141bSdXRrnTJyW0/VUTEd0g7H+7IP4l/EZBBruw9dYqn7Otv8An6eZy1qboy5qex+mnw18OeDvC/w5sdP8AmJvD8rSXlo0UvmoyzOZPlbuvzYHoAB2rra/M/8AZ4/aQ1f4Rawmha6Z9R8G3MmZbdfmksWJ5lhHp3ZO/UYPX9INE1zSfEnh+01zQtQgv9OvIxLBcwNuSRT3B/mOoPBrysVh50Z+9qn1O/D1o1I6aeRoVwvxpV3/AGdPHSopZjoV5gAZP+pau6pk0MNzbSW9xEksMilHjcblZSMEEHqCK54y5WmbyV00fEvhGeCX4UeFGM8bgaRbqMMDghcEfga14zuj3bsqO4r029/Y9+Bl5qEtyugajaiRi/k22pTJGmeyrnge1fOtv4e07wT8dPiF4N8PfaItJsLq2jhjllMjAGLccseTyxrwszyyEYVcVGbfW1u7S3v5n6XwxxPPE1qGWypJXVubmv8ADFva3W3c628v/MBit2wB95x/Ss0SRnI8xQw5JLVxvxUJj+HkiqzBZLmBG2nGQZBX01H+xx8DnRJTpOsElQSDqs3P61xYDJ44yh7edTl1ata+1vNdz2s/4veS4v6pToc/up35rbtr+V9ij+xaS3wH1p+qt4kvCrdmG2PkHvX0ZJIkUbSSMFVRkk9BXP6BoHhb4d+DbXw/4esIdM0u1UiG2iySSTkkk8sxJySTmoS954gnJY/Z7BDljnrj+Z/QV9bP35OXQ/F3NrTqx881z4guza2u6OzQ/PIf4v8APYV8l/tNftK21nZ3fws+GF+BjdBq2r27dOzQRMOp7O4+g74g/aP/AGooDZXfw2+FF9ttwGg1HXLdvv8AZooGH5NIOvRfWvkrwt4W17xl4usvDPhjTZtQ1O8fZFBGPzZj0VQOSx4Ar1sJg0kqlXRdF+rPOr138MNW/wCrIk8KeE9f8beMLHwv4X06S+1K8fZFEnAUd3Y/woo5JPQV+ofwQ+DWh/Br4epo9kUu9Wudsup6ltw1xIB0XuI1yQo+pPJNYvwA+Cnhf4QaBc2MV1ban4tkjj/te+Tkx7huWFB1RO+Dy33j2A9orlx2MdZ8kPh/M6cLhvZrmlufnH+1t8FJfh98Rn8aaLFI/h3X53kbq32W7OWdCf7rcsv/AAIdhWV+yz8ZG+F3xWj0nV7op4Z1x0t7wOflt5ekc/tgna3+yc/wiv0L+IPgjR/iL8ONV8H65GGtb+EoJAMtDIOUkX/aVgCPpjvX5JeLfDWqeD/G2q+FNch8q/024a2mHZiOjD/ZYYYH0IrswdSOJpOlPdHLiIOhUVSOx+yQIIyKWvBv2Tfik/xF+BkGn6nc+brfh8rp90WOWljA/cyn6qNpPqhr3mvFqU3Tk4S3R6cJqcVJBRRRUFhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB8kft0+P30r4f6N8PLGcrNrMxu7wKefs8RG1T7NIQf+2Zr5a+AHw7HxP+POjeHLmIvpsTm91H0+zx4JU/7x2p/wACrof2svFD+Jv2ptejEhaDSVi0yEdQuxcv/wCPu9e9fsG+DktvB3ibx3NEPOvbpdNt3I6RxAO+Pqzj/vivei/q2Dut3+p5L/fYiz2X6H1+iJHEscaKiKAqqowAB2Ap1FFeCesfKX7aABv/AIY/9hW4/wDQEqr4N8eeG/ipaW/wF+KdhNqbalBI+mX6jMiGJSRluqOoBKv3wQevM/7azGO5+GMjZCf2tcKX7AlEwPx5rzz9nWBr39qvUteMAli0DSDCpPQSzED89vmflXu0oxlgbvdXt63PlMS6izqHK/dcdezR438aPgX4p+DHio22oq1/oVw5Gn6vGmElHXY4/gkA6r36jI6X/gd+0F4m+DOui3XzNU8MXMm680pn+6T1khJ+4/t0bv2I/RPW4/DnjXw5deGfF2j293pd4myWKX5l9jnqpHUMOQa+APj5+zX4g+El9Lrui+frHg6V8x3oG6SzyeEnx27CQcHvg8U6GJjXj7Gstfz/AOCerUpOm/aUnofoj4I8deF/iH4PtvE3hPVIr+wnHVeHibuki9Vcdwf5V0Wea/I34YfFTxf8JfFq694VvtiuQt1YzZaC7QfwyL6+jDkdq/R/4OfHjwb8Y9AEmkTCx1yFN13o1y482P1ZD/y0TP8AEPxANefi8FKh7y1j/W52UMTGpo9GeqV8vfFD9n74i3nxf1nxt8NtU0B4tdET3tlrBkQxSogTcjIDkEDODjBJ619A3niKa2maF9OZHH99+D9MCs+bxDqEwIjZIh/sDn8zXKqXNFxkk0909jppYyWHqKrRk4yjs1o10Pl1f2bfjB4hurTTPH+s+ENN8Prcxz3UunySyTuqNnYgZQMn1zx79D9XXfiSKJfIsI9xAwJH6D6DvWFi5vrgDMk8p6AnJqh418Y+CfhJ4WPiTx1qaRuQfs1jHh5rhx/DGn8R9/ujuRVwowhFU4RSXZInFY/EYyo61ebk9rt9EbjpDBp9x4h8UajHZadboZZri5kCKqDqSTwq18T/ALQ37VF543S48D/DiWbTfCwzFcXygxzagO4HdIj6dW74HFcB8av2hPGHxl1Jra4ZtK8NxSbrbR4Xypx0eZv+Wj/oOw7nG+EnwX8ZfGLxL9g8PW3kafAwF7q06nyLYemf43x0Qc+uBzXr0MJGkva1+n4HlzrOXuUuv4nN+BPAvib4ieM7Xwt4T017y+nOT2jgTvJI3RUHr+AycCv0S+Hnww8Ifs5/DW+urXytR8RNaPPqOrSrhmCKWKr/AHIxjhep6n23fAfgLwd8F/Bw8NeDLUSXkgBvtTmAaa5kA+87fyUcL+eeH/aA19tF/Z18U3bzE3F5b/YYiT8zvMwTA99pY/hWFXESxMlBaR/MqMFRTe8vyNv9kuHVLr9n0eL9cnludT8S6ndarPcTNueTL+WuT6YjGB2Fe7VyXwu8Ojwn8FPCvhzZsex0u3ikX/b8sF//AB4mutrzK0uao5HpU48sEgr4h/bp+GyQ32j/ABS063CicjTNSKjqwBaGQ/gGQn2Svt6uD+NHg6Px78BfE/hkxh5p7F5LbjJE8f7yMj/gSgfjWmFq+yqqRGIp+0ptHwH+yd8QG8D/ALR2mWdxP5em6+P7KuQT8odjmFvqHAGfRzX6cV+K9tc3FpeQ3tq7RXEDrLGw4KOpyD+BAr9i/BXiGPxZ8ONC8TxEbdSsIbvA7F0DEfgSRXdmtK0o1F1OXATvFwZu0UUV5J6AUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAfjv4+1GTVvi14p1OViz3Or3cpP1mav0f/ZP0yPTf2SfCpRQGulnunI7l53/AKAV+cHj7TZdF+LPijS51KyW2rXUTA+0zV+jP7JGswax+yb4cjicF7Bp7GUD+FllYgf98sp/GvdzL/d428vyPKwX8WV/61Pb6KKK8I9U8/8AjH8J9G+MXw1l8L6rcPZzpIt1Y38S5e1nUEK2O4IJBHGQexwa+dvA3wi/aN+EVpqGleF/DfgbXRd3HnzapcXsqy3GOF3BiuABnAx3PJr7JoropYmdOLgtUYVMPCpLne58vsP2uj/zIHgH/wAGD/8Axyug8NX/AO0wt/HpvjT4Z+DL/wAPT5ivILXUh5nlsMHaJGZWHqpGD0yK+gKKbxN1ZxX4/wCYo4dRd02fDPx8/Y/utPFx4v8AhJaPPaHMt14dHzSQ9ybc/wAS/wDTPqP4c9B8k6bqmr+Htfg1LSL670zU7KXdHPA5ilhcH8wexB+hr9nO1eDfG39l3wd8Vln1vSxHoHiphn+0IU/dXR7CdB97/fHzD36V24XMbe5W1Xf/ADOevg7+9T3POPg1+13oPiu1tvCfxfaDS9UOI4NcACW87dB5naJz6/cP+z0r0ptI+PT/ABGjsrGLwJN4Tl/errh87zBF1A8kScvjoQdp65HSvFbH4P8AwJ/Z50+HXPjRr1t4q8ThRLBoVuvmRhu22A8uP9uXC+1eV/Fr9qXx18SIJtB0dR4W8MEeUun2L4kmj6ASyDHGP4FwvbmqVD2k28Ovd7vb5ESqKMf3z1/H5n0l8Xf2qvB3wzt7jw78P1tvEniUAxy3IbdaWrd97j77D+4pwO5HSvhTxb4y8SeOfFNx4i8WaxcanqEx5lmbhF7Ki9EUdgMCm+EvB/ibxv4nh8PeE9EudUv5ekNuvCL/AHnboijuxIFfd/wS/Y/8O+Cnt/EfxDNt4h19cSRWeN1nZt16H/WuPVhgdh3rpvQwSu9Zfj/wDJKriHZaL8DwX4E/so+I/iNLbeJfGS3GheFSRIikbLq/X/pmD9xD/fPX+EHqPqfxFZfGDwfb23hD4HfDPwtZ+GLOPYs1/fhHlY9SqKwI92YlmPJx39yAAAA4A7UteTVxk6suaS07dDvhhowjZfefLzRftbliR4B8Bf8Agwf/AOLqbQfgl8VPiD440rX/AI56lottomkTi6tfDOilnjnmH3Wmc9QPTJzyOATn6boqXipW91JAsLBO71CiiiuY6QoIBGDRTZJEiiaWVwiICzMTgADqaAPx48d6ZHovxV8TaREoVLTVrqBQOwWZgP0FfpH+ynqD6h+yR4RaQktBHPbZPok8ij9AK/NfxnrCeIfiV4i16I5jv9TubpD/ALLysw/Qiv0q/ZV02TTP2SPCEcqlWnhmusH0kndh+hBr3cy/gRvvdfkeVgv4srHslFFFeEeqFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAH5uftk+A5vCn7Qs/iGGArp3iOIXkbgcCdQElX65Ct/wOtb9jf4y2Xgbxtd+BPEl4tto2uyrJa3MrYS3uwNoDE9FkGFz2Kr619i/G34SaV8Y/hZc+GryRLa/iP2jTb4rn7POAQCfVGBKsPQ+oFflx4u8IeIvAni678MeKdNlsNStW2vG4yrjs6N0ZD1DDrXvYWpHFUPYz3X9XPKrxlQqe0jsz9j6K/Nn4TfteeP/AIdWUGh67CvirQoQEjiupSlzAo7JNg5A7BgfYivprw/+2t8GNWt0OqzazoUxHzJd2RlUH2aLdn8hXm1cBWpvRXXkdkMXTktXY+jKK8aP7VvwCEW//hYNv/uizuc/l5dc7q37afwR05G+xX2tas46Cz09lB/GQoKxWGrPaD+40demvtI+h6M818R+KP2+Lh1eHwX4ASM9FudYut34+VH/APF14J43/aL+MPj2OSDV/GN1aWUmQbLS/wDRIiPQ7PmYf7zGuqnltafxaGE8bTjtqfoV8Qvj/wDCv4aLJD4g8T282oIONM0//SLkn0Krwn/AiK+Qfid+2p478U+dpvgS0XwpprZX7TkS3sg/3vux/wDAQSP71fMtpaXmo6jHZafaXF3dzNhIIIzJJIT6KMkmvon4bfsa/Evxg0N94s8vwhpbYJ+1L5l26/7MIPy/8DI+hrujhMPhlzVXd+f+RyvEVq2kEfPVxPf6rq73NzPc39/dSZaSRmllmc+pOSxNfSPwj/Y48aeMzb6z49abwtorYcWzKDfXC+gQ8RA+rc/7NfX/AMMP2f8A4a/CmNJ9A0UXeqhcNq+oYmuT67TjEY9lA/GvUa56+Zt+7RVvM2pYJLWo7nxD8S/jbov7P9vdfCr4MeA5dBv4/luNZ1W1KtKRx5iB/mnPo7fL6AivJvAH7WHxc8Eak0mo6y3imwlkMktnrDF2yTk+XKPmTr05X/Zr9EvGnw/8HfELQjo/jDQLPVbbkoZk/eRH+9G4wyH3BFfHfxN/Yc1ixkm1T4W6yNTt+WGk6mwjnX2SXhX+jbfqaeGr4aUeSqtX1et/mKvSrRfNB6eR7j8N/wBrX4U+PVhs9Q1E+FtWfANnqzBI2b0Sf7h/HafavdYpY5oVlhkSSNxuV0OQw9QR1r8b/EvhTxL4R1l9J8V6Df6PeL/yxvYTHu91J4Ye4JFdB4J+LvxJ+Hbr/wAIj4v1GxgU5+xs/nW5+sT5X8gKurlcZe9SkTDHNaVEfrnRXwd4U/by8V2SpB4z8Gadqyjg3OnTNayH3KtuUn6Yr17RP23vg7qMajVYfEGjSH7wnsxKo/4FEzH9K4J4GvD7N/Q644qlLqfSdFeMwftW/AKeMP8A8LAt4/8AZls7hSP/ACHWbqv7YfwH02ItB4nu9TcdI7HT5iT+Lqo/Wslh6r05H9xftqf8yPeK+c/2r/jZp/gL4bXngzSL1X8Ua3AYBHG2Ws7dhh5W9CRlVHXJJ7V5H8R/259W1Gxm074Z+HjpO8Ff7U1QrJMo9UiXKqfdi30r5I1HU9V17Xp9U1W9utS1K8l3yzzsZJZnJ7nqT2A/AV6GFy+XMp1dEuhyV8YmuWmWvDHhrUvF3jPSvCujRGS91K5S1hUDoWOCx9lGSfYGv2C8OaJaeGvCGl+HdPXba6daxWkXGPlRAoP6V81/snfs83PgWzHxD8a2Xk+IryEpZWUo+awhYcsw7SsOCP4V46k4+p6yzHEqrNRjsi8FRcI80t2FFFFecdoUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFcN8S/hH4G+LHh8aZ4w0lZ3jB+zX0J8u5tie6P6f7Jyp7iu5opxk4u6eomlJWZ+fXjv9h3x9olxLc+BdWsvEtlklIJ2FrdKPQ5+RvqGH0rxLWvg38WfD0pTVfhz4khC8eZHYvMn4MgIP51+uWKK9GnmlWKtJXOOeBg9tD8bl8G+MGk2DwlrxbptGnTZ/9Brf0v4N/FrWXC6b8N/E8uf4m0+SNf8AvpwBX65YoxWjzaXSJCy+PWR+a3hz9jP42a66NqGnaX4fhbq+o3iswH+5FvP54r3PwZ+wj4Q04x3HjjxVqOtyDBa1sUFpDn0LZZyPoVr62ormqZhWn1t6G0MHSj0ucr4O+GngP4f2f2fwd4V03ScjDSwRAyv/AL0hy7fia6oDFFFcbbbuzpSSVkFFFFIYUUUUAZeu+G9A8UaS+meI9GsNWs36wXsCyp9cMDg+4r578a/sS/C7xC0lz4Xu9R8K3TchLd/tFvn/AK5ucj8GFfTFFa0606XwOxnOlCfxK5+dnif9iH4s6M7v4fvdF8RwDlRFMbaYj3WT5c/8CrynWfgV8ZdCdhqHw18RBV6vb2huF/76j3Cv1porthmlVfEkzmlgIPZ2Pxvl8H+LoHKT+FNdicdVfT5gf/Qau6f8NfiJq8ix6V4C8S3bHp5WmzEfntxX7B0YrV5tLpH8SP7PX8x+aHg39kD40eKJ421LR7bw1Zsfmn1WZd4HtEm5ifY4+tfXnwf/AGWvh/8ACu6h1udW8Q+I4+V1G9QBID6wxchD/tElvcV7njnNFclbHVaqs3ZeRvSwtOm7rViAUtFFcZ0hRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAySWOGIyTSLGg6sxwB+NJDcQXCF7eaOVQcExsGGfwryP9qb/AJNF8Zn0t4f/AEojr4//AGQ/i2fAfxhHhbVroroXiNlt2Lt8sF10ik56Bs7D9VPauulhHVoyqxe3Q56mIUKig1ufpBUU1zbWwBuLiKINwDI4XP51JkBck4Hqa/MP9p74tN8UfjTdJpt0X8P6KWsdPCt8spB/eTf8CYcH+6q1OEwrxE+VOyHiK6oxuz9O0dJI1kjZWVhkMpyCKdXA/BA/8Y2+Bf8AsB2n/opa5fxl+1L8GfBWuS6Pf+JZNQvoGKTRaVbtciJh1DOPlyO4BJFZqlKUnGCvY09pFRUpOx7NRXBfDv4z/Dn4pRyr4O8RRXV1Cu+WxmRobiNf7xjYAke4yPeo/iR8a/h58JrrT7bxxq89jJqCPJbiO1ln3BCA33FOPvDrU+ynzcltewc8bc19D0Gis/Qta0/xH4Z0/X9Jlaaw1C3S6t5GQoWjdQykg8jgjg157pX7Q3wt1r4rf8K507W7mTxD9rlsvs5spVXzYt28byu3jY3OeaFTlK9lsNzirXe56lUc1xBboHuJo4lJwDIwUZ/GpK+Wv27Sf+FD6Fgkf8T2Pp/1wlqqFL2tRQvuTVnyQcux9Nf2ppvfUbT/AL/L/jVlJEkjDxurqejKcg1+a/wo/ZU8T/Fr4bW/jPS/F2l6dbzTSwC3uYZGcGNtpJK8YNUtYt/jR+yd8UbGL+290My+fEkE7yWOoxA4dGjbGD0B4DDIINdv1CDbhCpeS6WOb63JJSlDQ/TeivNL745eBtC+C3h74meI7yfT9I1uOEw7IXnZZJIy+whATxtYZ6cVi6r+1N8FNI8H6f4iuvFTNDqCPJbWsVrI1y6K7IWMeMou5WALYzjjNcSo1HtFnS6sFuz2WisS98XeHdK8EL4u1jVbfTdHNulybq8YRqqMAVznucjjrnivGpf2zPgVFq/2L+29VePdt+1rpspi+vTdj/gNKFGpP4YtjlUjH4nY+gKKx/DPirw54y8OQa94W1m01XTp/uXFq+5cjqD3Vh3BwRXC6n+0P8KNH+KEnw/1PxE9rrcVwtrJHLayLEjsoYbpSuwLgglicClGnOTaS2G5xSu2epUV4PffthfAqy15tNHiK9ukVtjXltYSSQD3DYyw9wCK9UTx74Ql+G8vj63162ufDkVs122oW+ZEEa/eOFBORg5GMg8Ypyo1I25otXFGpCWzOkor89NQ/aU10/teLqNr8SNV/wCFd/21FIY13eT9kAXePL27tv3uMZr7R8L/ABg+H3jLwTrPi3wzrpv9J0dXa9nW3lQx7I/MbCsoJ+XngVtWwlSkk2tzOliIVLpdDuqK86+HHxw+HXxX1S+0/wAE6tcXs9lEs86y2kkO1WOAcuBnkdqvfEf4t+B/hRZafd+NtSmsor+R4rcxW0k25lAJ+4DjgjrWPsp83JbXsae0jbmvodvWbr+vaR4X8NXviDX7+Gw02yiM1xczHCoo/mewA5JIArN0bx74U1z4b2/j211eGDw9cQm4W+vP9HRUBKktvxt5B618u/HT4u/AD4pJaeHdV+J3iiPSbSUyS2+g2O6C5k7M7unzBecY45zzxV0aEqk+Wzt10JqVVCN0z6G8A/Gn4e/E/Ubmz8E6tdam1qgeeQWM8ccWegZ3QKCewzk4NegV5Z8C9e+Dt78PItF+D9/Zvp9gB51soKXKserzKwDlmx948HseMVb+Inx2+Gvws1+10XxprM9leXVv9qiSOzlmDR7iucopA5U8Up0m6jhCL9OoRnaClNo9IPSvFta/ak+Feg/GT/hXF/d6j9vS6WymvUtwbWCYkDYzZ3cEgEhSAe/BrYn/AGg/hTH8TNN8AW3iP7dr2oTpbpBZwvKsUjDIWRwNqn1GcjvXhnjPwn+zDP8Atgbte17XYvFUuqW5uNEhhc2k125RkLP5ZwGLKWAbGSenNa0KCbaqxe2liKtV2Tg1ufYg6UVS1bV9L0DRLjWNb1G20+wtkMk11cyCOONfUseBXh15+2T8C7TVzZDXdTuUDbTdQadK0X1BIBI+grCnSnU+BXNZVIw+J2PfqKwfCPjXwr488OprvhHXLTVrFjtMtu2Sjf3XU8q3sQDW9UNNOzKTT1QUUUUhhRRRQB49+1P/AMmieNP+veH/ANKI6/PrRfhpe61+ztrPxM0lpnm0LVlt72JP4bdo1IlHoVc8+zZ7V+gn7VBA/ZE8aE/8+8P/AKUR15H+w5YWOs/BDxrpWo28dzZ3WpeRPC4ysiNbqGU+xBNethKzo4ZzXR/5Hn16aqVlF9jmtf8A2sf7Q/Yrhs4r8L46vM6JdbWw6Iqjfde2+MgA/wB9m/u14B43+GNx4G+C/gfxNqiSRal4mN1deQ3HlWyiLyQR6sGZ/owHavYtA/Y98Tw/tOrouq6XNL4CtLs3X9qM67bm3X50hxndvOQjcdmPpXU/t9LFBbeAI41WNF+2qqqMAACHAArpo1KcKsadHaWr+7RGFSE5Qc6nTQ6f4heOtU8Df8E2fClxolw9tf6pplhpaXEZw0SyQ5dlPY7EYA9t2a+ffgZP+zRo/he51D4xNd6lrU8zJFY/Zp2gtohwGzHgM7cnJPAx3zX0xrnw2vfip/wTs8K6Bo4D6tb6RY6hYxk4EskcY+TPbcrOo9yK+a/g/wDFP4f/AA3s77wh8XPhHZ6xJBcMyXUunQve2zHhopFlAJAIyOcjJHIxjOhZ05qF731toy6t1OLltbrsc34u8S+AvAvx907xt8CtWvxpls0d2kNykkZt5AxEkOX5eNl9c8MR2r2P9vC4TUNV+H19GCI59PuZVB9GMR/rWt4H+MXwc+IXx40vwXof7PWkHRr1WiN02lwSXMcnUSPGqlViAB3HJIzntg7H7dXgbU7/AMFeGfGGk2Ty2OjNLaXiwpkW8cmzY5A6KCm0ntuWqVW1emppp2e+4nC9Kbi7ryPor4NnP7PHgf8A7AVn/wCiVr4X+Gq4/wCClpP/AFM2pf8Ateut+HX7aUHgv4Iad4V1Pwhc6hq+lWos7S4iuFSCZVGIzJn5lIGAcA5x2zXmn7Pt7qd9+2/4dvtdjeLU7rUrm4uUkQowkkilc5U8jlulKjh50lVc1a6Y6laE/ZqL6o/TwV8tft3D/iw+h/8AYdT/ANES19Sivlr9u4gfAfQ/+w4n/oiWvNwP8eB2Yn+FI8//AGd/2nPht8L/AIG2nhHxNHrZ1GG6nmb7JaCRNrvuHzFhzivNv2gvjC37QnxJ0DSvB3h6/FtZh7awt5VBubuaVlydqk7R8qgDJ7k+3s37MfwF+E/xA/Z7sfEvi3wpHqOqSXdzE9wbqaPKrIQowjgcD2r6U8GfCL4bfD2drnwf4O03TLll2m6RDJNj08xyWx7ZrtnXoUaspqLctfQ5oUqtWmotrlPmX9pvwrP4G/YU8A+Erple506+tIJ2U5HmC3mL4PpuJrkP2av2XfDHxT+Hk3jfxxfaibSa4ktbOyspRFkJw0jtgn72QAMdM85r1z9u3H/DPmj5OP8AifRf+iJq6X9jXH/DJmj4/wCfy7/9HNUqtOOE5ouzbH7OMsRytaJHzf8Ate+IdU1X41aL8I9JnlXSdDtrW2t7Zn+WS4lVQHf1IRkUHt83rXvdr+xT8Il+H66PeRalLrRhw+tLdOriXHLLHnZtz0Ujp3zzXk/7afwu8Q6f8Q7b4vaBbTzWEsUUd/LCu42c8XEcjAdEKhRu6Arz1Fbdl+3rp0Xw9T7f4JvZfE6w7CY5kFnJJjG8tneqk87cH0z3rRqrKjT+rv1t3JvTjUl7b5Hn37LPiDXfhv8Atb3Hw2uLsvY39xc6ZeQKf3bTwBykqjsf3ZGfRvYVyPxv0OfxT+3Xr3hm2kWKbU9atrJJGGQpkSJNx+mc16L+yL8OvE/jP45TfGfX7aVNNtpLi4jupE2i8u5twby/VVDuSRxnaPWuZ8aY/wCHnicj/ka7D/2jXQpL6xJx3UdfUwaboxT2voeyfFD9kD4aeHfgFrWreHDqcWu6RYSXovZ7pnFyYl3Mrx/dAYA42gYOPx5b9ixYfGHgf4h/DTXGmn0G7hhkaBZChXzQ8cm0jldwVenpX1h8Xv8Ak37xvn/oBXv/AKIevkv9gIg+LPHGMf8AHnaf+hyVxwqzqYWo5u7TR1TpxhXgoq255He/DrwtD+3MPhjHaTjw5/wkEWnmAzsX8lguRvzuzyea+47j4VeDfhR+zn4/0rwXY3FrbXmlXlxMs1w8xL/ZmXILE44A4r4++Nr6j8KP285fGuo6bJPbf2pb63arnaLqIBdwVjxkFWX2IFfWnw/+M3hP9ozwZ4x8OaBa32mTR2TWrxahsDsk8ToJAEY/KDkdfT1q8Y6jhTmn7tlcjDqClOL+K7sfPX7AZ/4uJ4w/7Blv/wCjTXX/ALfi58HeCPa+uf8A0WleBfB74lax+zV8ZNXg8R+HJ7gmI6dqVhu8qZCrZV0J4PI47MG69Kn/AGhfjzefHG90y4sfD1zpPh3SHaOIztvaSeQAkuw+UHanCgngE/TodCbxiqpe73+RkqsVh3T6n158I9E8OeJf+CfeiaH4ulgg0a60WWO7nmZUWFfMf95ubgFSAwJ6ECvCk/4YV8Nac+h3MmseILhRsk1ULdMzN3ZSuxB/wFcfWug8Tabr+q/8EpfDi+H0mmWBIri+igyWe2WeQtwOoB2MfZSe1cD8A/il+z34L+FlzZfETwXFf+IRcSSm6k0yO9+0xn7ioz8Jjpg4HfPNc9OnK05xbfvPRGs5q8YtLbdnK/ArV7Hwz+2toi+CNTurjQrzU30+GW4UxvcWkoIUSL6j5T9VBruf29SF+N3htyemhf8AteSvP/AGsQa3+3Z4d1m20FNAtr7xFFc2+mLGIxbxPzGoUAAZUqeBjniu/wD2+Co+NfhwMQB/YXf/AK7yV1P/AHqD68pgn+4kvM9c+BH7KPhLQdG8KfEPxBfandeJ1EOqosUwjt4GZQ6ptxl8A4JJ5OeleFfEr/lJkP8AsZdM/wDQYK+//Bf/ACTTw9j/AKBlt/6KWvz/APicV/4eaIMj/kZNM4/4DBXJhKs6lWbm76M6K9OMKcVFdUdZ+3R431a++ImjfDi0nkTTbW1S/nhVsCeeRmVN3qFVePdjXrXhn9jD4Uw/Da20/wAR2t/e67Lbq1xqkd28bRylcny0B2BQegIOcc1wX7b3wo1y/wBU074paDZzXVrb2ostUWBSzW4Vi0cxA52/Myk9sL60eGf27tMsfhxbWniDwfqF54jtrdYjLbTILa5dRgOxJ3JnGSAG74oSqSoQ+r/O3cTcFWl7b5Hm/wAD9R1v4MftunwCL5p7O41N9DvVHCXAJIil29mB2H2BYd6/RwdK/Pb9mzwR4r+Ln7Tb/GDXLR49Ks7+TVLi72FY57o5KRRZ6hSQT6BQDyRX6EjpWGZNe0S6219TbBJ8j7X0CiiivPOwKKKKAKWq6Rpeu6RNpWtada6hYTgCW1uohJHIAcgMp4PIB/CqugeFfDXhS0mtfDOgabo8Ez+ZJFYWyQK7YxuIUDJwAM1r0U7u1hWV7hWH4h8G+E/Fotx4o8NaVrIt93k/b7VJ/K3Y3bdwOM4GcegrcooTa1QNJ6MrWGn2Ol6Xb6bptpBZ2dvGIobeBAiRIBgKqjgADtXP+Jvhr8P/ABncLceK/Bui6vOowJ7u0R5APTfjOPxrqaKE2ndMGk9GYPhnwR4P8GWzweE/DGlaMj/f+w2yRF/94gZP41tzQxTwPDPEksTqVdHGVYHggg9RT6KG29WCSWiOIs/g58KtP8QDW7H4d+GoNQVt6zpYRgq3qBjAPuK1IvAHgeHxWfE8PhDRI9aMrTHUlsoxcF2BBbzMbskE85710dFNzk92JQitkFZOv+F/DniqwjsfE2hadq9tHJ5qQ31usyK+CNwDAgHBIz71rUVKdtUNq+5naJoGieGtJXS/D2kWWl2KsXW2s4VijDE5JCqAMk1o1zvi7x14W8C2NveeKdVXT4bmQxRO0bvuYDJHyg9q5T/hoP4RYz/wl8X/AIDTf/EVrGjVmuaMW/kctXH4WhLkqVIxfZtI7jXvDPh7xTp6WHiXQ9P1e1SQSrBfW6zIrgEBgGBGcEjPvUui6FovhzSU0vQNJstLsUYsttZwrFGpJySFUAcmuN0b43/DHxBr9pomkeJ0ub67kEUEItpV3se2SoA/GvQC4UEkgAdzSnCcPdkmvU0oYijXTnSkpeaaYSRxzRNFKiujgqyMMhgeoI7iuEk+CXwhl1f+05Php4Xa63b950+PGfXbjH6VU1z48fC3QL97K78UQz3CMVdLKJ7gKfQsoK/rWn4W+LXw/wDGd4tloHiS3mvGzttZlaGVv91XA3fhmrVGtCPMk0vmYLH4Sc/ZKpFy7XVzsbe3gtbWO2tYY4IY1CpFGoVUA6AAcAVgT/D/AMC3PiceI7jwdoUusCVZ/wC0HsozP5i42vvxu3DAwc9q2r2/s9N0+W/1C6htbWFS8s8zhEQDuSeBXms37RPwkh1A2h8TF8HBmjtJWj/7628j3FTTp1J35E36GmIxeHw9lXmo32u0vzPTLyztNQ0+exvraK5tZ0aKaCZQySIwwVYHggg4xWToHgvwh4Ulnl8M+GNI0d5wFmawtEgMgGcBtoGcZP51d0XXNI8RaRFqmh6jbX9lL9ye3cMp9vY+x5qt4i8VaD4VsFu9d1KK0jc4QNlmc/7Kjk1jOfs0+Z2XU66FN4iUVRXM3tbW/pYb4k8H+FvGGmrYeKvD2m6zbIdyR31uswQ+q7hwfcVF4Y8DeDfBVrJb+EvDGlaKkuPM+w2yxGTHTcQMn8aj8NePPC3i2R4tD1VJ5kG5oXUxuB67Wxke4rpKVOqpx9yV1+BdfDVKFRwrQcZLo1ZnL+J/hv4B8aTxz+LPB+jaxNGNqTXlqjuo9AxGce2aR/hr8PpfDtvoEvgjw++lW0hlhsmsIjFG5GCwXbjdjjPWuporTnltcx5V2KWm6RpejaNDpGk6da2OnwKUitLaIRxRqTnAUDAHJ4965T/hTfwpOvf2yfh14Z+3bt/nf2fFnd64xjPviu4ooU5LZjcU90c4/wAP/A8vilfEsvg/Q31lZFlXUTZRmcOoAVhJjdkAAA57U/X/AAL4L8VXsd34m8J6LrFxFH5SS39nHOyJknaCwOBkk4966CijmfcOVdiOCGG2tY7e3iSKGJQiRoMKqgYAA7ACueuvh54DvvE//CSXng3QrjWPNWb+0JbGNp9642tvIzkYGDnjArpaKSbWwNJ7jWVXQq6hlPBB6EVwl38EfhDfawdUu/hr4Yluy25pDp8fzH1Ixg/iK72iiMnHZg4p7ogs7O00+xisrC1htbaJdscECBEQegUcAfSp6KKQwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAOL+Ivwz0D4maVZafr9xfQxWkxnjNpIqEsV285U8Yr54+Lnwm+E/ww8KCcajrt1rN0CtjZNcx/Me8j4TIRf1OAPb66PSvmT4wfAn4geOvilqPiXSbnTZLKSOJLeK4umV1CoAVA2kAbtx6969LL67U1GU+WKPmOI8BGdGVWjQU6r0va7Xn8jnf2b/hLfat4jtPiJq3mW2m2MhaxTGGupRkbv9xefqeOxrr/ANqH4jX2j2Vn4F0i4e3e+hNxfyxthvJyVWMHsGIYn2AHc1w/wu+K/jX4f/Ee18B+MJpptNW4XTpbW5wXsmJCqUYfwjI45BHSsn9pzzf+GgLnzM7fsNvsz6YP9c16Hsp1MYpVdVa6Pmni6WHySVPCXUuZRnfe73+Wljufhv8As06Jqfgyz17x1qF5HNfRLNDZW0iwiJGGV3MQSWIwcDGM16T4H+AXhTwJ8Qx4p0y8vLoJA0dvb3e1/JduC4YAZ+XIHHGTzXi2k/A34ofEjw5B4s1vxRBC93EstrBeySM3lkfJwo2xqRjAHbtVP4XeOfGXwz+MsPgfxDeTyae96NPurOaQyLC7HaskZPTkqeOCD9KyrRq1VPkq3fVHVg6uEwcqLrYRwi2uWbet+7X4mt+1H44vtR8aweA7OV1sbFEmuY0P+uncZUH1CqRgerGul0b9lDRp/AcT6vrmoQ6/NCJC0W3yIHIzs2kZYDoTkZ7Yryj4vZg/aq1V77iNdRtnJP8Azz2xn+VfdYIZcggg8gioxFaeGo0o0na6v+R05Zg6OZ47F1MXHm5XypPotV+h8U/BXxNq/wAN/jufCGpSlLS8vDpl7Bu+RZgxVJB77sDPcNXsviWDTrz9qKCHxgYzpi2iizS5OImbbkA54wW3fiBXgfjkG5/a7v1sRl28QQom3++HQH9Qa+zfFPgvw/4xs0g1uz8xo8+VNG2ySPPXDDt7HivPz/DutGnONruzt0du59F4d5lHA1MTQqt8i5oJreKfVelvxZ5R4tg0PT/jv4THg1LaK/aZRdxWOAm0sByF4B278+1e7iuR8KfDXwt4Pu2vNKtZJLsjaLi5fe6g9QvAA/AV19eThKEqfNKdk5O9lsj7HOMdSxPsqdFuSpxtzS3erfd6K9lqFFFFdh4oUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAeL/ALQPjvxt4K0bSJ/CFlcKhnM13fi382JFUYET+m7JJ6fd4Neb2v7XesJpm288G2Et2Fx5sV2yRk+u0qT+Ga+rnUOhVlBBGCCMg1z0/gDwPdXf2q58HaFLNnJkaxiJP1+Wu6jiKEYKFWnfzueBjsux86zq4XE8qfRq6XofHngHw74p+MvxyXxNfWx+yG+S91C8RCsMaqQRGp7khQoHJxya9i/aW+F+p+JrK08ZaBZvd3djEYLu2iXdJJDksGUDqVJbI64PtXvtraW1lbLbWdtDbwJwsUKBFX6AcVPVzzGbqxqRVlHZeRjQ4bpRwlTD1ZOUpu7l59LHyR4K/afn8N+BbXQNa8MtqF1YQi3huIrgRb1UYUSKVOCAAMjrjpXPfDrQfEfxg+P48Y3tn5djHfLf3tyikRJsIKRKT1PyqMdcZJr66v8AwV4Q1S9N5qXhbRru4JyZZ7ON2P1JHNa9rZ2tjapbWVtDbwIMLFCgRV+gHAqnjqcFJ0oWlLd3MI8P4mtKnHGV+enB3Sta9trv/hz5q/aa+GOpahfxeP8AQrOS6CwiDUYYVLOoX7suB1GDg+mAfWuV0L9qXxRpHgSLRZ9Gs77ULeEQQ6lLKRwBhWdMfMwHuM4r7GIzxXPzeBvBlxqBv5/CWiSXRO4zPZRlifXO3rU0sbD2ap1ocyWxri8irrEyxOBrezc/iVrr1Pl/9n/4ea14r+I6fEPXoZv7PtZmuknnXBvLkkkFfUAksT0yAPWvr8dKbHGkUSxxoqIowqqMAD0Ap9c+KxMsRPmeh6eU5XDLqHsou7bu33YUUUVzHqBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/Z" alt="Meu Prontuário 360" style="width:min(78vw,340px);border-radius:24px" /></div>
@@ -2144,6 +2185,22 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
           <p><span id="dash-checkup-count">Veja os exames de rotina das suas condições registradas.</span></p>
         </div>
         <button type="button" class="btn btn-primary" onclick="openTab('checkup')">✅ Ver meu check-list</button>
+      </div>
+
+      <div class="card vac-entry">
+        <div>
+          <h3 class="card-title">🕘 Linha do tempo</h3>
+          <p><span id="dash-linha-tempo-count">Consultas, internações, exames, vacinas e remédios numa lista só, por data.</span></p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openTab('linha-tempo')">🕘 Ver linha do tempo</button>
+      </div>
+
+      <div class="card vac-entry">
+        <div>
+          <h3 class="card-title">🩸 Controle de glicemia</h3>
+          <p><span id="dash-glicemia-count">Medições do glicosímetro, por data e hora, com média e gráfico.</span></p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openTab('glicemia')">🩸 Anotar glicemia</button>
       </div>
 
       <div class="dash-grid">
@@ -2315,6 +2372,22 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
           <p>Exames de rotina das suas condições, cruzados com seus registros e remédios em uso.</p>
         </div>
         <button type="button" class="btn btn-primary" onclick="openTab('checkup')">✅ Abrir check-list</button>
+      </div>
+
+      <div class="card vac-entry">
+        <div>
+          <h2 class="card-title">🕘 Linha do tempo</h2>
+          <p>Sua história no prontuário numa lista só, do mais recente ao mais antigo.</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openTab('linha-tempo')">🕘 Abrir linha do tempo</button>
+      </div>
+
+      <div class="card vac-entry">
+        <div>
+          <h2 class="card-title">🩸 Controle de glicemia</h2>
+          <p>Medições do glicosímetro, por data e hora, com média e gráfico.</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openTab('glicemia')">🩸 Abrir controle de glicemia</button>
       </div>
 
       <div class="card" id="plataforma-card">
@@ -2566,6 +2639,85 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
         <div class="card-header"><h3 class="card-title">🧪 Exames do check-list</h3></div>
         <p class="form-hint">Você pode marcar um item como feito ou agendado, com a data. “Não consta” quer dizer que não está registrado aqui — não quer dizer que você não fez.</p>
         <div id="checkup-itens"></div>
+      </div>
+    </section>
+
+    <!-- CONTROLE DE GLICEMIA (v20.36) — tela própria, entrada pelo Início
+         e Perfil; o rodapé em grade 4x2 aprovado não muda. -->
+    <section id="tab-glicemia" class="tab-section" role="tabpanel" aria-label="Controle de glicemia" hidden>
+      <h2 class="card-title section-heading">🩸 Controle de glicemia</h2>
+      <p class="section-subtitle">Medições do glicosímetro, por data e hora: mediu no aparelho, anote aqui. O app mostra a última medição, as médias e um gráfico — sem diagnóstico e sem ajustar dose: quem define sua meta é o seu médico.</p>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title" id="title-form-glicemia">🩸 Anotar medição</h3></div>
+        <form id="form-glicemia">
+          <input type="hidden" id="glicemia-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="glicemia-valor">Valor (mg/dL) *</label>
+              <input type="number" id="glicemia-valor" inputmode="numeric" min="1" max="1000" step="1" placeholder="Ex.: 126" required oninput="gliAvisoValor()" />
+              <p class="form-hint" id="glicemia-valor-aviso" hidden></p>
+            </div>
+            <div class="form-group">
+              <label for="glicemia-momento">Momento</label>
+              <select id="glicemia-momento">
+                <option value="jejum">Jejum</option>
+                <option value="antes-refeicao">Antes da refeição</option>
+                <option value="depois-2h">2 horas depois de comer</option>
+                <option value="antes-dormir">Antes de dormir</option>
+                <option value="outro" selected>Outro momento</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="glicemia-data">Data *</label>
+              <input type="date" id="glicemia-data" required />
+            </div>
+            <div class="form-group">
+              <label for="glicemia-hora">Hora *</label>
+              <input type="time" id="glicemia-hora" required />
+            </div>
+            <div class="form-group full">
+              <label for="glicemia-obs">Observação (se quiser)</label>
+              <input type="text" id="glicemia-obs" maxlength="120" placeholder="Ex.: depois do almoço, tomei insulina, me senti tonto" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn btn-primary">Salvar medição</button>
+            <button type="button" class="btn btn-secondary" id="cancel-glicemia" style="display:none;" onclick="gliResetForm()">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Resumo das medições</h3></div>
+        <div id="glicemia-resumo"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Medições anotadas</h3></div>
+        <div id="list-glicemias"></div>
+      </div>
+    </section>
+
+    <!-- LINHA DO TEMPO (v20.36) — tela própria, entrada pelo Início e
+         Perfil; o rodapé em grade 4x2 aprovado não muda. É visão
+         derivada: nada novo é guardado no aparelho, no backup ou no banco. -->
+    <section id="tab-linha-tempo" class="tab-section" role="tabpanel" aria-label="Linha do tempo" hidden>
+      <h2 class="card-title section-heading">🕘 Linha do tempo</h2>
+      <p class="section-subtitle">Tudo que consta no seu prontuário numa lista só, do mais recente ao mais antigo: consultas, internações e procedimentos, exames, vacinas e remédios. Toque num item para abrir a seção dele.</p>
+      <div class="card">
+        <div class="tl-chips" role="group" aria-label="Filtrar por tipo">
+          <button type="button" class="tl-chip" data-tl-filtro="tudo" aria-pressed="true" onclick="setTimelineFilter('tudo')">Tudo</button>
+          <button type="button" class="tl-chip" data-tl-filtro="consultas" aria-pressed="false" onclick="setTimelineFilter('consultas')">Consultas</button>
+          <button type="button" class="tl-chip" data-tl-filtro="internacoes" aria-pressed="false" onclick="setTimelineFilter('internacoes')">Internações</button>
+          <button type="button" class="tl-chip" data-tl-filtro="exames" aria-pressed="false" onclick="setTimelineFilter('exames')">Exames</button>
+          <button type="button" class="tl-chip" data-tl-filtro="vacinas" aria-pressed="false" onclick="setTimelineFilter('vacinas')">Vacinas</button>
+          <button type="button" class="tl-chip" data-tl-filtro="remedios" aria-pressed="false" onclick="setTimelineFilter('remedios')">Remédios</button>
+          <button type="button" class="tl-chip" data-tl-filtro="glicemia" aria-pressed="false" onclick="setTimelineFilter('glicemia')">Glicemia</button>
+        </div>
+        <label for="tl-busca" style="display:block;font-weight:700;margin:0 0 .4rem">Buscar na linha do tempo</label>
+        <input type="search" id="tl-busca" class="tl-busca" placeholder="Ex.: cardiologia, glicemia, influenza" oninput="renderLinhaTempo()" />
+        <div id="list-linha-tempo"></div>
       </div>
     </section>
 
@@ -3392,7 +3544,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     })();
 
     const STORAGE_KEY = 'meu_prontuario_v1';
-    const COLLECTIONS = ['consultas', 'internacoes', 'exames', 'medicamentos', 'procedimentos', 'receitas', 'documentos', 'vacinas'];
+    const COLLECTIONS = ['consultas', 'internacoes', 'exames', 'medicamentos', 'procedimentos', 'receitas', 'documentos', 'vacinas', 'glicemias'];
     const ATTACH_COLLECTIONS = ['exames', 'receitas', 'documentos'];
     const DEFAULT_PERFIL = { foto: '', nome: '', nascimento: '', sexo: '', cpf: '', sangue: '', peso: '', altura: '', pesoData: '', emergencia: '', alergias: '', alergiaStatus: 'desconhecido', condicoes: '' };
     let pendingExamSourceDocumentId = null;
@@ -3401,7 +3553,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     function newEmptyDb() {
       return {
         perfil: { ...DEFAULT_PERFIL },
-        consultas: [], internacoes: [], exames: [], medicamentos: [], procedimentos: [], receitas: [], documentos: [], vacinas: [],
+        consultas: [], internacoes: [], exames: [], medicamentos: [], procedimentos: [], receitas: [], documentos: [], vacinas: [], glicemias: [],
         ultimaImportacao: null, checkup: { itens: {} }
       };
     }
@@ -4886,11 +5038,11 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     const EDIT_FORM_RESETS = {
       consultas: () => resetFormConsulta(), internacoes: () => resetFormInternacao(), exames: () => resetFormExame(),
       medicamentos: () => resetFormMed(), procedimentos: () => resetFormProc(), receitas: () => resetFormReceita(),
-      vacinas: () => resetFormVacina()
+      vacinas: () => resetFormVacina(), glicemias: () => gliResetForm()
     };
     const EDIT_ID_FIELDS = {
       consultas: 'consulta-id', internacoes: 'internacao-id', exames: 'exame-id',
-      medicamentos: 'med-id', procedimentos: 'proc-id', receitas: 'receita-id', vacinas: 'vacina-id'
+      medicamentos: 'med-id', procedimentos: 'proc-id', receitas: 'receita-id', vacinas: 'vacina-id', glicemias: 'glicemia-id'
     };
 
     function deleteEntityRecord({ collection, id, confirmMessage, successMessage, render }) {
@@ -5390,6 +5542,459 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       if (d.condSemRemedio.length)
         linhas.push('• ⚠️ Condição sem remédio correspondente registrado: ' + d.condSemRemedio.map(c => c.nome).join(', ') + '.');
       linhas.push('Os intervalos são referência geral de rotina; quem pede exame e define prioridade clínica é o seu médico. O check-list completo, com marcação de feito/agendado, fica no cartão “Check-list de check-up” do Início.');
+      return { matched: true, text: linhas.join('\n') };
+    }
+
+
+    // ==========================================================================
+    // LINHA DO TEMPO (v20.36) — visão derivada dos registros existentes.
+    // Nada novo é guardado: sem campo no backup, sem tabela no banco.
+    // Apagar o registro apaga o item daqui na hora; trocar de conta mostra
+    // só os registros da conta aberta, porque lê o db atual.
+    // Data é a do conteúdo do registro. Data futura, inválida ou ilegível
+    // é declarada e nunca ordena como recente. Conflito de marcador na
+    // mesma data é declarado, sem tendência. "Não consta" nunca vira
+    // "não fez".
+    // ==========================================================================
+    let timelineFilter = 'tudo';
+    const TL_MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const TL_ICONES = {
+      consulta: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      internacao: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 8v6M9 11h6M9 21v-3h6v3"/>',
+      procedimento: '<path d="M4 20l7-7M14 4l6 6-9 9H5v-6z"/><path d="M13 5l6 6"/>',
+      exame: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',
+      vacina: '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6-6"/>',
+      glicemia: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+      remedio: '<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-30 12 12)"/><path d="M9.5 6.5l5 8.7"/>',
+      receita: '<path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/>'
+    };
+    function tlTexto(v, max) {
+      let t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      // Nunca mostrar identificador na linha do tempo.
+      t = t.replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, '').replace(/\bCPF[:\s]*[\d.\-]{11,14}\b/gi, '').trim();
+      const limite = max || 90;
+      return t.length > limite ? t.slice(0, limite - 1).trim() + '…' : t;
+    }
+    function tlDataEstado(v) {
+      const d = String(v || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { estado: 'sem-data', data: '' };
+      const [ano, mes, dia] = d.split('-').map(Number);
+      const dt = new Date(Date.UTC(ano, mes - 1, dia));
+      if (dt.getUTCFullYear() !== ano || dt.getUTCMonth() !== mes - 1 || dt.getUTCDate() !== dia)
+        return { estado: 'sem-data', data: '' };
+      return { estado: d > todayISO() ? 'futura' : 'ok', data: d };
+    }
+    function tlExameConflito(exame) {
+      // Dois valores diferentes do mesmo marcador na data do exame:
+      // conflito declarado (v20.12), sem tendência nem selo de referência.
+      try {
+        const itens = Array.isArray(exame.marcadoresEstruturados) ? exame.marcadoresEstruturados : [];
+        const porMarcador = {};
+        itens.forEach(it => {
+          const k = canonicalMarkerKey(it.label);
+          const val = Number(it.value);
+          if (!k || !Number.isFinite(val)) return;
+          (porMarcador[k] = porMarcador[k] || new Set()).add(val);
+        });
+        return Object.values(porMarcador).some(s => s.size > 1);
+      } catch (_) { return false; }
+    }
+    function buildTimelineEvents() {
+      const eventos = [];
+      const add = (tipo, filtro, tab, id, dataBruta, titulo, sub, selos) => {
+        const d = tlDataEstado(dataBruta);
+        eventos.push({ tipo, filtro, tab, id: String(id || ''), data: d.data, estado: d.estado,
+          titulo: tlTexto(titulo) || 'Registro', sub: tlTexto(sub, 110), selos: selos || [] });
+      };
+      (db.consultas || []).forEach(c => add('consulta', 'consultas', 'consultas', c.id, c.data,
+        c.medico || 'Consulta médica', c.local,
+        ['Consulta'].concat(c.proxima && tlDataEstado(c.proxima).estado !== 'sem-data' ? ['Retorno: ' + formatDateBR(c.proxima)] : [])));
+      (db.internacoes || []).forEach(i => add('internacao', 'internacoes', 'internacoes', i.id, i.entrada,
+        i.motivo || 'Internação', i.hospital,
+        ['Internação', i.alta && tlDataEstado(i.alta).estado !== 'sem-data' ? 'Alta: ' + formatDateBR(i.alta) : 'Em andamento']));
+      (db.procedimentos || []).forEach(p => add('procedimento', 'internacoes', 'internacoes', p.id, p.data,
+        p.nome || 'Procedimento', p.local, ['Procedimento']));
+      (db.exames || []).forEach(e => {
+        const selos = ['Exame'];
+        if (tlExameConflito(e)) selos.push('⚠️ Valor em conflito na mesma data');
+        if (e.documentoId) selos.push('✅ Conferido de PDF');
+        add('exame', 'exames', 'exames', e.id, e.data, e.nome || 'Exame', e.lab, selos);
+      });
+      (db.vacinas || []).forEach(v => add('vacina', 'vacinas', 'vacinas', v.id, v.data,
+        v.nome || v.vacina || 'Vacina', v.local,
+        ['Vacina'].concat(v.dose ? [tlTexto(v.dose, 40)] : [])));
+      (db.medicamentos || []).forEach(m => {
+        if (!m.inicio && !m.nome) return;
+        const selos = ['Remédio iniciado'];
+        if (m.status && m.status !== 'ativo') selos.push('Não está em uso');
+        add('remedio', 'remedios', 'medicamentos', m.id, m.inicio,
+          (m.nome || 'Remédio') + (m.dosagem ? ' ' + m.dosagem : ''), m.frequencia, selos);
+      });
+      (db.receitas || []).forEach(r => add('receita', 'remedios', 'medicamentos', r.id, r.data,
+        'Receita' + (r.medico ? ' — ' + r.medico : ''), '',
+        ['Receita'].concat(r.validade && tlDataEstado(r.validade).estado !== 'sem-data' ? ['Válida até ' + formatDateBR(r.validade)] : [])));
+      (db.glicemias || []).forEach(g => add('glicemia', 'glicemia', 'glicemia', g.id, g.data,
+        'Glicemia ' + g.valor + ' mg/dL' + (g.hora ? ' às ' + g.hora : ''), g.obs,
+        ['Glicemia', GLI_MOMENTOS[g.momento] || 'Outro momento']));
+      const ordem = { ok: 0, futura: 1, 'sem-data': 2 };
+      eventos.sort((a, b) => (ordem[a.estado] - ordem[b.estado]) || String(b.data).localeCompare(String(a.data)));
+      return eventos;
+    }
+    function tlMesAno(data) {
+      const [ano, mes] = data.split('-').map(Number);
+      return TL_MESES[mes - 1] + ' de ' + ano;
+    }
+    function setTimelineFilter(filtro) {
+      timelineFilter = filtro;
+      document.querySelectorAll('[data-tl-filtro]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.tlFiltro === filtro)));
+      renderLinhaTempo();
+    }
+    function tlResetFiltros() {
+      const busca = document.getElementById('tl-busca');
+      if (busca) busca.value = '';
+      setTimelineFilter('tudo');
+    }
+    function renderLinhaTempo() {
+      const container = document.getElementById('list-linha-tempo');
+      if (!container) return;
+      const todos = buildTimelineEvents();
+      if (!todos.length) {
+        container.innerHTML = `<div class="empty-state">Ainda não há registros datados no seu prontuário, então a linha do tempo está vazia.<br>
+          Quando você cadastrar ou importar uma consulta, exame, vacina ou remédio, ele aparece aqui automaticamente, na ordem das datas.<br>
+          Não constar aqui não quer dizer que nada aconteceu — só que ainda não está registrado neste app.</div>
+          <div class="btn-group" style="margin-top:1rem"><button type="button" class="btn btn-primary" onclick="openTab('documentos')">Importar um documento</button></div>`;
+        return;
+      }
+      const termo = normalizeQuestion((document.getElementById('tl-busca') || {}).value || '');
+      const visiveis = todos.filter(ev =>
+        ((timelineFilter === 'tudo' && ev.filtro !== 'glicemia') || ev.filtro === timelineFilter) &&
+        (!termo || normalizeQuestion([ev.titulo, ev.sub, ev.selos.join(' '), ev.data ? tlMesAno(ev.data) : ''].join(' ')).includes(termo)));
+      if (!visiveis.length) {
+        container.innerHTML = `<div class="empty-state">Nada encontrado com esse filtro ou busca.<br>
+          Isso não quer dizer que não aconteceu — pode não estar registrado, ou estar com outro nome ou outra data.</div>
+          <div class="btn-group" style="margin-top:1rem"><button type="button" class="btn btn-primary" onclick="tlResetFiltros()">Mostrar tudo</button></div>`;
+        return;
+      }
+      const ok = todos.filter(ev => ev.estado === 'ok' && ev.filtro !== 'glicemia');
+      const futuras = todos.filter(ev => ev.estado === 'futura' && ev.filtro !== 'glicemia').length;
+      const semData = todos.filter(ev => ev.estado === 'sem-data' && ev.filtro !== 'glicemia').length;
+      let html = `<p class="tl-resumo">${visiveis.length} registro(s)${timelineFilter === 'tudo' && !termo ? '' : ' neste filtro'}${ok.length ? `, de ${tlMesAno(ok[ok.length - 1].data)} a ${tlMesAno(ok[0].data)}` : ''}, do mais recente ao mais antigo.</p>`;
+      if (futuras) html += `<div class="tl-aviso">⚠️ ${futuras} registro(s) com data futura estão no fim da lista, marcados para conferir — data futura não conta como registro recente.</div>`;
+      if (semData) html += `<div class="tl-aviso">⚠️ ${semData} registro(s) sem data legível estão no fim da lista. Confira a data no registro para ele entrar na ordem certa.</div>`;
+      let grupoAtual = null;
+      visiveis.forEach(ev => {
+        const grupo = ev.estado === 'ok' ? tlMesAno(ev.data)
+          : ev.estado === 'futura' ? 'Datas futuras — confira' : 'Sem data legível — confira';
+        if (grupo !== grupoAtual) {
+          if (grupoAtual !== null) html += '</ul>';
+          html += `<h3 class="tl-mes">${escapeHTML(grupo)}</h3><ul class="tl-lista">`;
+          grupoAtual = grupo;
+        }
+        const dataTxt = ev.estado === 'ok' ? formatDateBR(ev.data)
+          : ev.estado === 'futura' ? formatDateBR(ev.data) + ' — data futura, confira'
+          : 'Data não informada ou ilegível — confira no registro';
+        html += `<li><button type="button" class="tl-item" data-tl-tab="${escapeHTML(ev.tab)}" data-tl-id="${escapeHTML(ev.id)}" aria-label="${escapeHTML(ev.titulo)}, ${escapeHTML(dataTxt)}. Abrir a seção deste registro.">
+          <span class="tl-icone" aria-hidden="true"><svg viewBox="0 0 24 24">${TL_ICONES[ev.tipo] || TL_ICONES.consulta}</svg></span>
+          <span class="tl-corpo">
+            <span class="tl-titulo">${escapeHTML(ev.titulo)}</span>
+            <span class="tl-data">${escapeHTML(dataTxt)}</span>
+            ${ev.sub ? `<span class="tl-sub">${escapeHTML(ev.sub)}</span>` : ''}
+            <span class="tl-selos">${ev.selos.map(s => `<span class="badge${s.startsWith('⚠️') ? ' badge-warning' : s.startsWith('✅') ? ' badge-success' : ''}">${escapeHTML(s)}</span>`).join('')}</span>
+          </span>
+        </button></li>`;
+      });
+      if (grupoAtual !== null) html += '</ul>';
+      container.innerHTML = html;
+    }
+    document.addEventListener('click', (e) => {
+      const item = e.target.closest && e.target.closest('.tl-item');
+      if (!item) return;
+      openTab(item.dataset.tlTab);
+      const id = item.dataset.tlId;
+      if (!id) return;
+      setTimeout(() => {
+        const alvo = document.querySelector(`#tab-${item.dataset.tlTab} [data-id="${CSS.escape(id)}"]`);
+        const cartao = alvo && alvo.closest('.record-item');
+        if (cartao) {
+          cartao.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          cartao.classList.add('tl-highlight');
+          setTimeout(() => cartao.classList.remove('tl-highlight'), 2600);
+        }
+      }, 90);
+    });
+    // Dra. Di: linha do tempo pontual, sem despejo (portão de segurança
+    // roda antes, no chamador). Só data válida e passada sustenta
+    // "mais recente"; futura/inválida é declarada à parte.
+    function answerTimeline(question) {
+      const q = normalizeQuestion(question);
+      const anoMatch = /\b(19|20)\d{2}\b/.exec(q);
+      const querAno = anoMatch && /(aconteceu|fiz|tive|registr|consulta|exame|internacao|procedimento|vacina|remedio|receita|historico|linha do tempo|resumo)/.test(q);
+      const querUltimo = /(ultimo|mais recente) (evento|registro|acontecimento)/.test(q) || /o que aconteceu (por ultimo|recentemente)/.test(q);
+      const querLinha = /(linha do tempo|historico (do|de) (meu )?(prontuario|saude)|o que aconteceu)/.test(q);
+      if (!querAno && !querUltimo && !querLinha) return { matched: false, text: '' };
+      try { noteAITopic('linha do tempo'); } catch (_) {}
+      const todos = buildTimelineEvents();
+      const ok = todos.filter(ev => ev.estado === 'ok' && ev.filtro !== 'glicemia');
+      const futuras = todos.filter(ev => ev.estado === 'futura').length;
+      const semData = todos.filter(ev => ev.estado === 'sem-data').length;
+      const rodape = [];
+      if (futuras) rodape.push(`Há ${futuras} registro(s) com data futura, que não contei como recentes — vale conferir a data.`);
+      if (semData) rodape.push(`Há ${semData} registro(s) sem data legível, fora da ordem até a data ser conferida.`);
+      const linha = ev => `• ${formatDateBR(ev.data)} — ${ev.titulo} (${ev.selos[0] || 'Registro'})${ev.selos.some(s => s.startsWith('⚠️')) ? ' ⚠️ valor em conflito na mesma data, confira no laudo' : ''}`;
+      if (!ok.length) {
+        return { matched: true, text: ['🕘 Pelos registros do prontuário, ainda não consta nenhum registro com data válida para montar a linha do tempo.',
+          'Isso não quer dizer que nada aconteceu — só que não está registrado aqui com data. Cadastre ou importe consultas, exames, vacinas ou remédios e eu passo a responder pela ordem das datas.'].concat(rodape).join('\n') };
+      }
+      if (querAno) {
+        const ano = anoMatch[0];
+        const doAno = ok.filter(ev => ev.data.startsWith(ano + '-'));
+        if (!doAno.length)
+          return { matched: true, text: [`🕘 Em ${ano}, não consta nenhum registro datado no prontuário.`,
+            'Não constar não quer dizer que nada aconteceu naquele ano — pode só não estar registrado aqui, ou estar com outra data.'].concat(rodape).join('\n') };
+        const porTipo = {};
+        doAno.forEach(ev => { porTipo[ev.selos[0]] = (porTipo[ev.selos[0]] || 0) + 1; });
+        const resumo = Object.entries(porTipo).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(', ');
+        const linhas = [`🕘 Em ${ano} constam ${doAno.length} registro(s): ${resumo}. Os mais recentes daquele ano:`]
+          .concat(doAno.slice(0, 5).map(linha));
+        if (doAno.length > 5) linhas.push(`E mais ${doAno.length - 5} registro(s) de ${ano} na tela Linha do tempo (cartão no Início), com filtro por tipo.`);
+        return { matched: true, text: linhas.concat(rodape).join('\n') };
+      }
+      if (querUltimo) {
+        const linhas = ['🕘 Seu registro mais recente, pelos registros do prontuário:', linha(ok[0])];
+        if (ok[1]) linhas.push('Antes dele:', linha(ok[1]));
+        return { matched: true, text: linhas.concat(rodape).join('\n') };
+      }
+      const porTipo = {};
+      ok.forEach(ev => { porTipo[ev.selos[0]] = (porTipo[ev.selos[0]] || 0) + 1; });
+      const resumo = Object.entries(porTipo).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(', ');
+      const linhas = [`🕘 Sua linha do tempo tem ${ok.length} registro(s) datados, de ${tlMesAno(ok[ok.length - 1].data)} a ${tlMesAno(ok[0].data)}: ${resumo}.`,
+        'O mais recente:', linha(ok[0]),
+        'A lista completa, agrupada por mês e com filtro por tipo, fica no cartão “Linha do tempo” do Início.'];
+      return { matched: true, text: linhas.concat(rodape).join('\n') };
+    }
+
+
+    // ==========================================================================
+    // CONTROLE DE GLICEMIA (v20.36) — medições por data e hora.
+    // Resumo honesto: última, médias de 7/30 dias e contagens, sem
+    // diagnóstico, sem ranking e sem ajustar dose. Faixas são referência
+    // geral (as mesmas da v19.0); meta pessoal quem define é o médico.
+    // Valor implausível é sinalizado, quem decide salvar é a pessoa.
+    // Dois valores no mesmo instante: os dois ficam, sem tendência entre
+    // eles. Data/hora futura é declarada e fica fora das médias.
+    // ==========================================================================
+    const GLI_MOMENTOS = { 'jejum': 'Jejum', 'antes-refeicao': 'Antes da refeição', 'depois-2h': '2h depois de comer', 'antes-dormir': 'Antes de dormir', 'outro': 'Outro momento' };
+    function gliInstante(g) {
+      const d = tlDataEstado(g && g.data);
+      if (d.estado === 'sem-data') return null;
+      const m = /^(\d{2}):(\d{2})$/.exec(String(g.hora || ''));
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+      const [ano, mes, dia] = d.data.split('-').map(Number);
+      return new Date(ano, mes - 1, dia, Number(m[1]), Number(m[2])).getTime();
+    }
+    function gliOrdenadas() {
+      return (db.glicemias || [])
+        .map(g => ({ ...g, valor: Number(g.valor), instante: gliInstante(g) }))
+        .filter(g => Number.isFinite(g.valor))
+        .sort((a, b) => (b.instante == null ? -Infinity : b.instante) - (a.instante == null ? -Infinity : a.instante));
+    }
+    function gliResumo() {
+      const agora = Date.now();
+      const todas = gliOrdenadas();
+      const validas = todas.filter(g => g.instante != null && g.instante <= agora);
+      const futuras = todas.filter(g => g.instante != null && g.instante > agora);
+      const semData = todas.filter(g => g.instante == null);
+      const media = dias => {
+        const corte = agora - dias * 24 * 60 * 60 * 1000;
+        const sel = validas.filter(g => g.instante >= corte);
+        return sel.length ? { media: Math.round(sel.reduce((a, g) => a + g.valor, 0) / sel.length), n: sel.length } : null;
+      };
+      const ult30 = validas.filter(g => g.instante >= agora - 30 * 24 * 60 * 60 * 1000);
+      return { todas, validas, futuras, semData, ultima: validas[0] || null,
+        media7: media(7), media30: media(30),
+        baixas30: ult30.filter(g => g.valor < 70).length,
+        altas30: ult30.filter(g => g.valor > 180).length };
+    }
+    function gliQuando(g) {
+      return formatDateBR(g.data) + (g.hora ? ' às ' + g.hora : '');
+    }
+    function gliAgora() {
+      const agora = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return { data: agora.getFullYear() + '-' + pad(agora.getMonth() + 1) + '-' + pad(agora.getDate()),
+               hora: pad(agora.getHours()) + ':' + pad(agora.getMinutes()) };
+    }
+    function gliResetForm() {
+      const id = document.getElementById('glicemia-id'); if (id) id.value = '';
+      const valor = document.getElementById('glicemia-valor'); if (valor) valor.value = '';
+      const obs = document.getElementById('glicemia-obs'); if (obs) obs.value = '';
+      const momento = document.getElementById('glicemia-momento'); if (momento) momento.value = 'outro';
+      const agora = gliAgora();
+      const data = document.getElementById('glicemia-data'); if (data) data.value = agora.data;
+      const hora = document.getElementById('glicemia-hora'); if (hora) hora.value = agora.hora;
+      const titulo = document.getElementById('title-form-glicemia'); if (titulo) titulo.textContent = '🩸 Anotar medição';
+      const cancelar = document.getElementById('cancel-glicemia'); if (cancelar) cancelar.style.display = 'none';
+      gliAvisoValor();
+    }
+    function gliAvisoValor() {
+      const campo = document.getElementById('glicemia-valor');
+      const aviso = document.getElementById('glicemia-valor-aviso');
+      if (!campo || !aviso) return;
+      const v = Number(campo.value);
+      let texto = '';
+      if (campo.value && (!Number.isFinite(v) || v <= 0 || v > 1000))
+        texto = '⚠️ Esse valor não parece uma medição de glicemia (esperado entre 20 e 600 mg/dL). Confira a digitação.';
+      else if (campo.value && (v < 40 || v > 400))
+        texto = '⚠️ Valor muito fora do comum — pode ser erro de digitação (por exemplo, um zero a mais ou a menos). Confira no aparelho antes de salvar; se estiver certo, salve mesmo assim e siga a orientação do seu médico para valores assim.';
+      aviso.textContent = texto;
+      aviso.hidden = !texto;
+    }
+    function gliGrafico(validas) {
+      const pontos = validas.slice(0, 14).reverse(); // cronológico
+      if (pontos.length < 2) return '';
+      const W = 640, H = 260, ML = 52, MR = 16, MT = 18, MB = 44;
+      const valores = pontos.map(p => p.valor);
+      let min = Math.min(70, ...valores), max = Math.max(180, ...valores);
+      const folga = Math.max(10, (max - min) * 0.12); min = Math.max(0, min - folga); max = max + folga;
+      const x = i => ML + (W - ML - MR) * (pontos.length === 1 ? 0.5 : i / (pontos.length - 1));
+      const y = v => MT + (H - MT - MB) * (1 - (v - min) / (max - min));
+      let segmentos = '';
+      for (let i = 1; i < pontos.length; i++) {
+        if (pontos[i].instante === pontos[i - 1].instante) continue; // mesmo instante: sem tendência entre eles
+        segmentos += `<line x1="${x(i - 1).toFixed(1)}" y1="${y(pontos[i - 1].valor).toFixed(1)}" x2="${x(i).toFixed(1)}" y2="${y(pontos[i].valor).toFixed(1)}" stroke="#1450b4" stroke-width="2.5"/>`;
+      }
+      const circulos = pontos.map((p, i) =>
+        `<circle cx="${x(i).toFixed(1)}" cy="${y(p.valor).toFixed(1)}" r="5" fill="#fff" stroke="#1450b4" stroke-width="2.5"><title>${escapeHTML(gliQuando(p))}: ${p.valor} mg/dL</title></circle>` +
+        `<text x="${x(i).toFixed(1)}" y="${(y(p.valor) - 11).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#123a75">${p.valor}</text>`).join('');
+      const faixa = `<rect x="${ML}" y="${y(180).toFixed(1)}" width="${W - ML - MR}" height="${(y(70) - y(180)).toFixed(1)}" fill="#e8f4ec"/>` +
+        `<text x="${ML + 4}" y="${(y(180) + 17).toFixed(1)}" font-size="13" fill="#2e6b45">referência geral 70–180</text>`;
+      const eixos = `<line x1="${ML}" y1="${MT}" x2="${ML}" y2="${H - MB}" stroke="#c9d8ee"/><line x1="${ML}" y1="${H - MB}" x2="${W - MR}" y2="${H - MB}" stroke="#c9d8ee"/>` +
+        `<text x="${ML - 6}" y="${(y(max - folga) + 5).toFixed(1)}" text-anchor="end" font-size="13" fill="#40536b">${Math.round(max - folga)}</text>` +
+        `<text x="${ML - 6}" y="${(y(min + folga) + 5).toFixed(1)}" text-anchor="end" font-size="13" fill="#40536b">${Math.round(min + folga)}</text>` +
+        `<text x="${ML}" y="${H - 18}" font-size="13" fill="#40536b">${escapeHTML(formatDateBR(pontos[0].data))}</text>` +
+        `<text x="${W - MR}" y="${H - 18}" text-anchor="end" font-size="13" fill="#40536b">${escapeHTML(formatDateBR(pontos[pontos.length - 1].data))}</text>`;
+      return `<h4 style="margin:0 0 .4rem;color:#123a75">Últimas ${pontos.length} medições (mg/dL)</h4>
+        <svg class="gli-grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico das últimas ${pontos.length} medições de glicemia">${faixa}${eixos}${segmentos}${circulos}</svg>`;
+    }
+    function renderGlicemia() {
+      const resumoEl = document.getElementById('glicemia-resumo');
+      const listaEl = document.getElementById('list-glicemias');
+      if (!resumoEl || !listaEl) return;
+      const idCampo = document.getElementById('glicemia-id');
+      if (idCampo && !idCampo.value && !document.getElementById('glicemia-valor').value) gliResetForm();
+      const r = gliResumo();
+      if (!r.todas.length) {
+        resumoEl.innerHTML = `<div class="empty-state">Nenhuma medição anotada ainda. Anote a primeira acima — data e hora já vêm preenchidas com agora.<br>
+          Não constar medição aqui não quer dizer que sua glicemia esteja boa ou ruim: quer dizer só que ainda não foi anotada neste app.</div>`;
+        listaEl.innerHTML = '';
+        return;
+      }
+      const item = (rotulo, valor) => `<div class="gli-resumo-item"><small>${rotulo}</small><strong>${valor}</strong></div>`;
+      let html = '<div class="gli-resumo-grid">'
+        + item('Última medição', r.ultima ? r.ultima.valor + ' mg/dL' : '—')
+        + item('Média de 7 dias', r.media7 ? r.media7.media + ' mg/dL' : 'sem medição')
+        + item('Média de 30 dias', r.media30 ? r.media30.media + ' mg/dL' : 'sem medição')
+        + item('Medições anotadas', String(r.todas.length))
+        + '</div>';
+      if (r.ultima) html += `<p style="margin:0 0 .6rem;line-height:1.55">Última: <strong>${r.ultima.valor} mg/dL</strong> em ${escapeHTML(gliQuando(r.ultima))} (${escapeHTML(GLI_MOMENTOS[r.ultima.momento] || 'Outro momento')}).${r.media7 ? ` Nos últimos 7 dias: ${r.media7.n} medição(ões).` : ''}${r.media30 ? ` Nos últimos 30 dias: ${r.media30.n} medição(ões), ${r.baixas30} abaixo de 70 e ${r.altas30} acima de 180.` : ''}</p>`;
+      if (r.futuras.length) html += `<div class="gli-alerta">⚠️ ${r.futuras.length} medição(ões) com data/hora futura estão na lista marcadas para conferir e ficaram fora das médias.</div>`;
+      if (r.semData.length) html += `<div class="gli-alerta">⚠️ ${r.semData.length} medição(ões) sem data/hora legível ficaram fora das médias. Edite para corrigir a data e a hora.</div>`;
+      const mesmoInstante = r.validas.some((g, i) => i > 0 && g.instante === r.validas[i - 1].instante && g.valor !== r.validas[i - 1].valor);
+      if (mesmoInstante) html += `<div class="gli-alerta">⚠️ Há dois valores diferentes no mesmo dia e hora. Os dois ficaram guardados, sem apagar nem corrigir — confira qual é o certo e exclua o errado, se for o caso. Valores no mesmo instante não são evolução.</div>`;
+      html += gliGrafico(r.validas);
+      html += `<p style="margin:.8rem 0 0;line-height:1.55;color:var(--text-muted)">Referência geral, para conversar com seu médico: abaixo de 70 é hipoglicemia; abaixo de 54, ou com confusão, suor frio, tremor forte ou desmaio, é emergência — SAMU 192. Jejum de quem não tem diabetes costuma ficar entre 70 e 99; 2 horas depois de comer, em geral abaixo de 140 (meta frequente de quem tem diabetes: abaixo de 180). Acima de 250 repetido ou acima de 300: procure orientação médica no mesmo dia. Glicemia alta com náusea/vômito, dor na barriga, respiração rápida ou sonolência: pronto-socorro agora. Sua meta pessoal pode ser diferente — quem define é o médico que te acompanha. Não ajuste dose por conta própria.</p>`;
+      resumoEl.innerHTML = html;
+      let lista = '';
+      let diaAtual = null;
+      r.todas.forEach(g => {
+        const dia = g.instante == null ? 'Sem data/hora legível — confira'
+          : new Date(g.instante).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        if (dia !== diaAtual) { lista += `<h3 class="gli-dia">${escapeHTML(dia)}</h3>`; diaAtual = dia; }
+        const futura = g.instante != null && g.instante > Date.now();
+        lista += `<div class="record-item">
+          <div class="record-content">
+            <div class="record-header">
+              <span class="gli-valor">${g.valor} mg/dL</span>
+              <span class="badge">${escapeHTML(GLI_MOMENTOS[g.momento] || 'Outro momento')}</span>
+              <span class="badge badge-muted">${g.instante == null ? 'data/hora ilegível' : escapeHTML(gliQuando(g))}</span>
+              ${futura ? '<span class="badge badge-warning">⚠️ Data futura — confira</span>' : ''}
+              ${g.valor < 70 ? '<span class="badge badge-warning">Abaixo de 70</span>' : ''}
+            </div>
+            ${g.obs ? `<div class="record-notes">${escapeHTML(g.obs)}</div>` : ''}
+          </div>
+          <div class="record-actions">
+            <button class="btn btn-secondary btn-sm" data-act="editGlicemia" data-id="${escapeHTML(g.id)}">✏️ Editar</button>
+            <button class="btn btn-danger btn-sm" data-act="deleteGlicemia" data-id="${escapeHTML(g.id)}"><span aria-hidden="true">🗑️</span><span>Excluir</span></button>
+          </div>
+        </div>`;
+      });
+      listaEl.innerHTML = lista;
+    }
+    function editGlicemia(id) {
+      const g = (db.glicemias || []).find(x => String(x.id) === String(id));
+      if (!g) return;
+      document.getElementById('glicemia-id').value = g.id;
+      document.getElementById('glicemia-valor').value = g.valor;
+      document.getElementById('glicemia-data').value = g.data || '';
+      document.getElementById('glicemia-hora').value = g.hora || '';
+      document.getElementById('glicemia-momento').value = GLI_MOMENTOS[g.momento] ? g.momento : 'outro';
+      document.getElementById('glicemia-obs').value = g.obs || '';
+      document.getElementById('title-form-glicemia').textContent = '✏️ Editar medição';
+      document.getElementById('cancel-glicemia').style.display = 'inline-flex';
+      gliAvisoValor();
+      document.getElementById('form-glicemia').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function deleteGlicemia(id) {
+      deleteEntityRecord({ collection: 'glicemias', id, confirmMessage: 'Deseja realmente excluir esta medição de glicemia?', successMessage: 'Medição excluída.', render: renderGlicemia });
+    }
+    document.getElementById('form-glicemia').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('glicemia-id').value;
+      const valor = Number(document.getElementById('glicemia-valor').value);
+      const data = document.getElementById('glicemia-data').value;
+      const hora = document.getElementById('glicemia-hora').value;
+      if (!Number.isFinite(valor) || valor <= 0 || valor > 1000)
+        return showToast('Confira o valor: uma medição de glicemia fica entre 20 e 600 mg/dL. Nada foi salvo.', 'error');
+      if (tlDataEstado(data).estado === 'sem-data' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora))
+        return showToast('Confira a data e a hora da medição. Nada foi salvo.', 'error');
+      if ((valor < 40 || valor > 400) &&
+          !confirm(`O valor ${valor} mg/dL é muito fora do comum e pode ser erro de digitação. Você conferiu no aparelho e quer salvar mesmo assim?`))
+        return;
+      const item = { id: id || generateId(), valor: Math.round(valor), data, hora,
+        momento: document.getElementById('glicemia-momento').value,
+        obs: document.getElementById('glicemia-obs').value.trim().slice(0, 120) };
+      if (gliInstante(item) > Date.now() &&
+          !confirm('Essa data e hora estão no futuro. Salvar mesmo assim? Ela fica marcada para conferir e fora das médias.'))
+        return;
+      upsertRecord('glicemias', item, id);
+      if (saveDatabase()) {
+        gliResetForm();
+        renderGlicemia();
+        renderDashboard();
+        showToast(id ? 'Medição atualizada!' : 'Medição anotada!');
+      }
+    });
+    // Dra. Di: glicemia pontual, sem despejo (portão de segurança roda
+    // antes, no chamador). Sem diagnóstico e sem ajustar dose.
+    function answerGlicemia(question) {
+      const q = normalizeQuestion(question);
+      const quer = /(ultima|recente|atual).*(glicemia|glicose|medicao)|(glicemia|glicose).*(semana|ultimos|media|controle|hoje)|controle de glicemia|como esta (a )?minha (glicemia|glicose)|minha glicemia (essa|esta) semana/.test(q);
+      if (!quer) return { matched: false, text: '' };
+      try { noteAITopic('controle de glicemia'); } catch (_) {}
+      const r = gliResumo();
+      if (!r.validas.length)
+        return { matched: true, text: '🩸 No controle de glicemia ainda não consta nenhuma medição anotada com data e hora válidas.\nIsso não diz se sua glicemia está boa ou ruim — só que não foi anotada aqui. Você pode anotar no cartão “Controle de glicemia” do Início, e o exame de laboratório continua valendo na tela Exames.' };
+      const u = r.ultima;
+      const linhas = [`🩸 Sua última medição anotada: ${u.valor} mg/dL em ${gliQuando(u)} (${GLI_MOMENTOS[u.momento] || 'Outro momento'}).`];
+      if (r.media7) linhas.push(`Média dos últimos 7 dias: ${r.media7.media} mg/dL em ${r.media7.n} medição(ões).`);
+      else linhas.push('Nos últimos 7 dias não consta medição anotada.');
+      if (r.media30) linhas.push(`Média de 30 dias: ${r.media30.media} mg/dL em ${r.media30.n} medição(ões), com ${r.baixas30} abaixo de 70 e ${r.altas30} acima de 180.`);
+      if (u.valor < 54) linhas.push('⚠️ Valor abaixo de 54 é emergência: SAMU 192 agora, principalmente com confusão, suor frio, tremor forte ou desmaio.');
+      else if (u.valor < 70) linhas.push('⚠️ Abaixo de 70 é hipoglicemia: trate conforme a orientação do seu médico (em geral, carboidrato de ação rápida) e meça de novo em 15 minutos.');
+      else if (u.valor > 300) linhas.push('⚠️ Acima de 300: procure orientação médica hoje. Com náusea/vômito, dor na barriga, respiração rápida ou sonolência, pronto-socorro agora.');
+      else if (u.valor > 250) linhas.push('⚠️ Acima de 250: se repetir, procure orientação médica no mesmo dia.');
+      linhas.push('Média e última medição são organização dos seus registros, não diagnóstico nem ajuste de dose — sua meta pessoal quem define é o seu médico.');
       return { matched: true, text: linhas.join('\n') };
     }
 
@@ -8483,7 +9088,7 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     }
 
     function runBuiltinAssistant(question, onlyKeys) {
-      if (!onlyKeys) { const gate = answerSafetyGate(question); if (gate.matched) return gate; const chk = answerCheckup(question); if (chk.matched) return chk; const stale = answerStaleExams(question); if (stale.matched) return stale; const det = answerExamDetail(question); if (det.matched) return det; }
+      if (!onlyKeys) { const gate = answerSafetyGate(question); if (gate.matched) return gate; const chk = answerCheckup(question); if (chk.matched) return chk; const tl = answerTimeline(question); if (tl.matched) return tl; const gl = answerGlicemia(question); if (gl.matched) return gl; const stale = answerStaleExams(question); if (stale.matched) return stale; const det = answerExamDetail(question); if (det.matched) return det; }
       const q = normalizeQuestion(question);
       const padded = ` ${q} `;
       const has = (...terms) => terms.some(t => t.endsWith('!') ? padded.includes(` ${t.slice(0, -1)} `) : padded.includes(` ${t}`));
@@ -10508,6 +11113,24 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         return;
       }
 
+      // v20.36 — linha do tempo pontual (portão de segurança já rodou acima)
+      const timelineAnswer = answerTimeline(question);
+      if (timelineAnswer.matched) {
+        appendChatMessage(timelineAnswer.text, 'bot');
+        rememberAIMessage('assistant', timelineAnswer.text);
+        postProcessBotAnswer(question, timelineAnswer.text);
+        return;
+      }
+
+      // v20.36 — controle de glicemia pontual (portão de segurança já rodou)
+      const glicemiaAnswer = answerGlicemia(question);
+      if (glicemiaAnswer.matched) {
+        appendChatMessage(glicemiaAnswer.text, 'bot');
+        rememberAIMessage('assistant', glicemiaAnswer.text);
+        postProcessBotAnswer(question, glicemiaAnswer.text);
+        return;
+      }
+
       // v20.5 — exame desatualizado: análise pontual antes de qualquer listagem
       const staleAnswer = answerStaleExams(question);
       if (staleAnswer.matched) {
@@ -11260,7 +11883,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       try { reminderSnooze = {}; } catch (_) {}
       try { localStorage.removeItem('meu_prontuario_lembrete_snooze'); } catch (_) {}
       const exp = document.getElementById('export-copy-text'); if (exp) exp.value = '';
-      ['consulta', 'internacao', 'exame', 'med', 'proc', 'receita', 'vacina'].forEach(n => { const el = document.getElementById(`${n}-id`); if (el) el.value = ''; });
+      ['consulta', 'internacao', 'exame', 'med', 'proc', 'receita', 'vacina', 'glicemia'].forEach(n => { const el = document.getElementById(`${n}-id`); if (el) el.value = ''; });
     };
     /* Apaga também os arquivos (PDFs/fotos) guardados neste aparelho. */
     window.__mp360LimparArquivosLocais = async function () {
@@ -11295,7 +11918,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       if (!target) return;
       // Minhas vacinas é tela própria sem botão no menu aprovado: o
       // destaque fica em Perfil, de onde ela também é acessada.
-      const navName = (name === 'vacinas' || name === 'checkup') ? 'perfil' : name === 'conferencia-importacao' ? 'documentos' : name;
+      const navName = (name === 'vacinas' || name === 'checkup' || name === 'linha-tempo' || name === 'glicemia') ? 'perfil' : name === 'conferencia-importacao' ? 'documentos' : name;
       document.querySelectorAll('.tab-btn').forEach(button => {
         const active = button.dataset.tab === navName;
         button.classList.toggle('active', active);
@@ -11361,6 +11984,14 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       const vacCountEl = document.getElementById('dash-vacinas-count');
       if (vacCountEl) { const n = (db.vacinas || []).length; vacCountEl.textContent = n ? `${n} dose(s) registrada(s).` : 'Nenhuma dose registrada ainda.'; }
       set('dash-consultas', (db.consultas || []).length);
+      try { const gr = gliResumo(); const el = document.getElementById('dash-glicemia-count');
+        if (el) el.textContent = gr.ultima
+          ? `Última medição: ${gr.ultima.valor} mg/dL em ${gliQuando(gr.ultima)}.`
+          : 'Medições do glicosímetro, por data e hora, com média e gráfico.'; } catch (_) {}
+      try { const evs = buildTimelineEvents().filter(ev => ev.filtro !== 'glicemia'); const el = document.getElementById('dash-linha-tempo-count');
+        if (el) el.textContent = evs.length
+          ? `${evs.length} registro(s) na sua história, do mais recente ao mais antigo.`
+          : 'Consultas, internações, exames, vacinas e remédios numa lista só, por data.'; } catch (_) {}
       try { const cd = buildCheckupData(); const el = document.getElementById('dash-checkup-count');
         if (el) el.textContent = cd.atrasados.length
           ? `${cd.atrasados.length} exame(s) possivelmente atrasado(s) pelos registros.`
@@ -11453,6 +12084,8 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       documentos: ['list-documentos'],
       vacinas: ['list-vacinas'],
       checkup: ['checkup-itens', 'checkup-condicoes', 'checkup-resumo'],
+      'linha-tempo': ['list-linha-tempo'],
+      glicemia: ['list-glicemias', 'glicemia-resumo'],
       'conferencia-importacao': ['list-conferencia-importacao']
     };
     function renderSeguro(fn, nome) {
@@ -11472,6 +12105,8 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         documentos: () => renderDocumentos(),
         vacinas: () => renderVacinas(),
         checkup: () => renderCheckup(),
+        'linha-tempo': () => renderLinhaTempo(),
+        glicemia: () => renderGlicemia(),
         'conferencia-importacao': () => renderImportCheck()
       };
       if (mapa[name]) renderSeguro(mapa[name], name);
@@ -11498,7 +12133,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
     const LIST_ACTIONS = {
       editConsulta, deleteConsulta, editInternacao, deleteInternacao, viewResumoAlta,
       viewExameFile, exameSemPdf, shareExame, editExame, deleteExame, editMed, deleteMed, editProc, deleteProc, viewProcedimentoLayout,
-      viewReceitaFile, editReceita, deleteReceita, shareReceita, receitaSemPdf, editVacina, deleteVacina, viewDocumento, retryDocumentoRead, openExamReviewModal, deleteDocumento, classifyExistingDocuments
+      viewReceitaFile, editReceita, deleteReceita, shareReceita, receitaSemPdf, editVacina, deleteVacina, editGlicemia, deleteGlicemia, viewDocumento, retryDocumentoRead, openExamReviewModal, deleteDocumento, classifyExistingDocuments
     };
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');
@@ -12116,7 +12751,7 @@ body.report-open{overflow:hidden}
    Sem conta, nada muda: modo local intacto. A chave da Dra. Di nunca sobe. */
 (function(){
   const CFG_KEY='mp360_plat_config', SES_KEY='mp360_plat_sessao', SYNC_KEY='mp360_plat_sync', PORTA_KEY='mp360_plat_porta';
-  const TABELAS={consultas:'consultas',internacoes:'internacoes',procedimentos:'procedimentos',exames:'exames',medicamentos:'medicamentos',receitas:'receitas',vacinas:'vacinas',documentos:'documentos'};
+  const TABELAS={consultas:'consultas',internacoes:'internacoes',procedimentos:'procedimentos',exames:'exames',medicamentos:'medicamentos',receitas:'receitas',vacinas:'vacinas',documentos:'documentos',glicemias:'glicemias'};
   const $=id=>document.getElementById(id);
   const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(_){return d;}};
   const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}};
@@ -12382,7 +13017,9 @@ body.report-open{overflow:hidden}
     const novosHashes=hashesEnviados(dados);
     if(!antes||antes.perfil!==novosHashes.perfil)
       await upsert('perfis',[{paciente_id:ses.user_id,dados:dados.perfil,atualizado_em:agora}]);
+    let glicemiaSemTabela=false;
     for(const [colecao,tabela] of Object.entries(TABELAS)){
+     try{
       const itens=dados[colecao]||[];
       const rows=itens.filter(it=>!antes||!antes[colecao]||antes[colecao][String(it.id)]!==novosHashes[colecao][String(it.id)])
         .map(it=>({paciente_id:ses.user_id,id:String(it.id),dados:it,atualizado_em:agora}));
@@ -12403,6 +13040,13 @@ body.report-open{overflow:hidden}
         if(!rd.ok)throw new Error('limpeza '+tabela+' '+rd.status);
       }
       await ceder();
+     }catch(e){
+      /* v20.36 — tabela de glicemias ainda não criada no banco: a
+         medição fica guardada neste aparelho, o resto sincroniza, e a
+         tela declara. Nada é dado como enviado sem ter subido. */
+      if(colecao!=='glicemias')throw e;
+      glicemiaSemTabela=true; delete novosHashes.glicemias;
+     }
     }
     if(!antes||antes.checkup!==novosHashes.checkup)
       await upsert('checkup_itens',[{paciente_id:ses.user_id,id:'checkup',dados:dados.checkup||{itens:{}},atualizado_em:agora}]);
@@ -12417,7 +13061,7 @@ body.report-open{overflow:hidden}
       body:JSON.stringify({paciente_id:ses.user_id,acao:'sincronizar-enviar'})}).catch(()=>{});
     marcarDono(); sync.baseVersao=nova; sync.ultimoHash=hashDb(); sync.pendente=false; sync.enviados=novosHashes; conflitoVersao=null;
     $('plat-conflito').hidden=true; save(SYNC_KEY,sync); render();
-    status('✅ Sincronizado com a nuvem agora ('+new Date().toLocaleTimeString('pt-BR')+').');
+    status(glicemiaSemTabela?'✅ Sincronizado, menos o controle de glicemia: a tabela dele ainda não foi criada no banco, então as medições estão guardadas só neste aparelho por enquanto.':'✅ Sincronizado com a nuvem agora ('+new Date().toLocaleTimeString('pt-BR')+').');
     esconderCarregando();
     return true;
   }
@@ -12436,9 +13080,12 @@ body.report-open{overflow:hidden}
       /* Todas as tabelas ao mesmo tempo (antes era uma por vez e a
          espera somava — parte do delay relatado). */
       const tabelas=Object.entries(TABELAS);
-      const respostas=await Promise.all([get('perfis'),...tabelas.map(([,t])=>get(t)),get('checkup_itens')]);
+      const respostas=await Promise.all([get('perfis'),...tabelas.map(([,t])=>t==='glicemias'?get(t).catch(()=>null):get(t)),get('checkup_itens')]);
       perfis=respostas[0];chk=respostas[respostas.length-1];
-      tabelas.forEach(([colecao],i)=>{novo[colecao]=respostas[i+1].map(r=>r.dados);});
+      tabelas.forEach(([colecao],i)=>{const resp=respostas[i+1];
+        /* Tabela de glicemias ainda não criada: mantém as medições deste
+           aparelho só se forem da mesma conta; de outra conta, nada fica. */
+        novo[colecao]=resp?resp.map(r=>r.dados):(colecao==='glicemias'&&sync.donoId===ses.user_id?(db.glicemias||[]):[]);});
     }catch(e){
       mostrarErroCarregando(e.semRede?'Sem conexão com a internet agora.':'A nuvem não respondeu agora ('+e.message+').',
         ()=>baixar(opts).catch(()=>{}));
