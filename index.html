@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.36';
+  window.MP360_VERSAO='20.37';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -1921,8 +1921,8 @@ header.app-header .brand p{font-size:.76rem;line-height:1.3}
 .doc-tags:has(>:nth-child(2))>.doc-tag,
 .marker-tags:has(>:nth-child(2))>.marker-tag,
 .record-header:has(>.badge~.badge)>.badge{
-  flex:1 1 0;min-width:0;justify-content:center;text-align:center;
-  padding-left:8px;padding-right:8px;overflow-wrap:anywhere;max-width:340px}
+  flex:1 1 8.5em;min-width:0;justify-content:center;text-align:center;
+  padding-left:8px;padding-right:8px;overflow-wrap:normal;word-break:normal;max-width:340px}
 .exame-tags:has(>:nth-child(3))>.exame-tag,
 .doc-tags:has(>:nth-child(3))>.doc-tag,
 .marker-tags:has(>:nth-child(3))>.marker-tag,
@@ -2028,6 +2028,13 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 .gli-alerta{border:1.5px solid #e8c98a;background:#fdf3e3;color:#6b4a00;border-radius:14px;padding:12px 14px;line-height:1.55;margin:0 0 1rem}
 .gli-grafico{width:100%;height:auto;display:block}
 .gli-dia{font-size:1.15rem;color:#123a75;margin:1.3rem 0 .6rem}.gli-dia::first-letter{text-transform:uppercase}
+/* v20.37 — cartão de medição no estilo aprovado: valor em destaque na
+   própria linha, selos leves pequenos lado a lado na linha de baixo,
+   alturas iguais, sem círculo/pílula gigante (print do Wellington). */
+.gli-valor{display:block;line-height:1.25}
+.gli-selos{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:10px}
+.gli-selos .badge{flex:0 1 auto;min-height:38px;justify-content:center;text-align:center;
+  overflow-wrap:normal;word-break:normal}
 </style>
 </head>
 <body>
@@ -5819,6 +5826,11 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     function gliQuando(g) {
       return formatDateBR(g.data) + (g.hora ? ' às ' + g.hora : '');
     }
+    function gliQuandoCurto(g) {
+      const p = String(g.data || '').split('-');
+      const dm = p.length === 3 ? p[2] + '/' + p[1] : formatDateBR(g.data);
+      return dm + (g.hora ? ' às ' + g.hora : '');
+    }
     function gliAgora() {
       const agora = new Date();
       const pad = n => String(n).padStart(2, '0');
@@ -5914,10 +5926,10 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
         const futura = g.instante != null && g.instante > Date.now();
         lista += `<div class="record-item">
           <div class="record-content">
-            <div class="record-header">
-              <span class="gli-valor">${g.valor} mg/dL</span>
+            <span class="gli-valor">${g.valor} mg/dL</span>
+            <div class="gli-selos">
               <span class="badge">${escapeHTML(GLI_MOMENTOS[g.momento] || 'Outro momento')}</span>
-              <span class="badge badge-muted">${g.instante == null ? 'data/hora ilegível' : escapeHTML(gliQuando(g))}</span>
+              <span class="badge badge-muted">${g.instante == null ? 'data/hora ilegível' : escapeHTML(gliQuandoCurto(g))}</span>
               ${futura ? '<span class="badge badge-warning">⚠️ Data futura — confira</span>' : ''}
               ${g.valor < 70 ? '<span class="badge badge-warning">Abaixo de 70</span>' : ''}
             </div>
