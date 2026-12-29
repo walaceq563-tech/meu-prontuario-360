@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.37';
+  window.MP360_VERSAO='20.38';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -1783,6 +1783,34 @@ html.letra-maior .chat-input-row button[type="submit"]{padding:0 12px;font-size:
 /* conferência nunca fica atrás do rodapé em grade no celular */
 .modal-backdrop{z-index:10050}
 @media (max-width:640px){.vac-entry .btn{width:100%}}
+/* v20.38 — perspectiva: todos os cartões do Início (e do Perfil) no
+   estilo compacto dos cartões de estatística que o Wellington mandou:
+   grade, ícone colorido no container pastel, nome, contagem/resumo
+   curto embaixo. Cartão inteiro tocável, sem botão azul gigante. */
+.inicio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-bottom:1rem;align-items:stretch}
+@media (min-width:700px){.inicio-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}
+@media (min-width:1150px){.inicio-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.inicio-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;
+  width:100%;height:100%;min-height:148px;margin:0;padding:1.1rem;text-align:left;cursor:pointer;
+  font:inherit;background:#fff;border:1px solid var(--border);border-radius:22px;
+  box-shadow:0 2px 8px rgba(10,50,100,.05)}
+.inicio-card::after{content:"›";position:absolute;top:.55rem;right:.95rem;
+  color:#9db4cc;font-size:1.5rem;font-weight:700;line-height:1}
+.inicio-card:active{background:#eef4fd}
+.inicio-card:focus-visible{outline:3px solid rgba(10,26,107,.45);outline-offset:2px}
+.inicio-icone{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;
+  border-radius:16px;background:#e8f8f9;font-size:1.55rem;line-height:1}
+.inicio-card:nth-child(1) .inicio-icone{background:#e0f2fe}
+.inicio-card:nth-child(2) .inicio-icone{background:#dcfce7}
+.inicio-card:nth-child(3) .inicio-icone{background:#fef3c7}
+.inicio-card:nth-child(4) .inicio-icone{background:#ffe4e6}
+.inicio-card:nth-child(5) .inicio-icone{background:#ede9fe}
+.inicio-card:nth-child(6) .inicio-icone{background:#cffafe}
+.inicio-card:nth-child(7) .inicio-icone{background:#ffedd5}
+.inicio-card:nth-child(8) .inicio-icone{background:#fef9c3}
+.inicio-nome{color:#2c3e63;font-size:1.08rem;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.inicio-valor{margin-top:auto;color:var(--primary-dark);font-size:1.08rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.inicio-valor.inicio-numero{font-size:1.8rem;line-height:1.15}
 /* v20.24 — check-list de check-up */
 .checkup-table-wrap{overflow-x:auto}
 .checkup-table{width:100%;border-collapse:collapse;font-size:1rem}
@@ -2178,43 +2206,47 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
           <button type="button" class="btn btn-secondary" id="btn-levar-compartilhar">📤 Compartilhar resumo</button>
         </div>
       </div>
-      <div class="card vac-entry">
-        <div>
-          <h3 class="card-title">💉 Minhas vacinas</h3>
-          <p><span id="dash-vacinas-count">Nenhuma dose registrada ainda.</span> Registre suas doses ou importe a carteira do Meu SUS Digital em PDF.</p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('vacinas')">💉 Ver minhas vacinas</button>
-      </div>
-
-      <div class="card vac-entry">
-        <div>
-          <h3 class="card-title">✅ Check-list de check-up</h3>
-          <p><span id="dash-checkup-count">Veja os exames de rotina das suas condições registradas.</span></p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('checkup')">✅ Ver meu check-list</button>
-      </div>
-
-      <div class="card vac-entry">
-        <div>
-          <h3 class="card-title">🕘 Linha do tempo</h3>
-          <p><span id="dash-linha-tempo-count">Consultas, internações, exames, vacinas e remédios numa lista só, por data.</span></p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('linha-tempo')">🕘 Ver linha do tempo</button>
-      </div>
-
-      <div class="card vac-entry">
-        <div>
-          <h3 class="card-title">🩸 Controle de glicemia</h3>
-          <p><span id="dash-glicemia-count">Medições do glicosímetro, por data e hora, com média e gráfico.</span></p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('glicemia')">🩸 Anotar glicemia</button>
-      </div>
-
-      <div class="dash-grid">
-        <div class="dash-stat"><span>📊</span><small>Exames registrados</small><strong id="dash-exames">0</strong></div>
-        <div class="dash-stat"><span>🩺</span><small>Minhas consultas</small><strong id="dash-consultas">0</strong></div>
-        <div class="dash-stat"><span>💊</span><small>Tratamentos ativos</small><strong id="dash-meds">0</strong></div>
-        <div class="dash-stat"><span>📁</span><small>Arquivos guardados</small><strong id="dash-docs">0</strong></div>
+      <div class="inicio-grid">
+        <button type="button" class="inicio-card" onclick="openTab('vacinas')" aria-label="Abrir minhas vacinas">
+          <span class="inicio-icone" aria-hidden="true">💉</span>
+          <span class="inicio-nome">Minhas vacinas</span>
+          <span class="inicio-valor" id="dash-vacinas-count">Sem doses registradas</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('checkup')" aria-label="Abrir check-list de check-up">
+          <span class="inicio-icone" aria-hidden="true">✅</span>
+          <span class="inicio-nome">Check-list de check-up</span>
+          <span class="inicio-valor" id="dash-checkup-count">Exames de rotina</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('linha-tempo')" aria-label="Abrir linha do tempo">
+          <span class="inicio-icone" aria-hidden="true">🕘</span>
+          <span class="inicio-nome">Linha do tempo</span>
+          <span class="inicio-valor" id="dash-linha-tempo-count">Sem registros</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('glicemia')" aria-label="Abrir controle de glicemia">
+          <span class="inicio-icone" aria-hidden="true">🩸</span>
+          <span class="inicio-nome">Controle de glicemia</span>
+          <span class="inicio-valor" id="dash-glicemia-count">Sem medições</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('exames')" aria-label="Abrir meus exames">
+          <span class="inicio-icone" aria-hidden="true">📊</span>
+          <span class="inicio-nome">Exames registrados</span>
+          <span class="inicio-valor inicio-numero" id="dash-exames">0</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('consultas')" aria-label="Abrir minhas consultas">
+          <span class="inicio-icone" aria-hidden="true">🩺</span>
+          <span class="inicio-nome">Minhas consultas</span>
+          <span class="inicio-valor inicio-numero" id="dash-consultas">0</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('medicamentos')" aria-label="Abrir meus remédios">
+          <span class="inicio-icone" aria-hidden="true">💊</span>
+          <span class="inicio-nome">Tratamentos ativos</span>
+          <span class="inicio-valor inicio-numero" id="dash-meds">0</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('documentos')" aria-label="Abrir importar e arquivos">
+          <span class="inicio-icone" aria-hidden="true">📁</span>
+          <span class="inicio-nome">Arquivos guardados</span>
+          <span class="inicio-valor inicio-numero" id="dash-docs">0</span>
+        </button>
       </div>
 
       <div id="dash-pending-docs-banner" style="display:none;" class="card">
@@ -2365,36 +2397,27 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
         <p class="storage-note"><span class="badge" id="storage-usage">Uso local: calculando...</span></p>
       </form>
     
-      <div class="card vac-entry">
-        <div>
-          <h2 class="card-title">💉 Minhas vacinas</h2>
-          <p>Suas doses registradas e a importação da carteira do Meu SUS Digital ficam aqui.</p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('vacinas')">💉 Abrir minhas vacinas</button>
-      </div>
-
-      <div class="card vac-entry">
-        <div>
-          <h2 class="card-title">✅ Check-list de check-up</h2>
-          <p>Exames de rotina das suas condições, cruzados com seus registros e remédios em uso.</p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('checkup')">✅ Abrir check-list</button>
-      </div>
-
-      <div class="card vac-entry">
-        <div>
-          <h2 class="card-title">🕘 Linha do tempo</h2>
-          <p>Sua história no prontuário numa lista só, do mais recente ao mais antigo.</p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('linha-tempo')">🕘 Abrir linha do tempo</button>
-      </div>
-
-      <div class="card vac-entry">
-        <div>
-          <h2 class="card-title">🩸 Controle de glicemia</h2>
-          <p>Medições do glicosímetro, por data e hora, com média e gráfico.</p>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openTab('glicemia')">🩸 Abrir controle de glicemia</button>
+      <div class="inicio-grid">
+        <button type="button" class="inicio-card" onclick="openTab('vacinas')" aria-label="Abrir minhas vacinas">
+          <span class="inicio-icone" aria-hidden="true">💉</span>
+          <span class="inicio-nome">Minhas vacinas</span>
+          <span class="inicio-valor" id="perfil-vacinas-count">Sem doses registradas</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('checkup')" aria-label="Abrir check-list de check-up">
+          <span class="inicio-icone" aria-hidden="true">✅</span>
+          <span class="inicio-nome">Check-list de check-up</span>
+          <span class="inicio-valor" id="perfil-checkup-count">Exames de rotina</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('linha-tempo')" aria-label="Abrir linha do tempo">
+          <span class="inicio-icone" aria-hidden="true">🕘</span>
+          <span class="inicio-nome">Linha do tempo</span>
+          <span class="inicio-valor" id="perfil-linha-tempo-count">Sem registros</span>
+        </button>
+        <button type="button" class="inicio-card" onclick="openTab('glicemia')" aria-label="Abrir controle de glicemia">
+          <span class="inicio-icone" aria-hidden="true">🩸</span>
+          <span class="inicio-nome">Controle de glicemia</span>
+          <span class="inicio-valor" id="perfil-glicemia-count">Sem medições</span>
+        </button>
       </div>
 
       <div class="card" id="plataforma-card">
@@ -11993,21 +12016,20 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
       set('dash-greeting', p.nome ? `Olá, ${p.nome.split(' ')[0]}. Sua saúde em um só lugar.` : 'Sua saúde em um só lugar.');
       set('dash-exames', (db.exames || []).length);
-      const vacCountEl = document.getElementById('dash-vacinas-count');
-      if (vacCountEl) { const n = (db.vacinas || []).length; vacCountEl.textContent = n ? `${n} dose(s) registrada(s).` : 'Nenhuma dose registrada ainda.'; }
+      { const n = (db.vacinas || []).length;
+        const txt = n ? `${n} ${n === 1 ? 'dose registrada' : 'doses registradas'}` : 'Sem doses registradas';
+        set('dash-vacinas-count', txt); set('perfil-vacinas-count', txt); }
       set('dash-consultas', (db.consultas || []).length);
-      try { const gr = gliResumo(); const el = document.getElementById('dash-glicemia-count');
-        if (el) el.textContent = gr.ultima
-          ? `Última medição: ${gr.ultima.valor} mg/dL em ${gliQuando(gr.ultima)}.`
-          : 'Medições do glicosímetro, por data e hora, com média e gráfico.'; } catch (_) {}
-      try { const evs = buildTimelineEvents().filter(ev => ev.filtro !== 'glicemia'); const el = document.getElementById('dash-linha-tempo-count');
-        if (el) el.textContent = evs.length
-          ? `${evs.length} registro(s) na sua história, do mais recente ao mais antigo.`
-          : 'Consultas, internações, exames, vacinas e remédios numa lista só, por data.'; } catch (_) {}
-      try { const cd = buildCheckupData(); const el = document.getElementById('dash-checkup-count');
-        if (el) el.textContent = cd.atrasados.length
-          ? `${cd.atrasados.length} exame(s) possivelmente atrasado(s) pelos registros.`
-          : 'Exames de rotina das suas condições, cruzados com seus registros.'; } catch (_) {}
+      try { const gr = gliResumo();
+        const txt = gr.ultima ? `${gr.ultima.valor} mg/dL · ${gliQuandoCurto(gr.ultima)}` : 'Sem medições';
+        set('dash-glicemia-count', txt); set('perfil-glicemia-count', txt); } catch (_) {}
+      try { const evs = buildTimelineEvents().filter(ev => ev.filtro !== 'glicemia');
+        const txt = evs.length ? `${evs.length} ${evs.length === 1 ? 'registro' : 'registros'}` : 'Sem registros';
+        set('dash-linha-tempo-count', txt); set('perfil-linha-tempo-count', txt); } catch (_) {}
+      try { const cd = buildCheckupData();
+        const pend = cd.itens.filter(i => i.estado === 'atrasado' || i.estado === 'nao-consta' || i.estado === 'conflito').length;
+        const txt = `${cd.emDia.length} em dia · ${pend} a conferir`;
+        set('dash-checkup-count', txt); set('perfil-checkup-count', txt); } catch (_) {}
       set('dash-meds', (db.medicamentos || []).filter(isMedActive).length);
       set('dash-docs', (db.documentos || []).length);
 
