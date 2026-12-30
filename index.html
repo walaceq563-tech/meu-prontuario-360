@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.44';
+  window.MP360_VERSAO='20.45';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -4797,13 +4797,43 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       return out.slice(0, 5);
     }
     const AUDIT_PLAUSIBLE = [
-      [/glicose|glicemia/, 20, 1000, 'mg/dL'], [/hemoglobina(?! glicada)/, 3, 25, 'g/dL'],
+      [/glicose|glicemia/, 20, 600, 'mg/dL'], [/hemoglobina(?! glicada)/, 3, 25, 'g/dL'],
       [/hematocrito/, 10, 75, '%'], [/plaquetas/, 1000, 2000000, '/mm3'],
       [/creatinina/, 0.1, 20, 'mg/dL'], [/ureia/, 5, 400, 'mg/dL'],
       [/potassio/, 1.5, 9, 'mEq/L'], [/sodio/, 100, 180, 'mEq/L'],
       [/colesterol|triglicerid|ldl|hdl/, 20, 1500, 'mg/dL'], [/tsh/, 0.001, 200, 'mUI/L'],
       [/hemoglobina glicada|hba1c/, 3, 20, '%'], [/leucocitos/, 100, 200000, '/mm3']
     ];
+    /* v20.45 — valor fora de faixa plausível ampla é possível erro de
+       leitura/importação (vírgula deslocada, OCR): declarado como "a
+       conferir", nunca como fato, sem selo de referência nem tendência.
+       Fonte única para cartão, gráfico, relatório e Dra. Di. */
+    const MARKER_PLAUSIBLE = [
+      [/hemoglobina glicada|hba1c/, 3, 20, '%'],
+      [/glicose|glicemia/, 20, 600, 'mg/dL'],
+      [/hemoglobina/, 3, 25, 'g/dL'], [/hematocrito/, 10, 75, '%'],
+      [/plaquetas/, 1000, 2000000, '/mm3'], [/creatinina/, 0.1, 20, 'mg/dL'],
+      [/ureia/, 5, 400, 'mg/dL'], [/potassio/, 1.5, 9, 'mEq/L'],
+      [/sodio/, 100, 180, 'mEq/L'], [/colesterol|triglicerid|ldl|hdl/, 20, 1500, 'mg/dL'],
+      [/tsh/, 0.001, 200, 'mUI/L'], [/leucocitos/, 100, 200000, '/mm3']
+    ];
+    function markerImplausivel(label, value, unit) {
+      const v = Number(value);
+      if (!Number.isFinite(v)) return null;
+      const nome = normalizeQuestion(label || '');
+      const un = normalizeQuestion(unit || '').replace(/\s/g, '');
+      if (/(glicose|glicemia)/.test(nome) && !/glicada/.test(nome) && /mmol/.test(un))
+        return (v < 1 || v > 33) ? { min: 1, max: 33, unit: 'mmol/L' } : null;
+      const rule = MARKER_PLAUSIBLE.find(([re]) => re.test(nome));
+      if (!rule) return null;
+      return (v < rule[1] || v > rule[2]) ? { min: rule[1], max: rule[2], unit: rule[3] } : null;
+    }
+    function markerImplausivelTexto(label, value, unit) {
+      const faixa = markerImplausivel(label, value, unit);
+      if (!faixa) return '';
+      const v = Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+      return `Valor a conferir: ${label} = ${v}${unit && unit !== 'sem unidade' ? ' ' + unit : ''} está fora da faixa plausível ampla (${faixa.min} a ${faixa.max} ${faixa.unit}) — possível erro de leitura/importação (por exemplo, vírgula deslocada). Não uso esse valor em avaliação nem tendência; confira no laudo original.`;
+    }
     function auditImportedDocument(doc, fields) {
       const alerts = [];
       const nome = fields.nome || '', data = fields.data || '', markers = fields.markers || [];
@@ -6383,18 +6413,22 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       if (explicacao && !dele) return { matched: false, text: '' };
       const quer = /(taxa de glicose|glicose|glicemia|acucar( no sangue)?|glicosimetro|ultima medicao|medicao (recente|de hoje|do aparelho)|controle de glicemia)/.test(q);
       if (!quer) return { matched: false, text: '' };
-      try { noteAITopic('controle de glicemia'); } catch (_) {}
+      try { AI_STATE.lastTopic = 'glicemia'; noteAITopic('controle de glicemia'); } catch (_) {}
       const querExame = /(exame|laudo|laboratorio|coleta|resultado do exame|jejum do exame)/.test(q);
       const querMedia = /(media|semana|ultimos|controle|como esta|como anda)/.test(q);
       const marcador = gliMarcadorExame();
+      const implExame = marcador ? markerImplausivelTexto(marcador.label, marcador.value, marcador.unit) : '';
       const linhaExame = marcador
-        ? `No exame de laboratório, o marcador ${marcador.label} mais recente é ${Number(marcador.value).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}${marcador.unit && marcador.unit !== 'sem unidade' ? ' ' + marcador.unit : ''} em ${formatDateBR(marcador.date)}${marcador.examName ? ' (' + marcador.examName + ')' : ''} — isso é o exame, diferente da medição do glicosímetro.`
+        ? (implExame
+          ? `No exame de laboratório, o marcador mais recente consta de ${formatDateBR(marcador.date)}${marcador.examName ? ' (' + marcador.examName + ')' : ''}, mas ${implExame.charAt(0).toLowerCase() + implExame.slice(1)}`
+          : `No exame de laboratório, o marcador ${marcador.label} mais recente é ${Number(marcador.value).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}${marcador.unit && marcador.unit !== 'sem unidade' ? ' ' + marcador.unit : ''} em ${formatDateBR(marcador.date)}${marcador.examName ? ' (' + marcador.examName + ')' : ''} — isso é o exame, diferente da medição do glicosímetro.`)
         : '';
       const r = gliResumo();
       if (!r.validas.length) {
         const linhas = ['No controle de glicemia ainda não consta nenhuma medição do glicosímetro anotada com data e hora válidas.'];
         if (linhaExame) linhas.push(linhaExame);
         linhas.push('Não constar medição anotada não diz se sua glicemia está boa ou ruim — só que não foi anotada aqui. Você pode anotar no cartão “Controle de glicemia” do Início, logo depois de medir no aparelho.');
+        linhas.push(gliContaTexto());
         return { matched: true, text: linhas.join('\n') };
       }
       const u = r.ultima;
@@ -6410,6 +6444,78 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       else if (u.valor > 300) linhas.push('Acima de 300: procure orientação médica hoje. Com náusea/vômito, dor na barriga, respiração rápida ou sonolência, pronto-socorro agora.');
       else if (u.valor > 250) linhas.push('Acima de 250: se repetir, procure orientação médica no mesmo dia.');
       linhas.push('Última medição e média são organização dos seus registros, não diagnóstico nem ajuste de dose — sua meta pessoal quem define é o seu médico.');
+      return { matched: true, text: linhas.join('\n') };
+    }
+
+    /* v20.45 — conta aberta declarada: medição anotada em outro aparelho
+       não some; ou é outra conta, ou falta sincronizar neste aparelho. */
+    function gliContaTexto() {
+      let ses = null;
+      try { ses = JSON.parse(localStorage.getItem('mp360_plat_sessao')); } catch (_) {}
+      if (ses && ses.email)
+        return `Conta aberta neste aparelho: ${ses.email}. Se você anotou as medições no celular com outra conta, entre aqui com a mesma conta para elas aparecerem. Se a conta é a mesma, toque em “Sincronizar agora” no Perfil — medição anotada não some por isso.`;
+      return 'Neste aparelho você está sem conta: as medições ficam só no aparelho onde foram anotadas. Entrando com a mesma conta nos dois aparelhos, elas acompanham pela nuvem.';
+    }
+    const MED_DIABETES_RE = /(insulina|metformina|glibenclamida|gliclazida|glimepirida|sitagliptina|linagliptina|vildagliptina|saxagliptina|empagliflozina|dapagliflozina|canagliflozina|semaglutida|dulaglutida|liraglutida|tirzepatida|pioglitazona|acarbose|repaglinida)/;
+    function medRelacionadaDiabetes(m) {
+      const hay = normalizeQuestion([m.nome, m.obs, m.finalidade, m.indicacao].filter(Boolean).join(' '));
+      return MED_DIABETES_RE.test(hay) || /(diabetes|glicemia|glicose)/.test(hay);
+    }
+    /* v20.45 — pergunta combinada responde TODAS as partes, tabulada:
+       glicose (glicosímetro + exame distinguido) E medicação em uso/
+       contínuo relacionada. Correção citando a medicação registrada,
+       no fio da glicose, também cruza — nunca resposta genérica. */
+    function answerGlicoseEMedicacao(question) {
+      const q = normalizeQuestion(question);
+      const querGlicose = /(glicose|glicemia|acucar( no sangue)?|glicosimetro)/.test(q)
+        && !/(hemoglobina glicada|hba1c|glicada)/.test(q);
+      const querMed = /(medicacao|remedio|medicamento|que (eu )?estou tomando|estou tomando|que tomo|tomando)/.test(q);
+      const meds = (db.medicamentos || []).filter(m => isMedActive(m));
+      const citada = meds.find(m => {
+        const nome = normalizeQuestion(m.nome || '');
+        const primeiro = nome.split(' ')[0];
+        return nome && (q.includes(nome) || (primeiro.length > 3 && new RegExp('\\b' + primeiro + '\\b').test(q)));
+      });
+      const noFio = (() => { try { return AI_STATE.lastTopic === 'glicemia'
+        || AI_CHAT_HISTORY.some(h => /(glicose|glicemia)/.test(normalizeQuestion(h.content))); } catch (_) { return false; } })();
+      const correcao = !!citada && /(tem registro|no app tem|consta|mas|registro de)/.test(q) && noFio;
+      if (!(querGlicose && querMed) && !correcao) return { matched: false, text: '' };
+      try { AI_STATE.lastTopic = 'glicemia'; noteAITopic('controle de glicemia'); } catch (_) {}
+      const r = gliResumo();
+      const marcador = gliMarcadorExame();
+      const linhas = [];
+      if (correcao) linhas.push(`Você tem razão em cobrar: ${citada.nome} consta nos seus registros. Cruzando com a glicose, como você pediu:`);
+      linhas.push('GLICOSE');
+      linhas.push('Fonte | Registro');
+      if (r.ultima) {
+        linhas.push(`Glicosímetro | última medição ${r.ultima.valor} mg/dL em ${gliQuando(r.ultima)} (${GLI_MOMENTOS[r.ultima.momento] || 'Outro momento'})`);
+        if (r.media7) linhas.push(`Glicosímetro | média de 7 dias ${r.media7.media} mg/dL em ${r.media7.n} medição(ões)`);
+        if (r.media30) linhas.push(`Glicosímetro | média de 30 dias ${r.media30.media} mg/dL em ${r.media30.n} medição(ões), ${r.baixas30} abaixo de 70 e ${r.altas30} acima de 180`);
+      } else {
+        linhas.push('Glicosímetro | nenhuma medição anotada nesta conta/aparelho');
+      }
+      if (marcador) {
+        const impl = markerImplausivelTexto(marcador.label, marcador.value, marcador.unit);
+        linhas.push(impl
+          ? `Exame de laboratório | marcador de ${formatDateBR(marcador.date)} a conferir — ${impl}`
+          : `Exame de laboratório | ${marcador.label} ${Number(marcador.value).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}${marcador.unit && marcador.unit !== 'sem unidade' ? ' ' + marcador.unit : ''} em ${formatDateBR(marcador.date)} (exame, diferente do glicosímetro)`);
+      } else linhas.push('Exame de laboratório | marcador de glicose não consta');
+      linhas.push('');
+      linhas.push('MEDICAÇÃO EM USO');
+      linhas.push('Remédio | Condição');
+      const relacionadas = meds.filter(medRelacionadaDiabetes);
+      const mostrar = relacionadas.length ? relacionadas : meds;
+      if (!relacionadas.length && meds.length)
+        linhas.push('Nenhum remédio em uso foi identificado como de diabetes/glicose pelos registros; os em uso são:');
+      if (mostrar.length) mostrar.slice(0, 8).forEach(m =>
+        linhas.push(`${m.nome}${m.dosagem ? ' ' + m.dosagem : ''}${m.frequencia ? ' — ' + m.frequencia : ''} | ${medPeriodoTexto(m)}`));
+      else linhas.push('Nenhum remédio em uso consta nos registros — isso não quer dizer que você não tome nenhum; confira em Meus remédios.');
+      if (mostrar.length > 8) linhas.push(`(e mais ${mostrar.length - 8} em Meus remédios)`);
+      linhas.push('');
+      if (!r.ultima) linhas.push(gliContaTexto());
+      if (r.ultima && r.ultima.valor < 54) linhas.push('Última medição abaixo de 54 é emergência: SAMU 192 agora, principalmente com confusão, suor frio, tremor forte ou desmaio.');
+      else if (r.ultima && r.ultima.valor > 300) linhas.push('Última medição acima de 300: procure orientação médica hoje; com sintomas, pronto-socorro agora.');
+      linhas.push('Isto é organização e cruzamento dos seus registros, não diagnóstico nem ajuste de dose: não altere a medicação por esta leitura — leve o resumo ao seu médico.');
       return { matched: true, text: linhas.join('\n') };
     }
 
@@ -6889,25 +6995,35 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       const dates = [...byDate.keys()].sort();
       const distinctOf = (d) => { const seen = new Map(); byDate.get(d).forEach(r => { if (!seen.has(r.value)) seen.set(r.value, r); }); return [...seen.values()]; };
       const conflicts = dates.filter(d => distinctOf(d).length > 1).map(d => ({ date: d, values: distinctOf(d) }));
-      const unambiguous = dates.filter(d => distinctOf(d).length === 1).map(d => distinctOf(d)[0]);
+      const implausiveis = rows.filter(r => markerImplausivel(r.label, r.value, r.unit));
+      const unambiguous = dates.filter(d => distinctOf(d).length === 1).map(d => distinctOf(d)[0])
+        .filter(r => !markerImplausivel(r.label, r.value, r.unit));
       const latestDate = dates[dates.length - 1];
       const latestValues = distinctOf(latestDate);
       const latest = rows[rows.length - 1];
       const latestConflict = latestValues.length > 1;
       let status;
       if (latestConflict) status = { code: 'conflito', label: 'Valores conflitantes', tagClass: 'marker-tag-warn' };
+      else if (markerImplausivel(latest.label, latest.value, latest.unit))
+        status = { code: 'implausivel', label: 'Valor a conferir', tagClass: 'marker-tag-warn' };
       else {
         const st = classifyLabMeasurement(latest.value, latest.refMin, latest.refMax);
         const tag = st.code === 'dentro' ? 'marker-tag' : st.code === 'abaixo' ? 'marker-tag-warn' : st.code === 'acima' ? 'marker-tag-bad' : 'marker-tag-muted';
         const icon = st.code === 'dentro' ? '' : (st.code === 'acima' || st.code === 'abaixo') ? '' : '';
         status = { code: st.code, label: icon + st.label, tagClass: tag };
       }
-      return { dates, conflicts, unambiguous, latest, latestDate, latestValues, latestConflict, status };
+      return { dates, conflicts, unambiguous, implausiveis, latest, latestDate, latestValues, latestConflict, status };
     }
     function markerConflictHTML(a) {
       if (!a.conflicts.length) return '';
       const unit = a.latest.unit && a.latest.unit !== 'sem unidade' ? ' ' + escapeHTML(a.latest.unit) : '';
       return a.conflicts.map(c => `<div class="marker-conflict" role="alert">Há dois valores diferentes na mesma data (${formatDateBR(c.date)}: ${c.values.map(r => r.value).join(' ou ')}${unit}) — confira qual é o correto no laudo original. Valores diferentes na mesma data não são evolução, e nada foi apagado ou corrigido.</div>`).join('');
+    }
+    function markerImplausivelHTML(a) {
+      if (!a.implausiveis || !a.implausiveis.length) return '';
+      const vistos = new Set();
+      return a.implausiveis.filter(r => { const k = r.date + '|' + r.value; if (vistos.has(k)) return false; vistos.add(k); return true; })
+        .map(r => `<div class="marker-conflict" role="alert">${escapeHTML(markerImplausivelTexto(r.label, r.value, r.unit))} (${formatDateBR(r.date)})</div>`).join('');
     }
     function markerEvolutionText(a) {
       const unit = a.latest.unit && a.latest.unit !== 'sem unidade' ? ' ' + escapeHTML(a.latest.unit) : '';
@@ -6916,6 +7032,8 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         const delta = last.value - first.value;
         return `Evolução entre datas diferentes: ${formatDateBR(first.date)} (${first.value}) → ${formatDateBR(last.date)} (${last.value}) [${delta > 0 ? '+' : ''}${Number(delta.toFixed(2))}${unit}]${a.conflicts.length ? ' — a data em conflito ficou fora dessa conta até você conferir.' : ''}`;
       }
+      if (a.implausiveis && a.implausiveis.length && a.unambiguous.length < 2)
+        return 'Sem evolução para mostrar: o valor fora da faixa plausível ficou fora da conta até você conferir o laudo original.';
       if (a.conflicts.length && a.unambiguous.length === 0)
         return 'Sem evolução para mostrar: só há registros em conflito na mesma data, e isso não é mudança no tempo.';
       if (a.conflicts.length)
@@ -6930,13 +7048,14 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
 
     function buildMarkerChartSVG(rows, latest, analysis) {
       const a = analysis || analyzeMarkerSeries(rows);
-      const values = rows.map(r => r.value);
+      const values = rows.filter(r => !markerImplausivel(r.label, r.value, r.unit)).map(r => r.value);
+      if (!values.length) values.push(...rows.map(r => r.value));
       if (latest.refMin !== null && Number.isFinite(latest.refMin)) values.push(latest.refMin);
       if (latest.refMax !== null && Number.isFinite(latest.refMax)) values.push(latest.refMax);
       const lo = Math.min(...values);
       const hi = Math.max(...values);
       const span = (hi - lo) || Math.max(Math.abs(lo) * 0.2, 1);
-      const mapY = (v) => 66 - ((v - lo) / span) * 48;
+      const mapY = (v) => Math.max(8, Math.min(70, 66 - ((v - lo) / span) * 48));
       const indiceData = new Map(a.dates.map((d, i) => [d, i]));
       const xOf = (date) => a.dates.length === 1 ? 100 : 18 + ((indiceData.get(date) || 0) * 164) / (a.dates.length - 1);
       let refBand = '';
@@ -6952,8 +7071,9 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       const seenPt = new Set();
       const dots = rows.filter(r => { const k = r.date + '|' + r.value; if (seenPt.has(k)) return false; seenPt.add(k); return true; }).map(r => {
         const st = classifyLabMeasurement(r.value, r.refMin, r.refMax);
-        const dotColor = conflictDates.has(r.date) ? '#d97706' : st.code === 'acima' ? '#c62850' : st.code === 'abaixo' ? '#d97706' : st.code === 'dentro' ? '#2f9e57' : '#94a3b8';
-        return `<circle cx="${xOf(r.date).toFixed(1)}" cy="${mapY(r.value).toFixed(1)}" r="4.2" fill="${dotColor}" stroke="#fff" stroke-width="1.5"><title>${formatDateBR(r.date)}: ${r.value} ${escapeHTML(r.unit)}${conflictDates.has(r.date) ? ' (valor em conflito na mesma data)' : ' (' + escapeHTML(st.label) + ')'}</title></circle>`;
+        const impl = !!markerImplausivel(r.label, r.value, r.unit);
+        const dotColor = (impl || conflictDates.has(r.date)) ? '#d97706' : st.code === 'acima' ? '#c62850' : st.code === 'abaixo' ? '#d97706' : st.code === 'dentro' ? '#2f9e57' : '#94a3b8';
+        return `<circle cx="${xOf(r.date).toFixed(1)}" cy="${mapY(r.value).toFixed(1)}" r="4.2" fill="${dotColor}" stroke="#fff" stroke-width="1.5"><title>${formatDateBR(r.date)}: ${r.value} ${escapeHTML(r.unit)}${impl ? ' (valor a conferir: possível erro de leitura, fora da tendência)' : conflictDates.has(r.date) ? ' (valor em conflito na mesma data)' : ' (' + escapeHTML(st.label) + ')'}</title></circle>`;
       }).join('');
       const firstDate = a.dates[0], lastDate = a.dates[a.dates.length - 1];
       return `
@@ -7014,6 +7134,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
               <span class="marker-tag marker-tag-info">${rows.length > 1 ? `${rows.length} medições` : '1 medição'}</span>
             </div>
             ${markerConflictHTML(a)}
+            ${markerImplausivelHTML(a)}
             ${buildMarkerChartSVG(rows, latest, a)}
             <p class="marker-evolution">${markerEvolutionText(a)}</p>
             <p class="marker-meta">${refLabel} Origem do último registro: ${escapeHTML(latest.examName)} • ${escapeHTML(latest.lab)}${latestSourceDoc ? ` • Documento: ${escapeHTML(latestSourceDoc.nome || 'PDF')} (${formatDateBR(latestSourceDoc.data)})` : ' • Fonte documental não vinculada'}.</p>
@@ -7088,14 +7209,16 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
             const key = `${canonicalMarkerKey(m.label)}|${normalizeUnit(unit || 'sem unidade')}|${x.data}`;
             const conflict = conflictKeys.has(key);
             if (conflict) hasConflict = true;
+            const impl = markerImplausivel(m.label, m.value, unit);
+            if (impl) hasConflict = true;
             return row([
-              esc(clean(m.label, 60)) + (conflict ? ' <span class="warn">conflito</span>' : ''),
+              esc(clean(m.label, 60)) + (conflict ? ' <span class="warn">conflito</span>' : '') + (impl ? ' <span class="warn">a conferir</span>' : ''),
               `<b>${esc(String(Number(m.value)))}</b>${unit ? ' ' + esc(unit) : ''}`,
-              conflict ? '— conferir no laudo' : esc(refText(m))
+              (conflict || impl) ? '— conferir no laudo' : esc(refText(m))
             ]);
           });
           body = table(['Marcador', 'Valor', 'Referência'], rows)
-            + (hasConflict ? '<p class="warnbox">Há valores diferentes na mesma data neste exame — confira qual é o correto no laudo original. Sem selo de referência enquanto houver conflito.</p>' : '');
+            + (hasConflict ? '<p class="warnbox">Há valor em conflito na mesma data ou fora da faixa plausível neste exame — confira no laudo original. Sem selo de referência nem tendência enquanto não conferir.</p>' : '');
         } else {
           const resumo = clean(x.resultados, 500);
           body = `<p>${esc(resumo || 'Sem marcadores estruturados conferidos. Consulte o documento original no prontuário.')}</p>`;
@@ -7172,7 +7295,8 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
           if (markers.length) markers.forEach(m => {
             const unit = String(m.unit || '').trim();
             const conflict = conflictKeys.has(`${canonicalMarkerKey(m.label)}|${normalizeUnit(unit || 'sem unidade')}|${x.data}`);
-            lines.push(`  ${clean(m.label, 60)} | ${Number(m.value)}${unit ? ' ' + unit : ''} | ${conflict ? 'valores conflitantes na mesma data — conferir no laudo' : 'Ref: ' + refText(m)}`);
+            const implTxt = markerImplausivel(m.label, m.value, unit);
+            lines.push(`  ${clean(m.label, 60)} | ${Number(m.value)}${unit ? ' ' + unit : ''} | ${implTxt ? 'valor a conferir (possível erro de leitura) — conferir no laudo' : conflict ? 'valores conflitantes na mesma data — conferir no laudo' : 'Ref: ' + refText(m)}`);
           });
           else lines.push('  ' + (clean(x.resultados, 300) || 'Sem marcadores estruturados conferidos.'));
         });
@@ -7343,6 +7467,9 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
             </div>
           </div>
           ${tags ? `<div class="exame-tags">${tags}</div>` : ''}
+          ${(Array.isArray(x.marcadoresEstruturados) ? x.marcadoresEstruturados : [])
+            .filter(m => m && markerImplausivel(m.label, m.value, m.unit))
+            .map(m => `<div class="marker-conflict" role="alert">${escapeHTML(markerImplausivelTexto(m.label, m.value, m.unit))}</div>`).join('')}
           ${x.resultados ? `<div class="exame-body"><strong>Resultados:</strong>\n${escapeHTML(x.resultados)}</div>` : ''}
           ${x.obs ? `<div class="exame-body"><strong>Obs:</strong> ${escapeHTML(x.obs)}</div>` : ''}
           <div class="exame-actions">
@@ -9476,9 +9603,12 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         const hasMax = latest.refMax !== null && Number.isFinite(latest.refMax);
         const ref = hasMin && hasMax ? `${fmtNum(latest.refMin)} a ${fmtNum(latest.refMax)}` : hasMax ? `até ${fmtNum(latest.refMax)}` : hasMin ? `a partir de ${fmtNum(latest.refMin)}` : '';
         let t = `${latest.label}: ${fmtVal(latest)} — ${formatDateBR(latest.date)} (${latest.examName}${latest.lab && latest.lab !== 'Não informado' ? ', ' + latest.lab : ''})`;
+        const implLatest = markerImplausivelTexto(latest.label, latest.value, latest.unit);
+        if (implLatest) t += `\n${implLatest}`;
         const sameDay = rows.filter(r => r.date === latest.date && Number(r.value) !== Number(latest.value));
         if (sameDay.length) t += `\nAtenção: há registros conflitantes desse marcador na mesma data (${[latest, ...sameDay].map(r => fmtVal(r)).join(' × ')}). Não consigo confirmar qual está certo pelos registros — confira o laudo original ou repita a coleta conforme orientação médica.`;
         if (sameDay.length) t += ref ? `\nReferência do laudo: ${ref} ${latest.unit !== 'sem unidade' ? latest.unit : ''}. Como há valores conflitantes na mesma data, não afirmo se está dentro ou fora da referência até você conferir qual valor é o correto.` : '\nO laudo não informou faixa de referência.';
+        else if (implLatest) t += ref ? `\nReferência do laudo: ${ref} ${latest.unit !== 'sem unidade' ? latest.unit : ''}. Como o valor está a conferir, não afirmo dentro/fora da referência.` : '\nO laudo não informou faixa de referência.';
         else t += ref ? `\nReferência do laudo: ${ref} ${latest.unit !== 'sem unidade' ? latest.unit : ''} → ${st.label}.`.replace(/\s+→/, ' →') : '\nO laudo não informou faixa de referência.';
         // Anterior só conta se for de data DIFERENTE e sem conflito nela:
         // mesma data com valor diferente é conflito, nunca "subiu/caiu".
@@ -9486,7 +9616,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         const prevDate = prevDates[prevDates.length - 1];
         const prevRows = prevDate ? rows.filter(r => r.date === prevDate) : [];
         const prevDistinct = [...new Map(prevRows.map(r => [r.value, r])).values()];
-        if (!sameDay.length && prevDistinct.length === 1) {
+        if (!sameDay.length && !implLatest && prevDistinct.length === 1 && !markerImplausivel(prevDistinct[0].label, prevDistinct[0].value, prevDistinct[0].unit)) {
           const prev = prevDistinct[0];
           const diff = latest.value - prev.value;
           t += `\nResultado anterior: ${fmtVal(prev)} (${formatDateBR(prev.date)}) — ${diff === 0 ? 'sem variação' : (diff > 0 ? 'subiu ' : 'caiu ') + fmtNum(Math.abs(diff))}.`;
@@ -9641,7 +9771,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
     }
 
     function runBuiltinAssistant(question, onlyKeys) {
-      if (!onlyKeys) { const gate = answerSafetyGate(question); if (gate.matched) return gate; const chk = answerCheckup(question); if (chk.matched) return chk; const tl = answerTimeline(question); if (tl.matched) return tl; const gl = answerGlicemia(question); if (gl.matched) return gl; const mc = answerMedCondicao(question); if (mc.matched) return mc; const stale = answerStaleExams(question); if (stale.matched) return stale; const det = answerExamDetail(question); if (det.matched) return det; }
+      if (!onlyKeys) { const gate = answerSafetyGate(question); if (gate.matched) return gate; const chk = answerCheckup(question); if (chk.matched) return chk; const tl = answerTimeline(question); if (tl.matched) return tl; const gm = answerGlicoseEMedicacao(question); if (gm.matched) return gm; const gl = answerGlicemia(question); if (gl.matched) return gl; const mc = answerMedCondicao(question); if (mc.matched) return mc; const stale = answerStaleExams(question); if (stale.matched) return stale; const det = answerExamDetail(question); if (det.matched) return det; }
       const q = normalizeQuestion(question);
       const padded = ` ${q} `;
       const has = (...terms) => terms.some(t => t.endsWith('!') ? padded.includes(` ${t.slice(0, -1)} `) : padded.includes(` ${t}`));
@@ -11808,6 +11938,14 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         return;
       }
 
+      // v20.45 — pergunta combinada glicose + medicação (todas as partes)
+      const combinadaAnswer = answerGlicoseEMedicacao(question);
+      if (combinadaAnswer.matched) {
+        appendChatMessage(combinadaAnswer.text, 'bot');
+        rememberAIMessage('assistant', combinadaAnswer.text);
+        postProcessBotAnswer(question, combinadaAnswer.text);
+        return;
+      }
       // v20.36 — controle de glicemia pontual (portão de segurança já rodou)
       const glicemiaAnswer = answerGlicemia(question);
       if (glicemiaAnswer.matched) {
@@ -14193,13 +14331,31 @@ body.report-open{overflow:hidden}
       if(sync.ultimoHash&&hashDb()===sync.ultimoHash)return;
       agendarAutoSync();
     });
+    /* v20.45 — conferir a nuvem ao abrir e ao voltar para a tela: antes
+       o aparelho aberto/logado só enviava o que mudava nele e nunca
+       baixava o que o outro aparelho anotou (medição do celular não
+       aparecia no notebook). sincronizar() já decide: nuvem mais nova
+       sem mudança local baixa; os dois mudaram = conflito declarado. */
+    let ultimaConferencia=0;
+    function conferirNuvem(){
+      if(!ses||sincronizando||trocaPendente())return;
+      if(sync.baseVersao===null&&!sync.consentido)return;
+      const agora=Date.now(); if(agora-ultimaConferencia<20000)return;
+      ultimaConferencia=agora;
+      if(sync.pendente){sincronizar(false);return;}
+      sincronizar(false);
+    }
     document.addEventListener('visibilitychange',()=>{
       if(document.visibilityState==='hidden'&&ses&&sync.pendente)sincronizar(false);
+      else if(document.visibilityState==='visible')conferirNuvem();
     });
+    window.addEventListener('focus',conferirNuvem);
     /* Rede de segurança leve (1x/min), sem travar a tela. */
     setInterval(()=>{
       if(ses&&sync.ultimoHash&&hashDb()!==sync.ultimoHash)agendarAutoSync();
+      else conferirNuvem();
     },60000);
+    setTimeout(conferirNuvem,800);
     render();
     /* Minimizar/alternar/recarregar sem encerrar: volta de onde parou. */
     try{
@@ -14276,7 +14432,7 @@ body.report-open{overflow:hidden}
     }else if(ses&&ses.access_token&&sync&&sync.pendente){
       estado='pendente';texto='Sincronizando suas alterações...';
     }else if(ses&&ses.access_token){
-      estado='guardado';texto='Guardado na nuvem';
+      estado='guardado';texto='Guardado na nuvem'+(ses.email?' — conta '+ses.email:'');
     }else{
       estado='local';texto='Guardado neste aparelho';
     }
