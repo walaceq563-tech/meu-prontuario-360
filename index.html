@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.38';
+  window.MP360_VERSAO='20.39';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -2063,6 +2063,42 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 .gli-selos{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:10px}
 .gli-selos .badge{flex:0 1 auto;min-height:38px;justify-content:center;text-align:center;
   overflow-wrap:normal;word-break:normal}
+/* v20.39 — perspectiva: resumo no modelo da referência do Wellington.
+   Métricas compactas em grade, histórico com ícones de linha e guia
+   em cartão separado. Letra >=16px (rem escala com Letra maior). */
+.gli-sec-titulo{font-size:1.12rem;font-weight:800;color:#12233d;margin:0 0 .8rem}
+.gli-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:0 0 1.1rem;align-items:stretch}
+@media (min-width:900px){.gli-metricas{gap:1rem}}
+.gli-metrica{display:flex;gap:.55rem;align-items:flex-start;border:1px solid #e3e9f2;
+  border-radius:16px;padding:.8rem .75rem;background:#fbfdff;min-width:0}
+.gli-metrica-icone{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+  border-radius:12px;background:#e8f1fc;color:#1450b4}
+.gli-metrica:nth-child(1) .gli-metrica-icone{background:#ffe4e6;color:#c2263d}
+.gli-metrica:nth-child(2) .gli-metrica-icone{background:#e0f2fe;color:#0369a1}
+.gli-metrica:nth-child(3) .gli-metrica-icone{background:#dcfce7;color:#15803d}
+.gli-metrica:nth-child(4) .gli-metrica-icone{background:#fef3c7;color:#b45309}
+.gli-metrica-icone svg,.gli-hist-icone svg,.gli-guia-icone svg{width:24px;height:24px;flex:0 0 24px}
+.gli-metrica-texto{min-width:0}
+.gli-metrica-rotulo{display:block;color:var(--text-muted);font-size:1rem;line-height:1.3}
+.gli-metrica-valor{display:block;color:#12233d;font-size:1.35rem;font-weight:800;line-height:1.25;white-space:nowrap}
+.gli-unidade{font-size:1rem;font-weight:700;color:var(--text-muted)}
+.gli-metrica-detalhe{display:block;color:var(--text-muted);font-size:1rem;line-height:1.35;overflow-wrap:normal;word-break:normal}
+@media (max-width:640px){html.letra-maior .gli-metricas{grid-template-columns:minmax(0,1fr)}}
+.gli-historico{list-style:none;margin:0;padding:0;border-top:1px solid #e3e9f2;padding-top:.9rem}
+.gli-hist-item{display:flex;gap:.7rem;align-items:flex-start;padding:.45rem 0;font-size:1rem;line-height:1.5;color:#24344d}
+.gli-hist-icone{color:#5b7290;display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;margin-top:.1rem}
+.gli-guia-cab{display:flex;gap:.8rem;align-items:flex-start}
+.gli-guia-icone{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;
+  border-radius:14px;background:#e8f1fc;color:#1450b4}
+.gli-guia-icone svg{width:28px;height:28px;flex-basis:28px}
+.gli-guia-sub{color:var(--text-muted);font-size:1rem;line-height:1.4;margin:.15rem 0 0}
+.gli-guia-lista{list-style:none;margin:.9rem 0 0;padding:0}
+.gli-guia-item{display:flex;gap:.7rem;align-items:flex-start;padding:.5rem 0;
+  font-size:1rem;line-height:1.55;color:#24344d}
+.gli-guia-item .gli-hist-icone{color:#5b7290}
+.gli-guia-item.alerta .gli-hist-icone{color:#d97706}
+.gli-guia-item.emergencia .gli-hist-icone{color:#c2263d}
+.gli-guia-item .emergencia-txt{color:#c2263d;font-weight:800}
 </style>
 </head>
 <body>
@@ -2719,8 +2755,27 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
       </div>
 
       <div class="card">
-        <div class="card-header"><h3 class="card-title">Resumo das medições</h3></div>
+        <div class="card-header"><h3 class="card-title">Resumo de Glicemia</h3></div>
         <div id="glicemia-resumo"></div>
+      </div>
+
+      <div class="card">
+        <div class="gli-guia-cab">
+          <span class="gli-guia-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg></span>
+          <div>
+            <h3 class="card-title" style="margin:0">Guia de Referência Geral</h3>
+            <p class="gli-guia-sub">Para conversar com seu médico</p>
+          </div>
+        </div>
+        <ul class="gli-guia-lista">
+          <li class="gli-guia-item"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg></span><span><strong>Abaixo de 70 mg/dL:</strong> hipoglicemia (baixa glicose).</span></li>
+          <li class="gli-guia-item emergencia"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg></span><span><strong>Abaixo de 54 mg/dL</strong>, ou com confusão, suor frio, tremor forte ou desmaio: <span class="emergencia-txt">emergência — SAMU 192</span>.</span></li>
+          <li class="gli-guia-item"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.7-3 2.9-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><path d="M16 6.2a3.2 3.2 0 0 1 0 5.6M17.8 15.3c1.5.7 2.5 2 2.9 4.2"/></svg></span><span><strong>Jejum de quem não tem diabetes:</strong> costuma ficar entre 70 e 99 mg/dL.</span></li>
+          <li class="gli-guia-item"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><strong>2 horas depois de comer:</strong> em geral abaixo de 140 mg/dL (meta frequente de quem tem diabetes: abaixo de 180 mg/dL).</span></li>
+          <li class="gli-guia-item alerta"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg></span><span><strong>Acima de 250 mg/dL repetido ou acima de 300 mg/dL:</strong> procure orientação médica no mesmo dia.</span></li>
+          <li class="gli-guia-item emergencia"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4L12 4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg></span><span><strong>Glicemia alta com náusea/vômito, dor na barriga, respiração rápida ou sonolência:</strong> pronto-socorro agora.</span></li>
+          <li class="gli-guia-item"><span class="gli-hist-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.8A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></svg></span><span>Sua meta pessoal pode ser diferente — quem define é o médico que te acompanha. <strong>Não ajuste dose por conta própria.</strong></span></li>
+        </ul>
       </div>
 
       <div class="card">
@@ -5925,20 +5980,48 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
         listaEl.innerHTML = '';
         return;
       }
-      const item = (rotulo, valor) => `<div class="gli-resumo-item"><small>${rotulo}</small><strong>${valor}</strong></div>`;
-      let html = '<div class="gli-resumo-grid">'
-        + item('Última medição', r.ultima ? r.ultima.valor + ' mg/dL' : '—')
-        + item('Média de 7 dias', r.media7 ? r.media7.media + ' mg/dL' : 'sem medição')
-        + item('Média de 30 dias', r.media30 ? r.media30.media + ' mg/dL' : 'sem medição')
-        + item('Medições anotadas', String(r.todas.length))
+      const svg = corpo => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${corpo}</svg>`;
+      const ICO = {
+        gota: svg('<path d="M12 3.5s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11z"/>'),
+        calendario: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/>'),
+        grafico: svg('<path d="M4 4v15.5h16"/><path d="M7.5 15.5 11 11l3 2.5L18.5 8"/>'),
+        prancheta: svg('<rect x="5.5" y="4.5" width="13" height="16.5" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0M9 11h6M9 14.5h6"/>'),
+        relogio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+        faixas: svg('<path d="M4 8h13M14 4.5 17.5 8 14 11.5M20 16H7M10 12.5 6.5 16l3.5 3.5"/>')
+      };
+      const nMed = n => n === 1 ? '1 medição' : n + ' medições';
+      const metrica = (icone, rotulo, valor, detalhe) =>
+        `<div class="gli-metrica"><span class="gli-metrica-icone" aria-hidden="true">${icone}</span>` +
+        `<span class="gli-metrica-texto"><span class="gli-metrica-rotulo">${rotulo}</span>` +
+        `<span class="gli-metrica-valor">${valor}</span>` +
+        `<span class="gli-metrica-detalhe">${detalhe}</span></span></div>`;
+      let html = '<h4 class="gli-sec-titulo">Métricas Principais</h4><div class="gli-metricas">'
+        + metrica(ICO.gota, 'Última medição',
+            r.ultima ? r.ultima.valor + ' <small class="gli-unidade">mg/dL</small>' : '—',
+            r.ultima ? escapeHTML(gliQuando(r.ultima)) + ' (' + escapeHTML(GLI_MOMENTOS[r.ultima.momento] || 'Outro momento') + ')' : 'sem medição válida')
+        + metrica(ICO.calendario, 'Média de 7 dias',
+            r.media7 ? r.media7.media + ' <small class="gli-unidade">mg/dL</small>' : '—',
+            r.media7 ? nMed(r.media7.n) : 'sem medição')
+        + metrica(ICO.grafico, 'Média de 30 dias',
+            r.media30 ? r.media30.media + ' <small class="gli-unidade">mg/dL</small>' : '—',
+            r.media30 ? nMed(r.media30.n) : 'sem medição')
+        + metrica(ICO.prancheta, 'Medições anotadas',
+            String(r.todas.length), 'Total anotado')
         + '</div>';
-      if (r.ultima) html += `<p style="margin:0 0 .6rem;line-height:1.55">Última: <strong>${r.ultima.valor} mg/dL</strong> em ${escapeHTML(gliQuando(r.ultima))} (${escapeHTML(GLI_MOMENTOS[r.ultima.momento] || 'Outro momento')}).${r.media7 ? ` Nos últimos 7 dias: ${r.media7.n} medição(ões).` : ''}${r.media30 ? ` Nos últimos 30 dias: ${r.media30.n} medição(ões), ${r.baixas30} abaixo de 70 e ${r.altas30} acima de 180.` : ''}</p>`;
+      const histItem = (icone, texto) => `<li class="gli-hist-item"><span class="gli-hist-icone" aria-hidden="true">${icone}</span><span>${texto}</span></li>`;
+      html += '<h4 class="gli-sec-titulo">Histórico Recente</h4><ul class="gli-historico">'
+        + histItem(ICO.relogio, r.ultima
+            ? `<strong>Última leitura:</strong> ${r.ultima.valor} mg/dL em ${escapeHTML(gliQuando(r.ultima))} (${escapeHTML(GLI_MOMENTOS[r.ultima.momento] || 'Outro momento')})`
+            : '<strong>Última leitura:</strong> nenhuma medição com data/hora válida até agora')
+        + histItem(ICO.calendario, `<strong>Nos últimos 7 dias:</strong> ${r.media7 ? nMed(r.media7.n) + (r.media7.n === 1 ? ' anotada' : ' anotadas') : 'nenhuma medição anotada'}`)
+        + histItem(ICO.calendario, `<strong>Nos últimos 30 dias:</strong> ${r.media30 ? nMed(r.media30.n) + (r.media30.n === 1 ? ' anotada' : ' anotadas') : 'nenhuma medição anotada'}`)
+        + histItem(ICO.faixas, `<strong>Faixas de glicose</strong> (últimos 30 dias): ${r.baixas30} abaixo de 70 mg/dL | ${r.altas30} acima de 180 mg/dL`)
+        + '</ul>';
       if (r.futuras.length) html += `<div class="gli-alerta">⚠️ ${r.futuras.length} medição(ões) com data/hora futura estão na lista marcadas para conferir e ficaram fora das médias.</div>`;
       if (r.semData.length) html += `<div class="gli-alerta">⚠️ ${r.semData.length} medição(ões) sem data/hora legível ficaram fora das médias. Edite para corrigir a data e a hora.</div>`;
       const mesmoInstante = r.validas.some((g, i) => i > 0 && g.instante === r.validas[i - 1].instante && g.valor !== r.validas[i - 1].valor);
       if (mesmoInstante) html += `<div class="gli-alerta">⚠️ Há dois valores diferentes no mesmo dia e hora. Os dois ficaram guardados, sem apagar nem corrigir — confira qual é o certo e exclua o errado, se for o caso. Valores no mesmo instante não são evolução.</div>`;
       html += gliGrafico(r.validas);
-      html += `<p style="margin:.8rem 0 0;line-height:1.55;color:var(--text-muted)">Referência geral, para conversar com seu médico: abaixo de 70 é hipoglicemia; abaixo de 54, ou com confusão, suor frio, tremor forte ou desmaio, é emergência — SAMU 192. Jejum de quem não tem diabetes costuma ficar entre 70 e 99; 2 horas depois de comer, em geral abaixo de 140 (meta frequente de quem tem diabetes: abaixo de 180). Acima de 250 repetido ou acima de 300: procure orientação médica no mesmo dia. Glicemia alta com náusea/vômito, dor na barriga, respiração rápida ou sonolência: pronto-socorro agora. Sua meta pessoal pode ser diferente — quem define é o médico que te acompanha. Não ajuste dose por conta própria.</p>`;
       resumoEl.innerHTML = html;
       let lista = '';
       let diaAtual = null;
