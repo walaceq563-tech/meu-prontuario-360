@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.39';
+  window.MP360_VERSAO='20.40';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -2099,6 +2099,80 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
 .gli-guia-item.alerta .gli-hist-icone{color:#d97706}
 .gli-guia-item.emergencia .gli-hist-icone{color:#c2263d}
 .gli-guia-item .emergencia-txt{color:#c2263d;font-weight:800}
+/* v20.40 — perspectiva: Início no estilo da referência do Wellington.
+   Cabeçalho claro, painel degradê com chips de vidro, emergência +
+   acessibilidade, ações rápidas. Letra >=16px (rem escala). */
+header.app-header{background:#fff !important;color:#12233d;box-shadow:0 2px 10px rgba(10,50,100,.06);
+  border:1px solid #e3e9f2}
+header.app-header .brand h1{color:#12233d !important;font-size:1.35rem}
+header.app-header .brand p{color:#5b7290 !important;font-size:1rem;line-height:1.35}
+header.app-header .brand-360{color:#0e7c86 !important}
+header.app-header .brand-logo{width:58px;height:58px;border-radius:16px}
+header.app-header .privacy-badge{color:#5b7290;background:#f1f6fc;border:1px solid #e3e9f2;font-size:.9rem}
+#btn-header-perfil{border:2px solid #0e7c86}
+.hero-panel{border-radius:28px;padding:1.5rem 1.35rem 1.35rem}
+.hero-panel .eyebrow{display:inline-flex;width:fit-content;max-width:100%;align-items:center;gap:.45rem;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.4rem .85rem;
+  color:#fff !important;font-size:.85rem;letter-spacing:.08em}
+.hero-panel h2{font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.2;margin:.8rem 0 .5rem}
+.hero-panel p{font-size:1.05rem;line-height:1.5;margin:0;max-width:34em}
+.global-search{margin-top:1.1rem;min-height:58px;padding:0 .45rem 0 .95rem;gap:8px}
+/* Ações Rápidas substituem a grade de categorias no Início: sem
+   navegação duplicada e confusa (menu de 8 opções continua). */
+#tab-dashboard .cat-title,#tab-dashboard .cat-grid,.cat-title,.cat-grid{display:none !important}
+.global-search input{height:58px;font-size:1rem}
+.busca-mic{flex:none;width:48px;height:48px;min-height:48px;border:0;border-radius:50%;
+  background:transparent;color:#33465f;cursor:pointer;display:grid;place-items:center;padding:0}
+.busca-mic svg{width:25px;height:25px}
+.busca-mic.listening{background:#ffe4e6;color:#c2263d}
+.busca-mic:focus-visible{outline:3px solid rgba(14,124,134,.55);outline-offset:1px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem;flex:1 1 100%}
+.hero-chip{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:.55rem .85rem;
+  color:#fff;font-size:1rem;font-weight:650;line-height:1.3}
+.hero-chip[hidden]{display:none}
+.hero-chip svg{width:21px;height:21px;flex:none}
+.dash-topo{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:0 0 .8rem;align-items:stretch}
+.dash-topo .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+  min-height:64px;height:auto;border-radius:18px;font-size:1.05rem;line-height:1.3;
+  text-align:center;text-decoration:none;padding:.7rem .8rem}
+.dash-topo .samu-btn{background:#d92d20 !important;color:#fff !important;font-weight:800}
+#btn-letra-maior{background:#e8f1fc;color:#1450b4;border:1px solid #c7dcf5;font-weight:750}
+#btn-letra-maior .a-mais{font-size:1.35rem;font-weight:800;line-height:1}
+.dash-levar{display:grid;margin:0 0 1.2rem}
+.dash-levar .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+  min-height:60px;height:auto;border-radius:18px;font-size:1.1rem;font-weight:800;
+  background:linear-gradient(120deg,#0a2a7a,#1450b4)}
+.acoes-titulo{font-size:1.3rem;font-weight:800;color:#12233d;margin:0 0 .8rem}
+.acoes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:0 0 1.2rem;align-items:stretch}
+@media (min-width:700px){.acoes-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}
+@media (min-width:1150px){.acoes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.acao-rapida{display:flex;align-items:center;gap:.7rem;width:100%;height:100%;min-height:64px;margin:0;
+  padding:.8rem .95rem;text-align:left;cursor:pointer;font:inherit;background:#fff;
+  border:1px solid var(--border);border-radius:18px;box-shadow:0 2px 8px rgba(10,50,100,.05);
+  color:#12233d;font-size:1.05rem;font-weight:700;line-height:1.3}
+.acao-rapida:active{background:#eef4fd}
+.acao-rapida:focus-visible{outline:3px solid rgba(10,26,107,.45);outline-offset:2px}
+.acao-icone{flex:none;display:grid;place-items:center;color:#33465f}
+.acao-icone svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.acao-icone img{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block}
+@media (max-width:640px){
+  header.app-header{padding:12px}
+  header.app-header .brand-logo{width:50px;height:50px}
+  header.app-header .brand h1{font-size:1.18rem;white-space:normal}
+  header.app-header .brand p{font-size:.95rem}
+  .hero-panel{padding:1.25rem 1.1rem 1.1rem}
+}
+html.letra-maior .dash-topo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){html.letra-maior header.app-header .brand h1{font-size:.92rem;white-space:nowrap}
+html.letra-maior header.app-header .brand p{font-size:.85rem}
+html.letra-maior header.app-header .brand-logo{width:40px;height:40px}
+html.letra-maior .hero-panel .eyebrow{font-size:.72rem;letter-spacing:.04em;padding:.4rem .7rem}}
+@media (min-width:700px){html.letra-maior .dash-topo{grid-template-columns:1fr 1fr}}
+html.letra-maior .acoes-grid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:700px){html.letra-maior .acoes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1150px){html.letra-maior .acoes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -2218,19 +2292,25 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
     <section id="tab-dashboard" class="tab-section active" role="tabpanel" aria-labelledby="tab-button-dashboard">
       <div class="hero-panel">
         <div>
-          <span class="eyebrow">PAINEL PESSOAL DE SAÚDE</span>
+          <span class="eyebrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>PAINEL PESSOAL DE SAÚDE</span>
           <h2 id="dash-greeting">Sua saúde em um só lugar.</h2>
           <p>Uma visão organizada do seu histórico, exames, referências laboratoriais e cuidados.</p>
         </div>
         <div class="hero-icon"><img class="hero-logo" data-logo alt="" aria-hidden="true" /></div>
-        <label class="global-search"><span aria-hidden="true">🔍</span><input id="busca-global" type="search" placeholder="Buscar no meu prontuário..." aria-label="Buscar no meu prontuário" autocomplete="off" /></label>
+        <div class="global-search"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span><input id="busca-global" type="search" placeholder="Buscar no meu prontuário..." aria-label="Buscar no meu prontuário" autocomplete="off" /><button type="button" class="busca-mic" id="btn-busca-voz" aria-label="Buscar falando" title="Buscar falando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+        <div class="hero-chips" id="hero-chips" hidden>
+          <span class="hero-chip" id="chip-proxima-consulta" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="chip-proxima-texto"></span></span>
+          <span class="hero-chip" id="chip-lembretes-hoje" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="chip-lembretes-texto"></span></span>
+        </div>
       </div>
       <section class="style-panel" id="busca-resultados" hidden aria-label="Resultados da busca"></section>
 
-      <div class="dash-actions">
-        <a class="btn btn-danger samu-btn" href="tel:192">🚨 Emergência: ligar SAMU 192</a>
-        <button type="button" class="btn btn-secondary" id="btn-letra-maior" aria-pressed="false">🔎 Letra maior</button>
-        <button type="button" class="btn btn-primary" id="btn-levar-consulta" aria-expanded="false">🩺 Levar para a consulta</button>
+      <div class="dash-topo">
+        <a class="btn btn-danger samu-btn" href="tel:192"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.2 2.2M18.4 5.6l-2.2 2.2"/><path d="M6 20v-6a6 6 0 0 1 12 0v6"/><path d="M4 20h16"/></svg><span>Emergência<br>(SAMU 192)</span></a>
+        <button type="button" class="btn btn-secondary" id="btn-letra-maior" aria-pressed="false"><span class="a-mais" aria-hidden="true">A+</span><span id="btn-letra-texto">Acessibilidade / Letra maior</span></button>
+      </div>
+      <div class="dash-levar">
+        <button type="button" class="btn btn-primary" id="btn-levar-consulta" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a4 4 0 0 0 8 0V3"/><circle cx="18" cy="15" r="3"/><path d="M9 12v3a5 5 0 0 0 6 4.8"/></svg>Levar para a consulta</button>
       </div>
       <div id="levar-consulta-panel" class="card" hidden>
         <h3 class="card-title">Levar para a consulta</h3>
@@ -2242,6 +2322,16 @@ html.letra-maior .record-header:has(>.badge~.badge)>.badge{flex-basis:11em}
           <button type="button" class="btn btn-secondary" id="btn-levar-compartilhar">📤 Compartilhar resumo</button>
         </div>
       </div>
+      <h3 class="acoes-titulo">Ações Rápidas</h3>
+      <div class="acoes-grid">
+        <button type="button" class="acao-rapida" onclick="openTab('consultas')"><span class="acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Consultas</button>
+        <button type="button" class="acao-rapida" onclick="openTab('exames')"><span class="acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/></svg></span>Exames</button>
+        <button type="button" class="acao-rapida" onclick="openTab('medicamentos')"><span class="acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-30 12 12)"/><path d="M9.5 6.5l5 8.7"/></svg></span>Meus remédios</button>
+        <button type="button" class="acao-rapida" onclick="openTab('internacoes')"><span class="acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 8v6M9 11h6M9 21v-3h6v3"/></svg></span>Internações</button>
+        <button type="button" class="acao-rapida" onclick="openTab('documentos')"><span class="acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg></span>Arquivos</button>
+        <button type="button" class="acao-rapida" onclick="openTab('assistente')"><span class="acao-icone" aria-hidden="true"><img class="acao-dra-foto" alt="" /></span>Falar com Dra. Di</button>
+      </div>
+
       <div class="inicio-grid">
         <button type="button" class="inicio-card" onclick="openTab('vacinas')" aria-label="Abrir minhas vacinas">
           <span class="inicio-icone" aria-hidden="true">💉</span>
@@ -12115,6 +12205,36 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         set('dash-checkup-count', txt); set('perfil-checkup-count', txt); } catch (_) {}
       set('dash-meds', (db.medicamentos || []).filter(isMedActive).length);
       set('dash-docs', (db.documentos || []).length);
+      // v20.40 — chips do painel só com dado real: próxima consulta/retorno
+      // futuro e remédios com lembrete hoje. Sem dado, chip some (nada inventado).
+      try {
+        const hoje = todayISO();
+        const futuras = [];
+        (db.consultas || []).forEach(c => {
+          if (c.proxima && c.proxima >= hoje) futuras.push(c.proxima);
+          if (c.data && c.data > hoje) futuras.push(c.data);
+        });
+        futuras.sort();
+        const chipC = document.getElementById('chip-proxima-consulta');
+        if (chipC) {
+          if (futuras.length) {
+            const d = new Date(futuras[0] + 'T12:00:00');
+            const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+            set('chip-proxima-texto', `Próxima consulta: ${d.getDate()}/${meses[d.getMonth()]}`);
+            chipC.hidden = false;
+          } else chipC.hidden = true;
+        }
+        const chipL = document.getElementById('chip-lembretes-hoje');
+        if (chipL) {
+          const medsHoje = new Set(medReminderSchedule().map(x => x.med.id)).size;
+          if (medsHoje) {
+            set('chip-lembretes-texto', `Lembretes: ${medsHoje} ${medsHoje === 1 ? 'remédio' : 'remédios'} hoje`);
+            chipL.hidden = false;
+          } else chipL.hidden = true;
+        }
+        const chips = document.getElementById('hero-chips');
+        if (chips) chips.hidden = !(chipC && !chipC.hidden) && !(chipL && !chipL.hidden);
+      } catch (_) { /* chips são apresentação; nunca quebram o painel */ }
 
       // Documentos importados que ainda não foram conferidos (qualquer tipo)
       const pendingDocs = (db.documentos || []).filter(d => d.revisaoEstruturada !== 'confirmada_pelo_usuario');
@@ -12454,7 +12574,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
     (function initV20() {
       // letra maior persistida
       const btnLetra = document.getElementById('btn-letra-maior');
-      const applyLetra = on => { document.documentElement.classList.toggle('letra-maior', !!on); if (btnLetra) { btnLetra.setAttribute('aria-pressed', String(!!on)); btnLetra.textContent = on ? '🔎 Letra normal' : '🔎 Letra maior'; } };
+      const applyLetra = on => { document.documentElement.classList.toggle('letra-maior', !!on); if (btnLetra) { btnLetra.setAttribute('aria-pressed', String(!!on)); const lt = document.getElementById('btn-letra-texto'); if (lt) lt.textContent = on ? 'Acessibilidade / Letra normal' : 'Acessibilidade / Letra maior'; } };
       let letra = false; try { letra = localStorage.getItem('meu_prontuario_letra_maior') === '1'; } catch(_){}
       applyLetra(letra);
       btnLetra?.addEventListener('click', () => { letra = !letra; try { localStorage.setItem('meu_prontuario_letra_maior', letra ? '1' : '0'); } catch(_){} applyLetra(letra); });
@@ -12727,6 +12847,34 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       if (busca) { let buscaTimer = null;
         busca.addEventListener('input', () => { clearTimeout(buscaTimer);
           buscaTimer = setTimeout(() => renderGlobalSearch(busca.value), 120); }); }
+      // v20.40 — microfone da busca: fala vira texto da busca global;
+      // sem suporte no navegador, explica e foca o campo (nada morto).
+      const micBusca = document.getElementById('btn-busca-voz');
+      if (micBusca) micBusca.addEventListener('click', () => {
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) {
+          showToast('Este navegador não suporta busca por voz. Toque no campo e digite o que procura.', 'warning');
+          if (busca) busca.focus();
+          return;
+        }
+        const rec = new Recognition();
+        rec.lang = 'pt-BR'; rec.interimResults = false; rec.maxAlternatives = 1;
+        micBusca.classList.add('listening');
+        rec.onresult = (ev) => {
+          const said = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+          if (said && busca) { busca.value = said; busca.dispatchEvent(new Event('input', { bubbles: true })); }
+        };
+        rec.onend = () => micBusca.classList.remove('listening');
+        rec.onerror = () => { micBusca.classList.remove('listening');
+          showToast('Não consegui ouvir. Toque no microfone e fale de novo, ou digite no campo.', 'warning'); };
+        try { rec.start(); } catch (_) { micBusca.classList.remove('listening'); }
+      });
+      // Foto da Dra. Di na ação rápida: mesma imagem já embutida no menu.
+      try {
+        const fonte = document.querySelector('.dra-di-menu-img');
+        const alvo = document.querySelector('.acao-dra-foto');
+        if (fonte && alvo) alvo.src = fonte.src;
+      } catch (_) {}
       try { updatePendenciasBadge(); } catch (e) { /* selo é apresentação */ }
     })();
 
