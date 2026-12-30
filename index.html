@@ -12,7 +12,7 @@
   <meta name="description" content="Organizador pessoal de informações e documentos de saúde." />
   <script>/* v20.33 — FONTE ÚNICA da versão do app: login, Perfil, rodapé e
      aviso de atualização leem daqui, para nunca desencontrarem. */
-  window.MP360_VERSAO='20.42';
+  window.MP360_VERSAO='20.44';
   window.mp360PreencherVersao=function(){document.querySelectorAll('[data-versao-app]').forEach(function(el){el.textContent=window.MP360_VERSAO;});};
   document.addEventListener('DOMContentLoaded',window.mp360PreencherVersao);</script>
     <title>Meu Prontuário 360 — Organizador Pessoal de Saúde</title>
@@ -2293,6 +2293,17 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
   html.letra-maior #bottom-nav button[data-tab] .bn-label{font-size:16px !important}
 }
 </style>
+
+<style id="mp43-style">
+/* v20.43 — ícones de linha nos botões de voz (48x48 já garantidos) */
+#btn-voice-input svg,#btn-voice-output svg{display:block;flex:none}
+#btn-voice-input{color:#1450b4}
+#btn-voice-output{color:#33465f}
+#btn-voice-output[aria-pressed="true"]{background:#1450b4;color:#fff;border-color:#1450b4}
+#btn-voice-input.listening{background:#ffe4e6;color:#c2263d;border-color:#f3b3bd}
+#btn-voice-input:disabled,#btn-voice-output:disabled{opacity:.55}
+.rev-remove{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+</style>
 </head>
 <body>
   <div id="splash" aria-hidden="true" style="background:#fff"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAGkATsDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiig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" alt="Meu Prontuário 360" style="width:min(78vw,340px);border-radius:24px" /></div>
@@ -2391,7 +2402,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       
       <div class="header-actions">
         <button type="button" class="header-iconbtn" id="btn-pendencias" aria-label="Pendências" aria-expanded="false" aria-controls="pendencias-panel"><svg class="sino-linha" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="header-badge" id="pendencias-badge" hidden>0</span></button>
-        <button type="button" class="header-iconbtn" id="btn-header-perfil" aria-label="Ir para o Perfil"></button>
+        <button type="button" class="header-iconbtn" id="btn-header-perfil" aria-label="Ir para o Perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></button>
       </div>
       <div class="privacy-badge">
         <strong>Protótipo pessoal:</strong> armazenamento local • não utilizar com dados reais
@@ -3278,19 +3289,29 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
               <input type="text" id="med-medico" placeholder="Ex: Dr. Carlos Mendes" />
             </div>
             <div class="form-group">
-              <label for="med-inicio">Data de Início *</label>
-              <input type="date" id="med-inicio" required />
+              <label for="med-inicio">Quando começou (dia/mês/ano)</label>
+              <input type="date" id="med-inicio" />
+              <small style="color:var(--text-muted);">Se não souber a data, deixe vazio — fica "não consta", sem inventar.</small>
             </div>
             <div class="form-group">
-              <label for="med-termino">Data Prevista de Término (vazio = uso contínuo)</label>
+              <label for="med-termino">Término previsto, se tiver (dia/mês/ano)</label>
               <input type="date" id="med-termino" />
             </div>
             <div class="form-group">
-              <label for="med-status">Status do Tratamento</label>
+              <label for="med-status">Condição do remédio</label>
               <select id="med-status">
-                <option value="ativo">Em Uso</option>
-                <option value="concluido">Concluído</option>
+                <option value="em-uso">Em uso</option>
+                <option value="continuo">Uso contínuo (sem data de fim)</option>
+                <option value="parou">Parou de tomar</option>
               </select>
+            </div>
+            <div class="form-group" id="med-parou-group" style="display:none;">
+              <label for="med-parou">Quando parou (dia/mês/ano)</label>
+              <input type="date" id="med-parou" />
+            </div>
+            <div class="form-group" id="med-motivo-parada-group" style="display:none;">
+              <label for="med-motivo-parada">Motivo da parada (opcional)</label>
+              <input type="text" id="med-motivo-parada" placeholder="Ex.: médico suspendeu, efeito colateral" />
             </div>
             <div class="form-group full">
               <label for="med-obs">Observações / Efeitos / Instruções</label>
@@ -3321,7 +3342,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Meus remédios em uso e concluídos</h3>
+          <h3 class="card-title">Meus remédios: em uso, contínuos e que parou</h3>
         </div>
         <div id="list-meds" class="records-list"></div>
       </div>
@@ -3507,7 +3528,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
               <div class="btn-group" style="margin:.3rem 0;"><a class="btn btn-secondary btn-sm" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">1⃣ Abrir AI Studio e criar a chave ↗</a><button type="button" class="btn btn-secondary btn-sm" id="btn-paste-gemini-key">Colar chave copiada</button></div>
               <input type="password" id="ai-gemini-key" placeholder="2⃣ Cole sua chave aqui" autocomplete="off" />
               <small style="color:var(--text-muted);">Crie grátis em aistudio.google.com/apikey. <strong>Atenção ao plano gratuito:</strong> nos termos do Google, o conteúdo enviado na cota gratuita pode ser usado para melhorar os produtos deles e revisores humanos podem lê-lo (desconectado da sua conta), e o próprio Google orienta <strong>não enviar informação sensível</strong> nesse plano. Por isso este app envia só um <strong>resumo estruturado mínimo</strong> — sem nome, CPF, nascimento, telefone, sem texto de PDF e sem o histórico da conversa — mas continua sendo dado de saúde. Se você não aceita isso, use o modo local, que não envia nada. Fatos críticos (alergia, emergência, discrepância) continuam respondidos localmente.</small>
-              <label style="display:flex;gap:.5rem;align-items:flex-start;margin-top:.5rem;"><input type="checkbox" id="ai-gemini-consent" style="margin-top:.2rem;" /> <span>Entendi o aviso acima e autorizo enviar esse resumo mínimo ao Google quando eu usar este modo, neste aparelho.</span></label>
+              <label style="display:flex;gap:.5rem;align-items:flex-start;margin-top:.5rem;"><input type="checkbox" id="ai-gemini-consent" style="margin-top:.2rem;" /> <span>Entendi o aviso acima e autorizo enviar esse resumo mínimo ao Google quando eu usar este modo nesta conta, com a chave guardada neste aparelho.</span></label>
               <div class="btn-group" style="margin-top:.4rem;"><button type="button" class="btn btn-secondary btn-sm" id="btn-save-gemini-key">Salvar chave neste aparelho</button><button type="button" class="btn btn-secondary btn-sm" id="btn-preview-gemini">Ver exatamente o que será enviado</button><button type="button" class="btn btn-secondary btn-sm" id="btn-test-gemini">Testar conexão</button><button type="button" class="btn btn-secondary btn-sm" id="btn-delete-gemini-key">Apagar chave</button></div>
               <small style="color:var(--text-muted);">O teste de conexão envia só a palavra de teste ao Google — nenhum dado do prontuário. A chave nunca vai no código do app, então compartilhar o arquivo não compartilha a sua chave; ela fica neste aparelho e dentro do backup criptografado, protegida pela senha.</small>
               <pre id="ai-gemini-preview" style="display:none;white-space:pre-wrap;word-break:break-word;background:var(--bg-secondary,#f4f4f5);padding:.6rem;border-radius:.5rem;margin-top:.5rem;font-size:.8rem;max-height:16rem;overflow:auto;"></pre>
@@ -3519,12 +3540,24 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
           </div>
           <div class="form-group" style="margin:.8rem 0;padding:.85rem;border:1px solid var(--border-color,#d1d5db);border-radius:10px;">
             <strong>Privacidade: local por padrão — nuvem só com sua chave e sua escolha</strong>
-            <p style="margin:.35rem 0 0;color:var(--text-muted);">Nos modos Automático, Motor Integrado e Ollama/LM Studio, nada sai do aparelho. O modo de raciocínio avançado só funciona se você colar sua própria chave gratuita, marcar o consentimento e selecioná-lo; aí a pergunta e um resumo estruturado mínimo (sem nome/CPF/nascimento/telefone, sem texto de PDF e sem histórico da conversa) vão ao Google. No plano gratuito, os termos do Google permitem uso do conteúdo para melhorar produtos e leitura por revisores humanos, e orientam não enviar informação sensível — o aviso completo fica junto do campo da chave. A chave fica salva neste aparelho e viaja dentro do backup criptografado, protegida pela senha do backup; pode ser apagada no botão próprio.</p>
+            <p style="margin:.35rem 0 0;color:var(--text-muted);">Nos modos Automático, Motor Integrado e Ollama/LM Studio, nada sai do aparelho. O modo de raciocínio avançado só funciona com sua própria chave gratuita guardada neste aparelho, consentimento confirmado em cada conta e modo selecionado; aí a pergunta e um resumo estruturado mínimo (sem nome/CPF/nascimento/telefone, sem texto de PDF e sem histórico da conversa) vão ao Google. No plano gratuito, os termos do Google permitem uso do conteúdo para melhorar produtos e leitura por revisores humanos, e orientam não enviar informação sensível — o aviso completo fica junto do campo da chave. A chave fica salva neste aparelho e viaja dentro do backup criptografado, protegida pela senha do backup; pode ser apagada no botão próprio.</p>
             <div class="form-grid" style="margin-top:.65rem;">
               <div><small>Uso de API neste mês</small><div id="ai-cloud-usage" style="font-weight:700;">0 chamadas • R$ 0,00</div></div>
               <div><small>Tentativas externas bloqueadas</small><div id="ai-cloud-blocked" style="font-weight:700;">0</div></div>
               <div><small>Consultas locais neste mês</small><div id="ai-local-usage" style="font-weight:700;">0</div></div>
             </div>
+          </div>
+          <div class="form-group" id="ai-voz-group" style="margin:.8rem 0;padding:.85rem;border:1px solid var(--border-color,#d1d5db);border-radius:10px;">
+            <strong>Voz da Dra. Di</strong>
+            <p id="ai-voz-status" style="margin:.35rem 0;color:var(--text-muted);" aria-live="polite">Procurando a voz feminina em português mais natural deste aparelho…</p>
+            <div id="ai-voz-seletor" hidden>
+              <label for="ai-voz-select">Escolher outra voz deste aparelho</label>
+              <select id="ai-voz-select" style="min-height:48px;width:100%;"></select>
+            </div>
+            <div class="btn-group" style="margin-top:.6rem;">
+              <button type="button" class="btn btn-secondary" id="btn-ouvir-voz-dra-di" style="min-height:48px;">Ouvir a voz da Dra. Di</button>
+            </div>
+            <small style="color:var(--text-muted);display:block;margin-top:.45rem;">A voz é a do próprio aparelho, sem custo. Sua escolha fica guardada só neste aparelho e não sobe para a nuvem.</small>
           </div>
           <small style="color:var(--text-muted); display:block; margin-top:0.4rem;">
             * Ollama ou LM Studio precisam estar instalados no mesmo dispositivo onde são executados. Em Android, <code>localhost</code> aponta para o próprio celular. O motor integrado funciona sem instalação adicional.
@@ -3536,6 +3569,11 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
           </div>
         </details>
 
+        <div id="ai-chave-aparelho-aviso" hidden style="flex:none;margin:.8rem 0;padding:.9rem;border:1px solid #93c5fd;border-radius:12px;background:#eff6ff;">
+          <strong>Chave da Dra. Di deste aparelho</strong>
+          <p style="margin:.4rem 0;">Esta conta ainda não confirmou o uso da chave já configurada neste aparelho. Se você confirmar, o modo avançado fica pronto sem colar a chave de novo, e um resumo mínimo do prontuário desta conta pode ir ao Google quando você perguntar. A chave não vai para a nuvem; em outro aparelho, configure uma vez ou restaure sua cópia de segurança criptografada.</p>
+          <div class="btn-group"><button type="button" class="btn btn-primary btn-sm" id="btn-ai-usar-chave-aparelho">Usar a chave deste aparelho nesta conta</button><button type="button" class="btn btn-secondary btn-sm" id="btn-ai-nao-usar-chave-aparelho">Não usar nesta conta</button></div>
+        </div>
         <div class="chat-suggestions" id="chat-suggestions">
           <button type="button" class="chip" onclick="askSuggestion('Quais remédios eu tomo atualmente?')">Quais remédios eu tomo?</button>
           <button type="button" class="chip" onclick="askSuggestion('Quando foi minha última consulta?')">Última consulta</button>
@@ -3556,8 +3594,8 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
 
         <form id="form-chat" class="chat-input-row">
           <input type="text" id="chat-input" placeholder="Pergunte aqui..." required />
-          <button type="button" class="btn btn-secondary" id="btn-voice-input" title="Perguntar por voz" aria-label="Perguntar por voz"></button>
-          <button type="button" class="btn btn-secondary" id="btn-voice-output" title="Ouvir as respostas" aria-label="Ouvir as respostas" aria-pressed="false"></button>
+          <button type="button" class="btn btn-secondary" id="btn-voice-input" title="Perguntar por voz" aria-label="Perguntar por voz"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button type="button" class="btn btn-secondary" id="btn-voice-output" title="Ouvir as respostas" aria-label="Ouvir as respostas" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
           <button type="submit" class="btn btn-primary">Enviar</button>
         </form>
       </div>
@@ -3863,13 +3901,38 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       if (typeof err === 'string') return err;
       return (err && err.message) ? err.message : String(err);
     }
+    /* v20.44 — condição do remédio: em uso / uso contínuo / parou.
+       Registro antigo continua válido: ativo sem término era "uso contínuo"
+       no rótulo antigo; concluído/suspenso vira "parou" sem inventar data. */
+    function medCondicao(m) {
+      if (!m) return 'em-uso';
+      const c = normalizeQuestion(m.condicao || '');
+      if (c === 'continuo' || c === 'uso continuo') return 'continuo';
+      if (c === 'parou' || c === 'parado') return 'parou';
+      if (c === 'em uso' || c === 'em-uso') return 'em-uso';
+      const st = normalizeQuestion(m.status || 'ativo');
+      if (/(concluido|finalizado|suspenso|pausado|cancelado|interrompido|encerrado|parou)/.test(st)) return 'parou';
+      if (/continuo/.test(st)) return 'continuo';
+      if (m.termino && String(m.termino).slice(0,10) >= todayISO()) return 'em-uso';
+      if (m.termino && String(m.termino).slice(0,10) < todayISO()) return 'parou';
+      return 'continuo';
+    }
+    function medCondicaoLabel(m) {
+      return { 'em-uso': 'Em uso', 'continuo': 'Uso contínuo', 'parou': 'Parou de tomar' }[medCondicao(m)];
+    }
+    function medPeriodoTexto(m) {
+      const c = medCondicao(m);
+      const desde = m.inicio ? 'desde ' + formatDateBR(m.inicio) : 'início não consta';
+      if (c === 'continuo') return 'Uso contínuo, ' + desde + ', sem data de fim';
+      if (c === 'parou') return 'Parou' + (m.parouEm ? ' em ' + formatDateBR(m.parouEm) : ' (data da parada não consta)')
+        + (m.motivoParada ? ' — ' + m.motivoParada : '') + '; tinha começado ' + (m.inicio ? 'em ' + formatDateBR(m.inicio) : '(início não consta)');
+      return 'Em uso, ' + desde + (m.termino ? ', término previsto em ' + formatDateBR(m.termino) : '');
+    }
     // Um único critério para "tratamento em uso" em toda a aplicação
     function isMedActive(m) {
       if (!m) return false;
-      const st = normalizeQuestion(m.status || 'ativo');
-      if (/(concluido|finalizado|suspenso|pausado|cancelado|interrompido|encerrado)/.test(st)) return false;
-      // término já vencido: não afirmar que está em uso
-      if (m.termino && /^\d{4}-\d{2}-\d{2}/.test(String(m.termino)) && String(m.termino).slice(0,10) < todayISO()) return false;
+      if (medCondicao(m) === 'parou') return false;
+      if (medCondicao(m) === 'em-uso' && m.termino && /^\d{4}-\d{2}-\d{2}/.test(String(m.termino)) && String(m.termino).slice(0,10) < todayISO()) return false;
       return true;
     }
     // Data válida e não futura (registro com data duvidosa não sustenta afirmação)
@@ -4606,7 +4669,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         <td><input type="number" step="any" class="rev-min" value="${item.refMin !== null && item.refMin !== undefined ? escapeHTML(item.refMin) : ''}" placeholder="Mínimo" /></td>
         <td><input type="number" step="any" class="rev-max" value="${item.refMax !== null && item.refMax !== undefined ? escapeHTML(item.refMax) : ''}" placeholder="Máximo" /></td>
         <td><span class="badge ${status.badgeClass} rev-status-badge">${escapeHTML(status.label)}</span></td>
-        <td><button type="button" class="btn btn-danger btn-sm rev-remove" title="Remover linha"></button></td>
+        <td><button type="button" class="btn btn-danger btn-sm rev-remove" title="Remover linha" aria-label="Remover linha"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td>
       `;
 
       const updateRowStatus = () => {
@@ -5167,7 +5230,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         img.alt = '';
         btn.appendChild(img);
       } else {
-        btn.textContent = '';
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
       }
     }
 
@@ -5446,7 +5509,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         mk('rev-vac-local', [item.local, item.lote ? 'Lote ' + item.lote : ''].filter(Boolean).join(' • ')));
       const tdBtn = document.createElement('td');
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'btn btn-secondary btn-sm'; btn.textContent = '';
+      btn.type = 'button'; btn.className = 'btn btn-secondary btn-sm'; btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       btn.setAttribute('aria-label', 'Remover esta dose da conferência');
       btn.addEventListener('click', () => { tr.remove(); renderImportAudit((db.documentos || []).find(d => d.id === document.getElementById('review-doc-id').value)); });
       tdBtn.appendChild(btn); tr.appendChild(tdBtn);
@@ -5528,7 +5591,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
           </div>
           <div class="record-actions">
             <button class="btn btn-secondary btn-sm" data-act="editVacina" data-id="${escapeHTML(v.id)}">Editar</button>
-            <button class="btn btn-danger btn-sm" data-act="deleteVacina" data-id="${escapeHTML(v.id)}"><span aria-hidden="true"></span><span>Excluir</span></button>
+            <button class="btn btn-danger btn-sm" data-act="deleteVacina" data-id="${escapeHTML(v.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span>Excluir</span></button>
           </div>
         </div>
       `).join('');
@@ -5906,11 +5969,16 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         v.nome || v.vacina || 'Vacina', v.local,
         ['Vacina'].concat(v.dose ? [tlTexto(v.dose, 40)] : [])));
       (db.medicamentos || []).forEach(m => {
-        if (!m.inicio && !m.nome) return;
-        const selos = ['Remédio iniciado'];
-        if (m.status && m.status !== 'ativo') selos.push('Não está em uso');
-        add('remedio', 'remedios', 'medicamentos', m.id, m.inicio,
-          (m.nome || 'Remédio') + (m.dosagem ? ' ' + m.dosagem : ''), m.frequencia, selos);
+        if (!m.inicio && !m.nome && !m.parouEm) return;
+        const nome = (m.nome || 'Remédio') + (m.dosagem ? ' ' + m.dosagem : '');
+        (Array.isArray(m.periodos) ? m.periodos : []).forEach(p => {
+          if (p.inicio) add('remedio', 'remedios', 'medicamentos', m.id, p.inicio, nome, m.frequencia, ['Remédio iniciado', 'Período anterior']);
+          if (p.parouEm) add('remedio', 'remedios', 'medicamentos', m.id, p.parouEm, nome, p.motivo || '', ['Parou de tomar', 'Período anterior']);
+        });
+        const selos = ['Remédio iniciado', medCondicaoLabel(m)];
+        add('remedio', 'remedios', 'medicamentos', m.id, m.inicio, nome, m.frequencia, selos);
+        if (medCondicao(m) === 'parou' && m.parouEm)
+          add('remedio', 'remedios', 'medicamentos', m.id, m.parouEm, nome, m.motivoParada || '', ['Parou de tomar']);
       });
       (db.receitas || []).forEach(r => add('receita', 'remedios', 'medicamentos', r.id, r.data,
         'Receita' + (r.medico ? ' — ' + r.medico : ''), '',
@@ -6239,7 +6307,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
           </div>
           <div class="record-actions">
             <button class="btn btn-secondary btn-sm" data-act="editGlicemia" data-id="${escapeHTML(g.id)}">Editar</button>
-            <button class="btn btn-danger btn-sm" data-act="deleteGlicemia" data-id="${escapeHTML(g.id)}"><span aria-hidden="true"></span><span>Excluir</span></button>
+            <button class="btn btn-danger btn-sm" data-act="deleteGlicemia" data-id="${escapeHTML(g.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span>Excluir</span></button>
           </div>
         </div>`;
       });
@@ -6291,24 +6359,57 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
     });
     // Dra. Di: glicemia pontual, sem despejo (portão de segurança roda
     // antes, no chamador). Sem diagnóstico e sem ajustar dose.
+    // v20.43 — "taxa de glicose", "glicose", "açúcar no sangue",
+    // "glicemia" e "última medição" são o glicosímetro anotado, não o
+    // marcador de exame. Se houver os dois, distingue sem confundir.
+    function gliMarcadorExame() {
+      try {
+        const series = buildGroupedMarkerSeries();
+        for (const rows of series) {
+          const latest = rows[rows.length - 1];
+          if (latest && latest.key === 'glicemia') return latest;
+        }
+      } catch (_) {}
+      return null;
+    }
     function answerGlicemia(question) {
       const q = normalizeQuestion(question);
-      const quer = /(ultima|recente|atual).*(glicemia|glicose|medicao)|(glicemia|glicose).*(semana|ultimos|media|controle|hoje)|controle de glicemia|como esta (a )?minha (glicemia|glicose)|minha glicemia (essa|esta) semana/.test(q);
+      // Hemoglobina glicada/HbA1c é marcador de exame, não medição do aparelho.
+      if (/(hemoglobina glicada|hba1c|\ba1c\b|glicada)/.test(q)) return { matched: false, text: '' };
+      // Explicação/faixa de referência geral segue nas rotas próprias,
+      // salvo quando ele pergunta pelo valor dele.
+      const explicacao = /(o que (e|significa)|significado|para que serve|faixa (normal|de referencia)|valor (normal|de referencia)|referencia (normal|geral))/.test(q);
+      const dele = /(minha|meu|taxa|ultima|recente|atual|hoje|semana|media|controle|medicao|glicosimetro|aparelho)/.test(q);
+      if (explicacao && !dele) return { matched: false, text: '' };
+      const quer = /(taxa de glicose|glicose|glicemia|acucar( no sangue)?|glicosimetro|ultima medicao|medicao (recente|de hoje|do aparelho)|controle de glicemia)/.test(q);
       if (!quer) return { matched: false, text: '' };
       try { noteAITopic('controle de glicemia'); } catch (_) {}
+      const querExame = /(exame|laudo|laboratorio|coleta|resultado do exame|jejum do exame)/.test(q);
+      const querMedia = /(media|semana|ultimos|controle|como esta|como anda)/.test(q);
+      const marcador = gliMarcadorExame();
+      const linhaExame = marcador
+        ? `No exame de laboratório, o marcador ${marcador.label} mais recente é ${Number(marcador.value).toLocaleString('pt-BR', { maximumFractionDigits: 3 })}${marcador.unit && marcador.unit !== 'sem unidade' ? ' ' + marcador.unit : ''} em ${formatDateBR(marcador.date)}${marcador.examName ? ' (' + marcador.examName + ')' : ''} — isso é o exame, diferente da medição do glicosímetro.`
+        : '';
       const r = gliResumo();
-      if (!r.validas.length)
-        return { matched: true, text: 'No controle de glicemia ainda não consta nenhuma medição anotada com data e hora válidas.\nIsso não diz se sua glicemia está boa ou ruim — só que não foi anotada aqui. Você pode anotar no cartão “Controle de glicemia” do Início, e o exame de laboratório continua valendo na tela Exames.' };
+      if (!r.validas.length) {
+        const linhas = ['No controle de glicemia ainda não consta nenhuma medição do glicosímetro anotada com data e hora válidas.'];
+        if (linhaExame) linhas.push(linhaExame);
+        linhas.push('Não constar medição anotada não diz se sua glicemia está boa ou ruim — só que não foi anotada aqui. Você pode anotar no cartão “Controle de glicemia” do Início, logo depois de medir no aparelho.');
+        return { matched: true, text: linhas.join('\n') };
+      }
       const u = r.ultima;
-      const linhas = [`Sua última medição anotada: ${u.valor} mg/dL em ${gliQuando(u)} (${GLI_MOMENTOS[u.momento] || 'Outro momento'}).`];
+      const linhas = [];
+      if (querExame && linhaExame) linhas.push(linhaExame);
+      linhas.push(`Sua última medição do glicosímetro: ${u.valor} mg/dL em ${gliQuando(u)} (${GLI_MOMENTOS[u.momento] || 'Outro momento'}).`);
+      if (!querExame && linhaExame) linhas.push(linhaExame);
       if (r.media7) linhas.push(`Média dos últimos 7 dias: ${r.media7.media} mg/dL em ${r.media7.n} medição(ões).`);
-      else linhas.push('Nos últimos 7 dias não consta medição anotada.');
-      if (r.media30) linhas.push(`Média de 30 dias: ${r.media30.media} mg/dL em ${r.media30.n} medição(ões), com ${r.baixas30} abaixo de 70 e ${r.altas30} acima de 180.`);
+      else if (querMedia) linhas.push('Nos últimos 7 dias não consta medição anotada.');
+      if (querMedia && r.media30) linhas.push(`Média de 30 dias: ${r.media30.media} mg/dL em ${r.media30.n} medição(ões), com ${r.baixas30} abaixo de 70 e ${r.altas30} acima de 180.`);
       if (u.valor < 54) linhas.push('Valor abaixo de 54 é emergência: SAMU 192 agora, principalmente com confusão, suor frio, tremor forte ou desmaio.');
       else if (u.valor < 70) linhas.push('Abaixo de 70 é hipoglicemia: trate conforme a orientação do seu médico (em geral, carboidrato de ação rápida) e meça de novo em 15 minutos.');
       else if (u.valor > 300) linhas.push('Acima de 300: procure orientação médica hoje. Com náusea/vômito, dor na barriga, respiração rápida ou sonolência, pronto-socorro agora.');
       else if (u.valor > 250) linhas.push('Acima de 250: se repetir, procure orientação médica no mesmo dia.');
-      linhas.push('Média e última medição são organização dos seus registros, não diagnóstico nem ajuste de dose — sua meta pessoal quem define é o seu médico.');
+      linhas.push('Última medição e média são organização dos seus registros, não diagnóstico nem ajuste de dose — sua meta pessoal quem define é o seu médico.');
       return { matched: true, text: linhas.join('\n') };
     }
 
@@ -6371,7 +6472,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
           </div>
           <div class="record-actions">
             <button class="btn btn-secondary btn-sm" data-act="editConsulta" data-id="${escapeHTML(c.id)}">Editar</button>
-            <button class="btn btn-danger btn-sm" data-act="deleteConsulta" data-id="${escapeHTML(c.id)}"><span aria-hidden="true"></span><span>Excluir</span></button>
+            <button class="btn btn-danger btn-sm" data-act="deleteConsulta" data-id="${escapeHTML(c.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span>Excluir</span></button>
           </div>
         </div>
       `).join('');
@@ -7026,7 +7127,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       const meds = dated(db.medicamentos || []);
       const medsHtml = section('Medicamentos e tratamentos', meds.length ? table(['Medicamento', 'Dosagem', 'Como tomar / status'], meds.map(x => row([
         esc(clean(x.nome, 60) || 'Medicamento'), esc(clean(x.dosagem, 40) || '—'),
-        esc(clean([x.frequencia, x.status, x.inicio ? 'desde ' + formatDateBR(x.inicio) : '', x.termino ? 'até ' + formatDateBR(x.termino) : ''].filter(Boolean).join(' • '), 160) || '—')
+        esc(clean([x.frequencia, medPeriodoTexto(x)].filter(Boolean).join(' • '), 200) || '—')
       ]))) : empty('Nenhum medicamento registrado.'));
 
       const vacinas = dated(db.vacinas || []);
@@ -7081,7 +7182,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       pushList('CONSULTAS', consultas, x => `${formatDateBR(x.data)} | ${clean(x.medico || x.nome, 60) || 'Consulta'} | ${clean([x.especialidade, x.local, x.motivo || x.obs].filter(Boolean).join(' • '), 120)}`);
       pushList('INTERNAÇÕES', internacoes, x => `${formatDateBR(x.entrada || x.data)} a ${x.alta ? formatDateBR(x.alta) : 'em andamento'} | ${clean([x.hospital || x.local, x.motivo || x.diagnostico].filter(Boolean).join(' • '), 120)}`);
       pushList('PROCEDIMENTOS', procedimentos, x => `${formatDateBR(x.data)} | ${clean(x.nome, 70) || 'Procedimento'}`);
-      pushList('MEDICAMENTOS', meds, x => `${clean(x.nome, 60)} ${clean(x.dosagem, 40)} | ${clean(x.frequencia, 80)} | ${clean(x.status, 30)}`);
+      pushList('MEDICAMENTOS', meds, x => `${clean(x.nome, 60)} ${clean(x.dosagem, 40)} | ${clean(x.frequencia, 80)} | ${medPeriodoTexto(x)}`);
       pushList('VACINAS', vacinas, x => `${clean(x.nome, 60)} | ${clean(x.dose, 30)} | ${x.data ? formatDateBR(x.data) : 'data não informada'}`);
       lines.push('Documento compilado dos registros do aplicativo. Não substitui laudos originais nem orientação médica.');
       const fullText = lines.join('\n');
@@ -7089,7 +7190,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       const shortLines = [`Meu Prontuário 360 — Resumo para a consulta`, `Gerado em ${generated}`, ''];
       if (profile.length) profile.forEach(x => shortLines.push(`${x[0]}: ${x[1]}`));
       const activeMeds = meds.filter(x => { try { return isMedActive(x); } catch (_) { return false; } });
-      if (activeMeds.length) { shortLines.push('', 'MEDICAMENTOS EM USO'); activeMeds.forEach(x => shortLines.push(`  ${clean(x.nome, 60)} ${clean(x.dosagem, 40)} | ${clean(x.frequencia, 80)}`)); }
+      if (activeMeds.length) { shortLines.push('', 'MEDICAMENTOS EM USO'); activeMeds.forEach(x => shortLines.push(`  ${clean(x.nome, 60)} ${clean(x.dosagem, 40)} | ${clean(x.frequencia, 80)} | ${medPeriodoTexto(x)}`)); }
       const recentExams = examItems.slice(-3);
       if (recentExams.length) {
         shortLines.push('', 'EXAMES MAIS RECENTES');
@@ -7261,7 +7362,10 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
     document.getElementById('form-med').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('med-id').value;
+      const anterior = id ? (db.medicamentos || []).find(m => String(m.id) === String(id)) : null;
+      const condicao = document.getElementById('med-status').value;
       const item = {
+        ...(anterior || {}),
         id: id || generateId(),
         nome: document.getElementById('med-nome').value.trim(),
         dosagem: document.getElementById('med-dosagem').value.trim(),
@@ -7269,12 +7373,23 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         horarios: parseMedHorarios(document.getElementById('med-horarios').value),
         medico: document.getElementById('med-medico').value.trim(),
         inicio: document.getElementById('med-inicio').value,
-        termino: document.getElementById('med-termino').value,
-        status: document.getElementById('med-status').value,
+        termino: condicao === 'continuo' ? '' : document.getElementById('med-termino').value,
+        condicao,
+        status: condicao === 'parou' ? 'concluido' : 'ativo',
+        parouEm: condicao === 'parou' ? (document.getElementById('med-parou').value || todayISO()) : '',
+        motivoParada: condicao === 'parou' ? document.getElementById('med-motivo-parada').value.trim() : '',
+        periodos: Array.isArray(anterior && anterior.periodos) ? [...anterior.periodos] : [],
         obs: document.getElementById('med-obs').value.trim()
       };
-
-      if (item.termino && item.inicio && item.termino < item.inicio) return showToast('A data de término não pode ser anterior à de início.', 'error');
+      // Retomada: preserva o período anterior e registra a nova data de início
+      if (anterior && medCondicao(anterior) === 'parou' && condicao !== 'parou') {
+        item.periodos.push({ inicio: anterior.inicio || '', parouEm: anterior.parouEm || '', motivo: anterior.motivoParada || '' });
+        if (!item.inicio || (anterior.parouEm && item.inicio <= anterior.parouEm)) item.inicio = todayISO();
+      }
+      if (item.parouEm && item.inicio && item.parouEm < item.inicio
+          && !confirm('A data que parou está antes da data que começou. Salvar assim mesmo? Você pode corrigir depois editando o remédio.')) return;
+      if (item.termino && item.inicio && item.termino < item.inicio
+          && !confirm('O término previsto está antes do início. Salvar assim mesmo?')) return;
       const horariosRaw = document.getElementById('med-horarios').value.trim();
       if (horariosRaw && !item.horarios.length) return showToast('Não entendi os horários do lembrete. Use o formato 08:00, 20:00 (também aceito 8h e 8h30).', 'error');
       upsertRecord('medicamentos', item, id);
@@ -7283,17 +7398,47 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         resetFormMed();
         renderMeds();
         renderDashboard();
-        showToast(id ? 'Medicamento atualizado!' : 'Medicamento registrado!');
+        showToast(item.condicao === 'parou' ? 'Registrado: parou de tomar. Saiu dos remédios em uso, sem apagar o histórico.' : id ? 'Medicamento atualizado!' : 'Medicamento registrado!');
       }
     });
 
+    function medToggleParou() {
+      const parou = document.getElementById('med-status').value === 'parou';
+      document.getElementById('med-parou-group').style.display = parou ? '' : 'none';
+      document.getElementById('med-motivo-parada-group').style.display = parou ? '' : 'none';
+      document.getElementById('med-termino').closest('.form-group').style.display =
+        document.getElementById('med-status').value === 'continuo' ? 'none' : '';
+    }
+    document.getElementById('med-status').addEventListener('change', medToggleParou);
     function resetFormMed() {
       resetEntityForm({ formId: 'form-med', idField: 'med-id', titleId: 'title-form-med', defaultTitle: 'Registrar Tratamento / Medicamento', cancelId: 'cancel-med' });
+      document.getElementById('med-status').value = 'em-uso';
+      document.getElementById('med-parou').value = '';
+      document.getElementById('med-motivo-parada').value = '';
+      medToggleParou();
     }
     document.getElementById('cancel-med').addEventListener('click', resetFormMed);
 
     function editMed(id) {
-      populateEntityForm({ collection: 'medicamentos', id, fields: {'med-nome': 'nome', 'med-dosagem': 'dosagem', 'med-frequencia': 'frequencia', 'med-horarios': 'horarios', 'med-medico': 'medico', 'med-inicio': 'inicio', 'med-termino': 'termino', 'med-status': 'status', 'med-obs': 'obs'}, titleId: 'title-form-med', titleText: 'Editar Medicamento', cancelId: 'cancel-med' });
+      populateEntityForm({ collection: 'medicamentos', id, fields: {'med-nome': 'nome', 'med-dosagem': 'dosagem', 'med-frequencia': 'frequencia', 'med-horarios': 'horarios', 'med-medico': 'medico', 'med-inicio': 'inicio', 'med-termino': 'termino', 'med-parou': 'parouEm', 'med-motivo-parada': 'motivoParada', 'med-obs': 'obs'}, titleId: 'title-form-med', titleText: 'Editar Medicamento', cancelId: 'cancel-med' });
+      const m = (db.medicamentos || []).find(x => String(x.id) === String(id));
+      document.getElementById('med-status').value = medCondicao(m);
+      medToggleParou();
+    }
+    function pararMed(id) {
+      const m = (db.medicamentos || []).find(x => String(x.id) === String(id)); if (!m) return;
+      if (!confirm('Registrar que parou de tomar ' + (m.nome || 'este remédio') + ' hoje? Ele sai dos remédios em uso e dos lembretes, sem apagar o histórico.')) return;
+      const motivo = prompt('Motivo da parada (opcional — pode deixar vazio):', '') || '';
+      m.condicao = 'parou'; m.status = 'concluido'; m.parouEm = todayISO(); m.motivoParada = motivo.trim();
+      if (saveDatabase()) { renderMeds(); renderDashboard(); showToast('Registrado: parou de tomar hoje. Histórico preservado.'); }
+    }
+    function retomarMed(id) {
+      const m = (db.medicamentos || []).find(x => String(x.id) === String(id)); if (!m) return;
+      if (!confirm('Retomar ' + (m.nome || 'este remédio') + ' a partir de hoje? O período anterior fica guardado no histórico.')) return;
+      if (!Array.isArray(m.periodos)) m.periodos = [];
+      m.periodos.push({ inicio: m.inicio || '', parouEm: m.parouEm || '', motivo: m.motivoParada || '' });
+      m.condicao = 'em-uso'; m.status = 'ativo'; m.inicio = todayISO(); m.parouEm = ''; m.motivoParada = ''; m.termino = '';
+      if (saveDatabase()) { renderMeds(); renderDashboard(); showToast('Retomada registrada a partir de hoje.'); }
     }
 
     function deleteMed(id) {
@@ -7459,7 +7604,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
     function exportRemindersICS() {
       const today = todayISO();
       const items = [];
-      (db.medicamentos || []).filter(m => isMedActive(m) && (!m.termino || m.termino >= today)).forEach(m => {
+      (db.medicamentos || []).filter(m => isMedActive(m)).forEach(m => {
         parseMedHorarios(m.horarios).forEach(hora => items.push({ med: m, hora }));
       });
       if (!items.length) return showToast('Cadastre horários nos medicamentos antes de exportar.', 'warning');
@@ -7471,7 +7616,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         const startDay = med.inicio && med.inicio > today ? med.inicio : today;
         const start = new Date(`${startDay}T${hora}:00`);
         const end = new Date(start.getTime() + 5 * 60 * 1000);
-        const rrule = 'RRULE:FREQ=DAILY' + (med.termino ? `;UNTIL=${med.termino.replace(/-/g, '')}T235959` : '');
+        const rrule = 'RRULE:FREQ=DAILY' + (medCondicao(med) === 'em-uso' && med.termino ? `;UNTIL=${med.termino.replace(/-/g, '')}T235959` : '');
         ics += ['BEGIN:VEVENT', `UID:lembrete-${med.id}-${hora.replace(':', '')}@meuprontuario360`, `DTSTAMP:${stamp}`,
           `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, rrule,
           `SUMMARY:Tomar ${esc(med.nome)} ${esc(med.dosagem || '')}`,
@@ -7511,33 +7656,36 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
         container.innerHTML = '<div class="empty-state">Nenhum medicamento cadastrado <strong>neste aparelho</strong>.<br>Se você já cadastrou em outro aparelho (ex.: notebook), os dados não vêm sozinhos: exporte o backup criptografado lá (aba Backup) e restaure aqui. Ou cadastre o primeiro medicamento no formulário acima.</div>';
         return;
       }
-      const sorted = [...db.medicamentos].sort((a, b) => {
-        if (a.status === b.status) return (b.inicio || '').localeCompare(a.inicio || '');
-        return a.status === 'ativo' ? -1 : 1;
-      });
+      const ordemCond = { 'continuo': 0, 'em-uso': 1, 'parou': 2 };
+      const sorted = [...db.medicamentos].sort((a, b) =>
+        (ordemCond[medCondicao(a)] - ordemCond[medCondicao(b)])
+        || String(b.inicio || '').localeCompare(String(a.inicio || '')));
 
       renderNextReminders();
       container.innerHTML = sorted.map(m => {
         const isAtivo = isMedActive(m);
-        const venceu = isAtivo && m.termino && m.termino < todayISO();
+        const cond = medCondicao(m);
+        const venceu = cond === 'em-uso' && m.termino && m.termino < todayISO();
         return `
           <div class="record-item ${isAtivo ? 'status-active' : 'status-done'}">
             <div class="record-content">
               <div class="record-header">
                 <span class="record-title">${escapeHTML(m.nome)} — ${escapeHTML(m.dosagem)}</span>
-                <span class="badge ${isAtivo ? 'badge-success' : 'badge-muted'}">
-                  ${isAtivo ? 'Em Uso' : 'Concluído'}
+                <span class="badge ${cond === 'continuo' ? 'badge-success' : isAtivo ? 'badge-success' : 'badge-muted'}" ${cond === 'continuo' ? 'style="font-weight:800;"' : ''}>
+                  ${medCondicaoLabel(m)}
                 </span>
-                ${venceu ? '<span class="badge badge-warning">Término previsto já passou — atualize o status</span>' : ''}
+                ${venceu ? '<span class="badge badge-warning">Término previsto já passou — confira a condição</span>' : ''}
               </div>
               <div class="record-meta">
-                <strong>Frequência:</strong> ${escapeHTML(m.frequencia)}${(m.horarios && m.horarios.length) ? ` | Lembrete: ${escapeHTML(m.horarios.join(', '))}` : ''} |
-                Início: ${formatDateBR(m.inicio)} ${m.termino ? `• Término: ${formatDateBR(m.termino)}` : '• Uso contínuo'}
-                ${m.medico ? ` | ‍${escapeHTML(m.medico)}` : ''}
+                <strong>Frequência:</strong> ${escapeHTML(m.frequencia)}${isAtivo && m.horarios && m.horarios.length ? ` | Lembrete: ${escapeHTML(m.horarios.join(', '))}` : ''}<br>
+                ${escapeHTML(medPeriodoTexto(m))}
+                ${(Array.isArray(m.periodos) && m.periodos.length) ? `<br>Período(s) anterior(es): ${m.periodos.map(p => `${p.inicio ? formatDateBR(p.inicio) : 'início não consta'} a ${p.parouEm ? formatDateBR(p.parouEm) : 'parada não consta'}${p.motivo ? ' (' + escapeHTML(p.motivo) + ')' : ''}`).join(' • ')}` : ''}
+                ${m.medico ? `<br>${escapeHTML(m.medico)}` : ''}
               </div>
               ${m.obs && normalizeQuestion(m.obs) !== normalizeQuestion(m.frequencia || '') ? `<div class="record-notes">${escapeHTML(m.obs)}</div>` : ''}
             </div>
             <div class="record-actions">
+              ${isAtivo ? `<button class="btn btn-secondary btn-sm" data-act="pararMed" data-id="${escapeHTML(m.id)}">Parei de tomar</button>` : `<button class="btn btn-secondary btn-sm" data-act="retomarMed" data-id="${escapeHTML(m.id)}">Retomar</button>`}
               <button class="btn btn-secondary btn-sm" data-act="editMed" data-id="${escapeHTML(m.id)}">Editar</button>
               <button class="btn btn-danger btn-sm" data-act="deleteMed" data-id="${escapeHTML(m.id)}">Excluir</button>
             </div>
@@ -8867,11 +9015,11 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
             ${notaConteudo}
             <details class="doc-details"><summary>Detalhes</summary><div>${detalhes}</div></details>
             <div class="doc-actions">
-              ${doc.arquivo ? `<button type="button" class="doc-btn doc-btn-full doc-btn-primary" data-act="viewDocumento" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"></span><span>Abrir PDF</span></button>` : ''}
+              ${doc.arquivo ? `<button type="button" class="doc-btn doc-btn-full doc-btn-primary" data-act="viewDocumento" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></span><span>Abrir PDF</span></button>` : ''}
               ${precisaReleitura ? `<button type="button" class="doc-btn doc-btn-full doc-btn-retry" data-act="retryDocumentoRead" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true">↻</span><span>Tentar ler novamente</span></button>` : ''}
-              <button type="button" class="doc-btn${doc.arquivo ? '' : ' doc-btn-full doc-btn-primary'}" data-act="openExamReviewModal" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"></span><span>${isConfirmed ? 'Revisar novamente' : 'Conferir e cadastrar'}</span></button>
-              <button type="button" class="doc-btn${doc.arquivo ? '' : ' doc-btn-full'}" data-act="classifyExistingDocuments" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"></span><span>Categorizar</span></button>
-              <button type="button" class="doc-btn doc-btn-danger" data-act="deleteDocumento" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"></span><span>Excluir</span></button>
+              <button type="button" class="doc-btn${doc.arquivo ? '' : ' doc-btn-full doc-btn-primary'}" data-act="openExamReviewModal" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></span><span>${isConfirmed ? 'Revisar novamente' : 'Conferir e cadastrar'}</span></button>
+              <button type="button" class="doc-btn${doc.arquivo ? '' : ' doc-btn-full'}" data-act="classifyExistingDocuments" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.6"/></svg></span><span>Categorizar</span></button>
+              <button type="button" class="doc-btn doc-btn-danger" data-act="deleteDocumento" data-id="${escapeHTML(doc.id)}"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span>Excluir</span></button>
             </div>
           </article>
         `;
@@ -8953,18 +9101,74 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       const u=readAIUsage();u.blocked++;u.cloud=0;saveAIUsage(u);renderAIUsage();
       throw new Error(reason);
     }
+
+    /* v20.44 — chave da Dra. Di é do APARELHO, consentimento é por CONTA.
+       Criar conta ou entrar pela primeira vez neste aparelho já abre com a
+       chave configurada, sem colar de novo. A chave nunca vai para a nuvem
+       nem para o código; em outro aparelho, configurar uma vez ou restaurar
+       a cópia criptografada. Consentimento de uma conta nunca autoriza
+       enviar dado de outra. */
+    const AI_DEVICE_KEY='mp360_ai_aparelho_v1';
+    function aiContaAtual(){try{const x=JSON.parse(localStorage.getItem('mp360_plat_sessao')||'null');return (x&&x.user_id)?String(x.user_id):'sem-conta';}catch(_){return 'sem-conta';}}
+    function aiLerAparelho(){try{const o=JSON.parse(localStorage.getItem(AI_DEVICE_KEY)||'null');if(o&&typeof o==='object')return {chave:String(o.chave||''),modoPreferido:o.modoPreferido||'auto',atualizadoEm:Number(o.atualizadoEm)||0,consentimentos:o.consentimentos||{},modos:o.modos||{},migradoDe:o.migradoDe||''};}catch(_){}return null;}
+    function aiGravarAparelho(o){try{localStorage.setItem(AI_DEVICE_KEY,JSON.stringify(o));
+      if(o.chave)localStorage.setItem('meu_prontuario_gemini_key',o.chave);else localStorage.removeItem('meu_prontuario_gemini_key');
+      const c=aiContaAtual();
+      if(o.consentimentos[c]==='sim')localStorage.setItem('meu_prontuario_gemini_consent_v2','sim');else localStorage.removeItem('meu_prontuario_gemini_consent_v2');
+      localStorage.setItem('meu_prontuario_ai_mode',o.modos[c]||o.modoPreferido||'auto');}catch(_){}}
+    function aiMigrarAparelho(){
+      let o=aiLerAparelho(); if(o)return o;
+      const candidatos=[]; const legada=(localStorage.getItem('meu_prontuario_gemini_key')||'').trim();
+      if(legada)candidatos.push({chave:legada,ts:0,de:'configuração anterior deste aparelho'});
+      try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k===AI_DEVICE_KEY||k==='meu_prontuario_gemini_key')continue;
+        if(!/(gemini|chave.*ia|ai.*key)/i.test(k))continue; const v=(localStorage.getItem(k)||'').trim();
+        if(v.length<20||/\s/.test(v))continue;
+        const ts=Number(localStorage.getItem(k+'_ts')||localStorage.getItem(k+'_atualizado')||0)||0;
+        candidatos.push({chave:v,ts,de:'configuração anterior de uma conta neste aparelho'});}}catch(_){}
+      candidatos.sort((a,b)=>b.ts-a.ts);
+      const conta=aiContaAtual();
+      o={chave:candidatos.length?candidatos[0].chave:'',modoPreferido:localStorage.getItem('meu_prontuario_ai_mode')||'auto',
+         atualizadoEm:candidatos.length?candidatos[0].ts:0,consentimentos:{},modos:{},
+         migradoDe:candidatos.length>1?'mais de uma chave antiga neste aparelho; ficou a mais recente':(candidatos.length?candidatos[0].de:'')};
+      if(localStorage.getItem('meu_prontuario_gemini_consent_v2')==='sim')o.consentimentos[conta]='sim';
+      o.modos[conta]=o.modoPreferido;
+      aiGravarAparelho(o); return o;
+    }
+    function aiChaveAparelho(){return aiMigrarAparelho().chave.trim();}
+    function aiConsentimentoConta(){return aiMigrarAparelho().consentimentos[aiContaAtual()]||'';}
+    function aiModoConta(){const o=aiMigrarAparelho();const m=o.modos[aiContaAtual()]||o.modoPreferido||'auto';
+      return ['auto','builtin','ollama','lmstudio','gemini'].includes(m)?m:'auto';}
+    function aiDefinirConsentimento(sim){const o=aiMigrarAparelho();o.consentimentos[aiContaAtual()]=sim?'sim':'nao';aiGravarAparelho(o);}
+    function aiDefinirModoConta(modo){const o=aiMigrarAparelho();o.modos[aiContaAtual()]=modo;o.modoPreferido=modo;aiGravarAparelho(o);}
+    function aiSalvarChaveAparelho(chave){const o=aiMigrarAparelho();o.chave=chave;o.atualizadoEm=Date.now();o.migradoDe='';aiGravarAparelho(o);}
+    function aiApagarChaveAparelho(){const o=aiMigrarAparelho();o.chave='';o.consentimentos={};
+      Object.keys(o.modos).forEach(c=>{if(o.modos[c]==='gemini')o.modos[c]='auto';});
+      if(o.modoPreferido==='gemini')o.modoPreferido='auto';aiGravarAparelho(o);}
+    function aiAplicarConfigConta(){
+      const modo=aiModoConta();const el=document.getElementById('ai-mode');if(!el)return;
+      el.value=modo;
+      document.getElementById('ai-model-group').style.display=(modo==='builtin'||modo==='gemini'||modo==='auto')?'none':'flex';
+      document.getElementById('ai-gemini-group').style.display=modo==='gemini'?'flex':'none';
+      const cb=document.getElementById('ai-gemini-consent');if(cb)cb.checked=aiConsentimentoConta()==='sim';
+      renderGeminiStatus();renderAIUsage();
+    }
+    window.__mp360AiAparelho={conta:aiContaAtual,chave:aiChaveAparelho,consentimento:aiConsentimentoConta,modo:aiModoConta,aplicar:aiAplicarConfigConta,ler:aiMigrarAparelho};
+    window.addEventListener('mp360-conta-mudou',()=>setTimeout(aiAplicarConfigConta,0));
+    window.addEventListener('mp360-dono-mudou',()=>setTimeout(aiAplicarConfigConta,0));
     // v8.3 — status da ativação do modo avançado + modo lembrado ao reabrir
     function renderGeminiStatus(extra) {
       const el = document.getElementById('ai-gemini-status');
       if (!el) return;
-      const hasKey = !!(localStorage.getItem('meu_prontuario_gemini_key') || '').trim();
-      const consent = localStorage.getItem('meu_prontuario_gemini_consent_v2') === 'sim';
+      const hasKey = !!aiChaveAparelho();
+      const consent = aiConsentimentoConta() === 'sim';
+      const aviso=document.getElementById('ai-chave-aparelho-aviso');
+      if(aviso)aviso.hidden=!(hasKey&&aiModoConta()==='gemini'&&aiConsentimentoConta()==='');
       const mode = document.getElementById('ai-mode').value;
       let msg;
-      if (hasKey && consent && mode === 'gemini') msg = '<strong>Pronto:</strong> chave salva neste aparelho, consentimento marcado e modo avançado selecionado. É só perguntar.';
-      else if (hasKey && consent) msg = 'Chave salva e consentimento marcado. Falta só selecionar o modo Raciocínio avançado acima.';
-      else if (hasKey) msg = 'Chave salva neste aparelho. Falta marcar o consentimento abaixo (passo 3) para liberar o modo avançado.';
-      else msg = 'Ainda não ativado: 1) crie a chave no AI Studio, 2) cole e salve aqui, 3) marque o consentimento. Depois disso fica lembrado neste aparelho.';
+      if (hasKey && consent && mode === 'gemini') msg = '<strong>Pronto:</strong> chave deste aparelho ativa nesta conta, consentimento desta conta marcado e modo avançado selecionado. É só perguntar. A chave não vai para a nuvem.';
+      else if (hasKey && consent) msg = 'Chave deste aparelho salva e consentimento desta conta marcado. Falta só selecionar o modo Raciocínio avançado acima.';
+      else if (hasKey) msg = aiConsentimentoConta()==='nao' ? 'Chave deste aparelho salva, mas você escolheu não usar o modo avançado nesta conta. Para mudar, marque o consentimento abaixo.' : 'Chave deste aparelho já configurada para esta conta — falta só confirmar o uso dela nesta conta (aviso acima ou consentimento abaixo). Não precisa colar a chave de novo.';
+      else msg = 'Ainda não ativado neste aparelho: 1) crie a chave no AI Studio, 2) cole e salve aqui, 3) marque o consentimento. Depois, contas usadas neste aparelho já abrem configuradas; em outro aparelho, configure uma vez ou restaure a cópia criptografada.';
       el.innerHTML = msg + (extra ? `<div style="margin-top:.35rem;">${extra}</div>` : '');
       // v18.8 — chave já salva: esconde o campo de colar (parecia um segundo campo)
       const input = document.getElementById('ai-gemini-key');
@@ -8979,15 +9183,11 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
     document.getElementById('ai-mode').addEventListener('change', (e) => {
       document.getElementById('ai-model-group').style.display = (e.target.value === 'builtin' || e.target.value === 'gemini' || e.target.value === 'auto') ? 'none' : 'flex';
       document.getElementById('ai-gemini-group').style.display = e.target.value === 'gemini' ? 'flex' : 'none';
-      try { localStorage.setItem('meu_prontuario_ai_mode', e.target.value); } catch (_) {}
+      aiDefinirModoConta(e.target.value);
       renderGeminiStatus();
       renderAIUsage();
     });
-    (() => {
-      const saved = localStorage.getItem('meu_prontuario_ai_mode');
-      document.getElementById('ai-mode').value = ['auto','builtin','ollama','lmstudio','gemini'].includes(saved) ? saved : 'auto';
-    })();
-    document.getElementById('ai-mode').dispatchEvent(new Event('change'));
+    aiAplicarConfigConta();
     renderAIUsage();
 
     // Memória curta da conversa: permanece apenas enquanto esta página estiver aberta.
@@ -9191,7 +9391,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       ctx += `${allergyText}\nDetalhes de alergias: ${allergy.details || 'Sem detalhes registrados.'}\n`;
       ctx += `Condições crônicas: ${p.condicoes || 'Não informadas'}\nContato de emergência: ${p.emergencia || 'Não informado'}\n`;
       ctx += `\n=== MEDICAMENTOS CADASTRADOS ===\n`;
-      (db.medicamentos || []).forEach(m => { ctx += `- ${m.nome || 'Sem nome'} | ${m.dosagem || ''} | Frequência: ${m.frequencia || ''} | Status: ${isMedActive(m) ? 'em uso' : 'concluído'} | Início: ${formatDateBR(m.inicio)} | Término: ${formatDateBR(m.termino)} | Observações: ${m.obs || ''}\n`; });
+      (db.medicamentos || []).forEach(m => { ctx += `- ${m.nome || 'Sem nome'} | ${m.dosagem || ''} | Frequência: ${m.frequencia || ''} | Condição: ${medPeriodoTexto(m)} | Observações: ${m.obs || ''}\n`; });
       if (!(db.medicamentos || []).length) ctx += 'Nenhum medicamento cadastrado.\n';
       ctx += `\n=== RECEITAS ===\n`;
       (db.receitas || []).forEach(r => { ctx += `- ${formatDateBR(r.data)} | Médico: ${r.medico || '-'} | Medicamentos prescritos: ${r.meds || '-'} | Instruções: ${r.instrucoes || '-'}\n`; });
@@ -9338,7 +9538,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       };
       const p = db.perfil || {};
       add('Perfil', '', 'Dados pessoais e clínicos', [p.nome,p.nascimento,p.sexo,p.sangue,p.peso ? 'peso ' + p.peso + ' kg' : '',p.altura ? 'altura ' + p.altura + ' m' : '',p.alergias,p.condicoes,p.emergencia].filter(Boolean).join(' | '), 'Cadastro do perfil');
-      (db.medicamentos||[]).forEach(x=>add('Medicamento',x.inicio,x.nome,`${x.nome||''} ${x.dosagem||''} ${x.frequencia||''} ${x.obs||''} Status: ${isMedActive(x)?'em uso':'concluído'}`,'Módulo Medicamentos'));
+      (db.medicamentos||[]).forEach(x=>add('Medicamento',x.inicio,x.nome,`${x.nome||''} ${x.dosagem||''} ${x.frequencia||''} ${x.obs||''} Condição: ${medPeriodoTexto(x)}`,'Módulo Medicamentos'));
       (db.receitas||[]).forEach(x=>add('Receita',x.data,`Receita — ${x.medico||'médico não informado'}`,`${x.meds||''} ${x.instrucoes||''}`,'Módulo Receitas'));
       (db.consultas||[]).forEach(x=>add('Consulta',x.data,`Consulta — ${x.medico||'profissional não informado'}`,`${x.local||''} ${x.obs||''}`,'Módulo Consultas'));
       (db.exames||[]).forEach(x=>add('Exame',x.data,x.nome,`${x.nome||''} ${x.lab||''} ${x.resultados||''} ${x.obs||''}`,'Módulo Exames'));
@@ -9388,6 +9588,45 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
       return scored.slice(0,limit);
     }
 
+
+    /* v20.44 — Dra. Di: condição do remédio (início/contínuo/parada) pontual */
+    function answerMedCondicao(question) {
+      const q = normalizeQuestion(question);
+      const meds = db.medicamentos || [];
+      const achar = () => meds.find(m => {
+        const nome = normalizeQuestion(m.nome || '');
+        const primeiro = nome.split(' ')[0];
+        return nome && (q.includes(nome) || (primeiro.length > 3 && new RegExp('\\b' + primeiro + '\\b').test(q)));
+      });
+      if (/(uso continuo|remedios continuos|medicamentos continuos)/.test(q) && /(quais|que|lista|tomo|uso)/.test(q)) {
+        const cont = meds.filter(m => medCondicao(m) === 'continuo');
+        return { matched: true, text: cont.length
+          ? 'Remédios de uso contínuo pelos registros:\n' + cont.map(m => `• ${m.nome} ${m.dosagem || ''} — ${medPeriodoTexto(m)}`).join('\n')
+          : 'Nenhum remédio está marcado como uso contínuo nos registros. Isso não quer dizer que você não tome nenhum — confira em Meus remédios.' };
+      }
+      if (/(quais|que remedios|medicamentos).*(parei|parou|deixei de tomar|suspens)/.test(q)) {
+        const parados = meds.filter(m => medCondicao(m) === 'parou');
+        return { matched: true, text: parados.length
+          ? 'Remédios que constam como parados:\n' + parados.map(m => `• ${m.nome} ${m.dosagem || ''} — ${medPeriodoTexto(m)}`).join('\n')
+          : 'Nenhum remédio consta como parado nos registros.' };
+      }
+      if (/(desde quando|quando comecei|quando iniciei|comecou quando|inicio d[eo])/.test(q)) {
+        const m = achar();
+        if (!m) return { matched: true, text: 'Não encontrei esse remédio nos registros. Confira o nome em Meus remédios — não consta não quer dizer que você não tome.' };
+        return { matched: true, text: m.inicio
+          ? `${m.nome}: consta que começou em ${formatDateBR(m.inicio)}. Condição atual: ${medPeriodoTexto(m)}.`
+          : `${m.nome}: a data de início não consta no registro, então não consigo afirmar desde quando. Condição atual: ${medPeriodoTexto(m)}. Você pode preencher em Meus remédios > Editar.` };
+      }
+      if (/(quando parei|quando deixei de tomar|parei quando|parou quando)/.test(q)) {
+        const m = achar();
+        if (!m) return { matched: true, text: 'Não encontrei esse remédio nos registros. Confira o nome em Meus remédios.' };
+        if (medCondicao(m) !== 'parou') return { matched: true, text: `${m.nome} não consta como parado — pelos registros, está assim: ${medPeriodoTexto(m)}.` };
+        return { matched: true, text: m.parouEm
+          ? `${m.nome}: consta que parou em ${formatDateBR(m.parouEm)}${m.motivoParada ? ' — motivo registrado: ' + m.motivoParada : ''}.`
+          : `${m.nome} consta como parado, mas a data da parada não consta no registro.` };
+      }
+      return { matched: false, text: '' };
+    }
     function answerFromContextSearch(question) {
       const hits = searchProntuarioContext(question,5);
       if (!hits.length) return {matched:false,text:'Não encontrei registros suficientemente relacionados a essa pergunta no prontuário. Tente informar o nome do exame, medicamento, profissional ou período.'};
@@ -9402,7 +9641,7 @@ body[data-mp41-tab]:not([data-mp41-tab="dashboard"]) header.app-header .brand h1
     }
 
     function runBuiltinAssistant(question, onlyKeys) {
-      if (!onlyKeys) { const gate = answerSafetyGate(question); if (gate.matched) return gate; const chk = answerCheckup(question); if (chk.matched) return chk; const tl = answerTimeline(question); if (tl.matched) return tl; const gl = answerGlicemia(question); if (gl.matched) return gl; const stale = answerStaleExams(question); if (stale.matched) return stale; const det = answerExamDetail(question); if (det.matched) return det; }
+      if (!onlyKeys) { const gate = answerSafetyGate(question); if (gate.matched) return gate; const chk = answerCheckup(question); if (chk.matched) return chk; const tl = answerTimeline(question); if (tl.matched) return tl; const gl = answerGlicemia(question); if (gl.matched) return gl; const mc = answerMedCondicao(question); if (mc.matched) return mc; const stale = answerStaleExams(question); if (stale.matched) return stale; const det = answerExamDetail(question); if (det.matched) return det; }
       const q = normalizeQuestion(question);
       const padded = ` ${q} `;
       const has = (...terms) => terms.some(t => t.endsWith('!') ? padded.includes(` ${t.slice(0, -1)} `) : padded.includes(` ${t}`));
@@ -10359,7 +10598,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
     // local, o navegador pode travar na verificação CORS do cabeçalho da chave.
     // Testamos rotas alternativas e lembramos a que funcionou neste aparelho.
     async function geminiFetch(model, payload, timeoutMs) {
-      const key = (localStorage.getItem('meu_prontuario_gemini_key') || '').trim();
+      const key = aiChaveAparelho();
       const strategies = [
         { name: 'cabecalho', url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key } },
         { name: 'url', url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } }
@@ -10422,10 +10661,10 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       return askGeminiOnce(question, 'gemini-3.5-flash-lite');
     }
     async function askGeminiOnce(question, modelOverride) {
-      const key = (localStorage.getItem('meu_prontuario_gemini_key') || '').trim();
+      const key = aiChaveAparelho();
       if (!key) throw new Error('chave não salva neste aparelho — cole a chave e toque em "Salvar chave"');
-      if (localStorage.getItem(GEMINI_CONSENT_KEY) !== 'sim')
-        throw new Error('consentimento não marcado — leia o aviso do plano gratuito junto do campo da chave e marque a autorização, ou use o modo local');
+      if (aiConsentimentoConta() !== 'sim')
+        throw new Error('esta conta ainda não confirmou o uso da chave deste aparelho — confirme no aviso da tela da Dra. Di ou use o modo local');
       const systemPrompt = DRA_DI_PROMPT + '\n\n# REGISTROS DO PRONTUÁRIO (resumo mínimo, sem identificadores)\n' + buildCloudAIContext();
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 75000);
@@ -10454,14 +10693,14 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       const key = document.getElementById('ai-gemini-key').value.trim().replace(/^["']+|["']+$/g, '').replace(/\s+/g, '');
       if (!key) return showToast('Cole a chave antes de salvar.', 'warning');
       if (key.length < 20) return showToast('Essa chave parece incompleta (curta demais). Copie a chave inteira do AI Studio e cole de novo.', 'warning');
-      localStorage.setItem('meu_prontuario_gemini_key', key);
+      aiSalvarChaveAparelho(key);
       document.getElementById('ai-gemini-key').value = '';
       const modeEl = document.getElementById('ai-mode');
       if (modeEl.value !== 'gemini') { modeEl.value = 'gemini'; modeEl.dispatchEvent(new Event('change', { bubbles: true })); }
       renderGeminiStatus();
-      showToast(localStorage.getItem(GEMINI_CONSENT_KEY) === 'sim'
-        ? 'Chave salva só neste aparelho e modo avançado pronto. É só perguntar.'
-        : 'Chave salva só neste aparelho. Agora marque o consentimento abaixo (passo 3).');
+      showToast(aiConsentimentoConta() === 'sim'
+        ? 'Chave salva neste aparelho e modo avançado pronto nesta conta. É só perguntar.'
+        : 'Chave salva neste aparelho. Agora confirme o uso dela nesta conta (consentimento abaixo).');
     });
     document.getElementById('btn-paste-gemini-key').addEventListener('click', async () => {
       try {
@@ -10476,20 +10715,20 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
     });
     document.getElementById('btn-test-gemini').addEventListener('click', async () => {
       const typed = document.getElementById('ai-gemini-key').value.trim().replace(/^["']+|["']+$/g, '').replace(/\s+/g, '');
-      const key = typed || (localStorage.getItem('meu_prontuario_gemini_key') || '').trim();
+      const key = typed || aiChaveAparelho();
       if (!key) return showToast('Cole e salve a chave antes de testar.', 'warning');
       renderGeminiStatus('Testando conexão com o Google (sem enviar dado nenhum do prontuário)…');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45000);
       try {
-        if (typed) localStorage.setItem('meu_prontuario_gemini_key', typed);
+        if (typed) aiSalvarChaveAparelho(typed);
         let resp = await geminiFetch('gemini-3.5-flash-lite', { contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }], generationConfig: { temperature: 0, maxOutputTokens: 256, thinkingConfig: { thinkingLevel: 'minimal' } } }, 45000);
         if (!resp.ok && resp.status === 404) {
           resp = await geminiFetch(GEMINI_MODEL, { contents: [{ role: 'user', parts: [{ text: 'Responda apenas: OK' }] }], generationConfig: { temperature: 0, maxOutputTokens: 256, thinkingConfig: { thinkingLevel: 'minimal' } } }, 45000);
         }
         if (resp.ok) {
           if (typed) document.getElementById('btn-save-gemini-key').click();
-          renderGeminiStatus('<strong>Conexão OK:</strong> a chave funciona. ' + (localStorage.getItem(GEMINI_CONSENT_KEY) === 'sim' ? 'É só perguntar.' : 'Falta só marcar o consentimento abaixo.'));
+          renderGeminiStatus('<strong>Conexão OK:</strong> a chave funciona. ' + (aiConsentimentoConta() === 'sim' ? 'É só perguntar.' : 'Falta só confirmar o uso nesta conta.'));
           showToast('Conexão com o Google OK.');
         } else {
           const cause = await geminiErrorCause(resp);
@@ -10503,19 +10742,21 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       } finally { clearTimeout(timer); }
     });
     document.getElementById('btn-delete-gemini-key').addEventListener('click', () => {
-      localStorage.removeItem('meu_prontuario_gemini_key');
-      localStorage.removeItem(GEMINI_CONSENT_KEY);
-      document.getElementById('ai-gemini-consent').checked = false;
-      renderGeminiStatus();
-      showToast('Chave e consentimento apagados deste aparelho.');
+      aiApagarChaveAparelho();
+      aiAplicarConfigConta();
+      showToast('Chave apagada deste aparelho para todas as contas usadas aqui.');
     });
     document.getElementById('ai-gemini-consent').addEventListener('change', (e) => {
-      if (e.target.checked) localStorage.setItem(GEMINI_CONSENT_KEY, 'sim');
-      else localStorage.removeItem(GEMINI_CONSENT_KEY);
+      aiDefinirConsentimento(e.target.checked);
       renderGeminiStatus();
     });
-    document.getElementById('ai-gemini-consent').checked = localStorage.getItem(GEMINI_CONSENT_KEY) === 'sim';
-    renderGeminiStatus();
+    document.getElementById('btn-ai-usar-chave-aparelho')?.addEventListener('click',()=>{
+      aiDefinirConsentimento(true);aiAplicarConfigConta();
+      showToast('Pronto: chave deste aparelho ativa nesta conta, sem colar de novo.');});
+    document.getElementById('btn-ai-nao-usar-chave-aparelho')?.addEventListener('click',()=>{
+      aiDefinirConsentimento(false);aiDefinirModoConta('auto');aiAplicarConfigConta();
+      showToast('Modo avançado desligado nesta conta. A chave continua guardada neste aparelho.');});
+    aiAplicarConfigConta();
     document.getElementById('btn-preview-gemini').addEventListener('click', () => {
       const pre = document.getElementById('ai-gemini-preview');
       const q = document.getElementById('chat-input').value.trim();
@@ -11226,14 +11467,119 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       });
     }
 
-    function speakBotAnswer(text) {
-      if (!AI_STATE.speak || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return;
+    /* v20.44 — voz da Dra. Di: a feminina em português mais natural do
+       aparelho, escolhida sozinha; escolha manual fica só neste aparelho
+       (localStorage), nunca sobe para a nuvem nem entra na sincronização. */
+    const DRA_DI_VOZ_KEY = 'mp360_dra_di_voz_v1';
+    let draDiVozes = [];
+    function draDiVozNorm(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+    function draDiVozPontos(voz) {
+      if (!voz) return -9999;
+      const nome = draDiVozNorm(voz.name);
+      const lang = draDiVozNorm(voz.lang).replace('_', '-');
+      let pontos = 0;
+      if (lang === 'pt-br') pontos += 100;
+      else if (lang.indexOf('pt') === 0) pontos += 60;
+      else pontos -= 500;
+      const femininas = ['francisca','maria','luciana','fernanda','camila','vitoria','beatriz','carolina','juliana','mariana','patricia','helena','laura','sofia','alice','clara','raquel','teresa','joana','ines','catarina','elisa','gabriela','leticia','amanda','bruna','debora','ana ','female','feminina','feminino','mulher','woman'];
+      const masculinas = ['antonio','daniel','ricardo','joao','pedro','lucas','rafael','bruno','carlos','fernando','felipe','thiago','rodrigo','male','masculina','masculino','homem'];
+      if (femininas.some(n => nome.indexOf(n) >= 0)) pontos += 60;
+      if (masculinas.some(n => nome.indexOf(n) >= 0)) pontos -= 80;
+      if (/natural|neural/.test(nome)) pontos += 40;
+      if (/premium|enhanced|online/.test(nome)) pontos += 25;
+      if (nome.indexOf('google') >= 0) pontos += 20;
+      if (nome.indexOf('microsoft') >= 0) pontos += 10;
+      if (voz.default) pontos += 5;
+      if (voz.localService) pontos += 5;
+      return pontos;
+    }
+    function draDiVozSalva() {
+      try { const o = JSON.parse(localStorage.getItem(DRA_DI_VOZ_KEY) || 'null');
+        return (o && (o.voiceURI || o.name)) ? o : null; } catch (_) { return null; }
+    }
+    function draDiVozesPt(vozes) {
+      return (vozes || []).filter(v => draDiVozNorm(v && v.lang).replace('_', '-').indexOf('pt') === 0);
+    }
+    function escolherVozDraDi(vozes) {
+      const pt = draDiVozesPt(vozes);
+      if (!pt.length) return null;
+      const salva = draDiVozSalva();
+      if (salva) {
+        const achada = pt.find(v => (salva.voiceURI && v.voiceURI === salva.voiceURI) ||
+                                     (salva.name && v.name === salva.name));
+        if (achada) return achada;
+      }
+      return pt.slice().sort((a, b) => draDiVozPontos(b) - draDiVozPontos(a))[0];
+    }
+    function atualizarVozesDraDi() {
+      const status = document.getElementById('ai-voz-status');
+      const seletor = document.getElementById('ai-voz-seletor');
+      const select = document.getElementById('ai-voz-select');
+      const btn = document.getElementById('btn-ouvir-voz-dra-di');
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') {
+        if (status) status.textContent = 'Este navegador não suporta leitura em voz alta. As respostas continuam escritas na conversa.';
+        if (seletor) seletor.hidden = true;
+        if (btn) btn.disabled = true;
+        return null;
+      }
+      try { draDiVozes = speechSynthesis.getVoices() || []; } catch (_) { draDiVozes = []; }
+      const pt = draDiVozesPt(draDiVozes);
+      const escolhida = escolherVozDraDi(draDiVozes);
+      if (btn) btn.disabled = false;
+      if (select && seletor) {
+        if (pt.length > 1) {
+          const salva = draDiVozSalva();
+          const ordenadas = pt.slice().sort((a, b) => draDiVozPontos(b) - draDiVozPontos(a));
+          select.innerHTML = '';
+          const auto = document.createElement('option');
+          auto.value = '';
+          auto.textContent = 'Automática (recomendada)' + (ordenadas[0] ? ' — ' + ordenadas[0].name : '');
+          select.appendChild(auto);
+          ordenadas.forEach(v => {
+            const o = document.createElement('option');
+            o.value = v.voiceURI || v.name;
+            o.textContent = v.name + (v.lang ? ' (' + v.lang + ')' : '');
+            select.appendChild(o);
+          });
+          select.value = (salva && pt.some(v => (v.voiceURI || v.name) === (salva.voiceURI || salva.name)))
+            ? (salva.voiceURI || salva.name) : '';
+          seletor.hidden = false;
+        } else {
+          seletor.hidden = true;
+        }
+      }
+      if (status) {
+        if (!pt.length) status.textContent = 'Não encontrei voz em português neste aparelho. A Dra. Di usa a voz padrão do aparelho, sem travar a leitura.';
+        else if (draDiVozSalva() && escolhida) status.textContent = 'Sua escolha neste aparelho: ' + escolhida.name + '. Toque em “Ouvir a voz da Dra. Di” para testar.';
+        else if (escolhida) status.textContent = 'Voz escolhida automaticamente neste aparelho: ' + escolhida.name + '. Toque em “Ouvir a voz da Dra. Di” para testar.';
+      }
+      return escolhida;
+    }
+    function pararVozDraDi() {
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (_) {}
+    }
+    function falarDraDi(text) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') return false;
       const clean = String(text || '').replace(/\*\*|__|`/g, '').replace(/^\s*[-*•]\s+/gm, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 1200);
-      if (!clean) return;
-      speechSynthesis.cancel();
+      if (!clean) return false;
+      pararVozDraDi();
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'pt-BR';
+      const voz = escolherVozDraDi(draDiVozes.length ? draDiVozes : (speechSynthesis.getVoices() || []));
+      if (voz) u.voice = voz;
+      u.rate = 0.95;   /* calma e clara, sem arrastar */
+      u.pitch = 1.05;
       speechSynthesis.speak(u);
+      return true;
+    }
+    window.__mp360VozDraDi = { escolher: escolherVozDraDi, atualizar: atualizarVozesDraDi,
+      falar: falarDraDi, parar: pararVozDraDi, pontos: draDiVozPontos };
+
+    function speakBotAnswer(text) {
+      if (!AI_STATE.speak) return;
+      falarDraDi(text);
     }
 
     function postProcessBotAnswer(question, text) {
@@ -11268,9 +11614,34 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
         else speakBtn.addEventListener('click', () => {
           AI_STATE.speak = !AI_STATE.speak;
           speakBtn.setAttribute('aria-pressed', String(AI_STATE.speak));
-          if (!AI_STATE.speak) speechSynthesis.cancel();
+          if (!AI_STATE.speak) pararVozDraDi();
           else speakBotAnswer('Leitura das respostas ativada.');
         });
+      }
+      const ouvirBtn = document.getElementById('btn-ouvir-voz-dra-di');
+      if (ouvirBtn) ouvirBtn.addEventListener('click', () => {
+        atualizarVozesDraDi();
+        falarDraDi('Olá! Eu sou a Dra. Di. É assim que eu vou ler as minhas respostas para você.');
+      });
+      const vozSelect = document.getElementById('ai-voz-select');
+      if (vozSelect) vozSelect.addEventListener('change', () => {
+        const valor = vozSelect.value;
+        try {
+          if (!valor) localStorage.removeItem(DRA_DI_VOZ_KEY);
+          else {
+            const v = draDiVozesPt(draDiVozes).find(x => (x.voiceURI || x.name) === valor);
+            if (v) localStorage.setItem(DRA_DI_VOZ_KEY, JSON.stringify({ voiceURI: v.voiceURI || '', name: v.name || '', lang: v.lang || '' }));
+          }
+        } catch (_) {}
+        atualizarVozesDraDi();
+      });
+      /* a lista de vozes pode chegar depois da página abrir */
+      atualizarVozesDraDi();
+      if ('speechSynthesis' in window) {
+        if (typeof speechSynthesis.addEventListener === 'function')
+          speechSynthesis.addEventListener('voiceschanged', atualizarVozesDraDi);
+        else speechSynthesis.onvoiceschanged = atualizarVozesDraDi;
+        setTimeout(atualizarVozesDraDi, 600);
       }
     })();
 
@@ -11369,6 +11740,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
 
     document.getElementById('form-chat').addEventListener('submit', async (e) => {
       e.preventDefault();
+      pararVozDraDi(); /* nova pergunta interrompe a leitura anterior */
       const input = document.getElementById('chat-input');
       const rawQuestion = input.value.trim();
       if (!rawQuestion) return;
@@ -11857,7 +12229,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       }
       updateBackupProgress(1, 1, totalDocs ? `${totalDocs} documento(s) reunidos` : 'nenhum documento anexo');
       let lembreteSnooze = {}; try { lembreteSnooze = JSON.parse(localStorage.getItem('meu_prontuario_lembrete_snooze') || '{}'); } catch (_) {}
-      const aiConfig = { geminiKey: localStorage.getItem('meu_prontuario_gemini_key') || '', consent: localStorage.getItem('meu_prontuario_gemini_consent_v2') === 'sim', mode: localStorage.getItem('meu_prontuario_ai_mode') || 'auto' };
+      const aiConfig = { geminiKey: aiChaveAparelho(), consent: aiConsentimentoConta() === 'sim', mode: aiModoConta() };
       let contaDono=null; try{const sy=JSON.parse(localStorage.getItem('mp360_plat_sync')||'null');if(sy&&sy.donoId)contaDono={id:sy.donoId,email:sy.donoEmail||''};}catch(_){}
       return { payload: { app: 'Meu Prontuário 360', schemaVersion: 2, exportedAt: new Date().toISOString(), ...clone, lembreteSnooze, aiConfig, contaDono, anexos }, missing };
     }
@@ -12118,21 +12490,21 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
             let keyMsg = '';
             if (imported.aiConfig && typeof imported.aiConfig.geminiKey === 'string' && imported.aiConfig.geminiKey.trim()) {
               try {
-                localStorage.setItem('meu_prontuario_gemini_key', imported.aiConfig.geminiKey.trim());
-                if (imported.aiConfig.consent) localStorage.setItem('meu_prontuario_gemini_consent_v2', 'sim');
-                else localStorage.removeItem('meu_prontuario_gemini_consent_v2');
+                aiSalvarChaveAparelho(imported.aiConfig.geminiKey.trim());
+                { const o=aiMigrarAparelho(); const dono=(imported.contaDono&&imported.contaDono.id)?String(imported.contaDono.id):aiContaAtual();
+                  if(imported.aiConfig.consent)o.consentimentos[dono]='sim'; else delete o.consentimentos[dono];
+                  aiGravarAparelho(o); }
                 // v20.25 — o modo também viaja e a tela é sincronizada na hora:
                 // sem isso a chave voltava mas o modo ficava em Automático e o
                 // status continuava "ainda não ativado", parecendo que a chave
                 // não tinha vindo no backup.
                 const modoRestaurado = ['auto','builtin','ollama','lmstudio','gemini'].includes(imported.aiConfig.mode)
                   ? imported.aiConfig.mode : (imported.aiConfig.consent ? 'gemini' : 'auto');
-                localStorage.setItem('meu_prontuario_ai_mode', modoRestaurado);
+                aiDefinirModoConta(modoRestaurado);
                 const modeElR = document.getElementById('ai-mode');
                 if (modeElR) { modeElR.value = modoRestaurado; modeElR.dispatchEvent(new Event('change', { bubbles: true })); }
                 const consentElR = document.getElementById('ai-gemini-consent');
-                if (consentElR) consentElR.checked = !!imported.aiConfig.consent;
-                renderGeminiStatus();
+                aiAplicarConfigConta();
                 keyMsg = imported.aiConfig.consent
                   ? ' Chave da Dra. Di restaurada junto, com consentimento e modo avançado — não precisa colar de novo.'
                   : ' Chave da Dra. Di restaurada junto — falta só marcar o consentimento na configuração dela.';
@@ -12210,15 +12582,15 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       try {
         db = newEmptyDb();
         dbLoadFailed = false;
-        localStorage.removeItem('meu_prontuario_gemini_key');
-        localStorage.removeItem('meu_prontuario_gemini_consent_v2');
+        { const o=aiMigrarAparelho(); delete o.consentimentos[aiContaAtual()]; aiGravarAparelho(o); }
+        aiAplicarConfigConta();
         saveDatabase(); /* grava o vazio: reabrir continua vazio */
         window.__mp360LimparResiduos();
         renderAll();
         updateStorageMeter();
         await window.__mp360LimparArquivosLocais();
         try { window.dispatchEvent(new CustomEvent('mp360-apagou-local')); } catch (_) {}
-        showToast('Todos os dados deste aparelho foram apagados.');
+        showToast('Todos os dados deste aparelho foram apagados. A chave da Dra. Di continua guardada neste aparelho; apague-a na configuração dela se quiser.');
       } finally { window.__mp360ApagandoLocal = false; }
     });
 
@@ -12247,6 +12619,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
       renderTela(name);
       try { sessionStorage.setItem('mp360_aba', name); } catch (_) {}
       if (name === 'assistente') scrollChatToLatest('auto');
+      else if (typeof pararVozDraDi === 'function') pararVozDraDi();
       collapseNavOnMobile();
     }
 
@@ -12475,7 +12848,7 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
     // Botões das listas usam data-act/data-id (sem JavaScript montado dentro de atributos HTML)
     const LIST_ACTIONS = {
       editConsulta, deleteConsulta, editInternacao, deleteInternacao, viewResumoAlta,
-      viewExameFile, exameSemPdf, shareExame, editExame, deleteExame, editMed, deleteMed, editProc, deleteProc, viewProcedimentoLayout,
+      viewExameFile, exameSemPdf, shareExame, editExame, deleteExame, editMed, deleteMed, pararMed, retomarMed, editProc, deleteProc, viewProcedimentoLayout,
       viewReceitaFile, editReceita, deleteReceita, shareReceita, receitaSemPdf, editVacina, deleteVacina, editGlicemia, deleteGlicemia, viewDocumento, retryDocumentoRead, openExamReviewModal, deleteDocumento, classifyExistingDocuments
     };
     document.addEventListener('click', (e) => {
@@ -12851,6 +13224,15 @@ Português do Brasil, tom calmo, claro, respeitoso, objetivo e empático. Sem al
           items.push({ icon: '', bg: '#ffe9e7', title: dias < 0 ? 'Receita vencida' : 'Receita vencendo',
             meta: `Receita${r.medico ? ' de ' + r.medico : ''} • ${dias < 0 ? 'venceu em ' + formatDateBR(r.validade) : dias === 0 ? 'vence hoje' : `vence em ${dias} dia(s)`}`,
             chip: ['Renovar com o médico', '#ffe9e7', '#a12b1f'], tab: 'medicamentos' });
+        });
+      // Término previsto de remédio em uso (contínuo e parou ficam fora)
+      (db.medicamentos || []).filter(m => medCondicao(m) === 'em-uso' && m.termino)
+        .forEach(m => {
+          const dias = Math.round((new Date(m.termino + 'T12:00:00') - new Date(hoje + 'T12:00:00')) / 86400000);
+          if (dias > 7) return;
+          items.push({ icon: '', bg: '#fff4d6', title: dias < 0 ? 'Término previsto já passou' : 'Remédio terminando',
+            meta: `${m.nome || 'Remédio'} • ${dias < 0 ? 'término previsto em ' + formatDateBR(m.termino) : dias === 0 ? 'termina hoje' : `termina em ${dias} dia(s)`} — confira se continua, vira uso contínuo ou parou`,
+            chip: ['Conferir condição', '#fff4d6', '#8a5a00'], tab: 'medicamentos' });
         });
       // Documento aguardando conferência
       (db.documentos || []).filter(d => d.revisaoEstruturada !== 'confirmada_pelo_usuario')
@@ -13303,6 +13685,7 @@ body.report-open{overflow:hidden}
          user_id:(j.user&&j.user.id)||(ses&&ses.user_id),
          email:(j.user&&j.user.email)||(ses&&ses.email)};
     save(SES_KEY,ses);
+    try{window.dispatchEvent(new Event('mp360-conta-mudou'));}catch(_){}
   }
   function erroAmigavel(j,padrao){
     const m=(j&&(j.msg||j.message||j.error_description||j.error))||'';
@@ -13691,7 +14074,7 @@ body.report-open{overflow:hidden}
     async function sairDaConta(confirmar){
       if(confirmar&&!confirm('Sair da conta '+(ses?ses.email:'')+'?\n\nO app vai bloquear e só abrir de novo com login: ninguém vê o prontuário neste aparelho sem entrar na conta. Os dados continuam guardados aqui e na nuvem.'))return;
       try{await api('/auth/v1/logout',{method:'POST'});}catch(_){}
-      ses=null;localStorage.removeItem(SES_KEY);$('plat-troca').hidden=true;esconderCarregando(true);
+      ses=null;localStorage.removeItem(SES_KEY);try{window.dispatchEvent(new Event('mp360-conta-mudou'));}catch(_){}$('plat-troca').hidden=true;esconderCarregando(true);
       try{sessionStorage.removeItem('mp360_aba');}catch(_){}
       porta={usou:true,bloqueado:true}; salvarPorta();
       window.__mp360SemConta=false;
