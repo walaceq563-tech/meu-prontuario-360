@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuste do banco — Controle de pressão</title>
+<style>body{font-family:system-ui,sans-serif;margin:1rem;line-height:1.5;color:#12233d}
+button{min-height:56px;width:100%;font-size:1.1rem;font-weight:700;border:0;border-radius:14px;background:#1450b4;color:#fff}
+textarea{width:100%;height:46vh;font-size:.85rem;margin-top:1rem;box-sizing:border-box}</style></head>
+<body>
+<h1>Ajuste do banco: Controle de pressão</h1>
+<p>Toque no botão para copiar o código <strong>inteiro</strong>, cole no SQL Editor do Supabase e toque em Run. No fim devem aparecer 4 linhas de conferência (pressoes_ler, pressoes_inserir, pressoes_atualizar, pressoes_apagar).</p>
+<button id="copiar" type="button">Copiar o código inteiro</button>
+<p id="ok" role="status"></p>
+<textarea id="sql" readonly>-- Meu Prontuário 360 — tabela do Controle de pressão (v20.68).
+-- Cria a tabela &quot;pressoes&quot; com a mesma forma e as mesmas travas das
+-- outras coleções: cada paciente lê/escreve só o próprio; cuidador
+-- ativo só lê. Não apaga nada. Pode rodar de novo.
+create table if not exists public.pressoes (
+  paciente_id uuid not null references auth.users(id) on delete cascade,
+  id text not null,
+  dados jsonb not null default &#x27;{}&#x27;::jsonb,
+  atualizado_em timestamptz not null default now(),
+  primary key (paciente_id, id)
+);
+
+alter table public.pressoes enable row level security;
+drop policy if exists pressoes_ler on public.pressoes;
+create policy pressoes_ler on public.pressoes
+  for select to authenticated using (public.pode_ver(paciente_id));
+drop policy if exists pressoes_inserir on public.pressoes;
+create policy pressoes_inserir on public.pressoes
+  for insert to authenticated with check (paciente_id = auth.uid());
+drop policy if exists pressoes_atualizar on public.pressoes;
+create policy pressoes_atualizar on public.pressoes
+  for update to authenticated
+  using (paciente_id = auth.uid()) with check (paciente_id = auth.uid());
+drop policy if exists pressoes_apagar on public.pressoes;
+create policy pressoes_apagar on public.pressoes
+  for delete to authenticated using (paciente_id = auth.uid());
+
+grant select, insert, update, delete on public.pressoes to authenticated;
+
+-- Conferência: deve listar as 4 políticas da tabela pressoes.
+select tablename || &#x27;.&#x27; || policyname as politica, cmd
+from pg_policies
+where schemaname = &#x27;public&#x27; and tablename = &#x27;pressoes&#x27;
+order by politica;
+</textarea>
+<script>
+document.getElementById('copiar').addEventListener('click', async () => {
+  const texto = document.getElementById('sql').value;
+  try { await navigator.clipboard.writeText(texto); }
+  catch (_) { const t=document.getElementById('sql'); t.select(); document.execCommand('copy'); }
+  document.getElementById('ok').textContent = 'Copiado inteiro (' + texto.split('\n').length + ' linhas). Agora cole no SQL Editor do Supabase.';
+});
+</script>
+</body></html>
